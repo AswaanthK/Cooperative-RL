@@ -65,6 +65,19 @@ class Sampler:
 ### Results
 _(append per track: date, run names, key numbers)_
 
+**T03 throughput (2026-11-11, Aswaanth's laptop: Windows, Intel Raptor Lake mobile, torch 2.15 CPU).** `python -m scripts.benchmark --iterations 10 [--threads N]`, untrained policy, 32 episodes/iter (~880 joint steps/iter). Single runs, so expect ±20% noise.
+
+| torch threads | collect (steps/s) | update (steps/s) | both (steps/s) | h per 1M steps |
+|---|---|---|---|---|
+| 1 | 396 | 147 | 107 | 2.6 |
+| 4 | 522 | 218 | 154 | 1.8 |
+| 10 (default) | 322 | 122 | 88 | 3.1 |
+
+- The **PPO update dominates** (~70% of wall time): 4 epochs × 4 minibatches replay the GRU over full padded 60-tick sequences. Cheapest speed-ups: fewer epochs/minibatches, or truncating sequences to the longest episode in the batch.
+- Default thread count is slowest (oversubscription on hybrid P/E cores). Use ~4 threads per run; for 3 parallel seeds try 2–3 threads each and re-measure.
+- The earlier "~30 min per 1M steps" estimate from the 3-iteration smoke test was too optimistic. Budget **~2–3 h per 1M joint steps** per run on this laptop. The default config (2000 iters ≈ 1.8M steps with an untrained policy) is ≈ 3–5 h per seed.
+- Collect throughput varies with episode length: trained policies that shelter early make shorter episodes.
+
 ## Next steps (detail)
 1. **MAPPO baseline runs.** `python -m mappo.train --run-name baseline_s{0,1,2} --seed {0,1,2}`. Note: the config's 2000 iters × 32 episodes × ≤60 ticks is ~2–4M joint steps, not 1M; measure throughput first. Track `metrics.jsonl`: feasible_completion, infeasible_salvage, mobile_deaths, unsupported_infeasible, diagnosis_recall_I.
 2. **Rule-based baseline** (`baselines/`): scout gate, SHARE, then rescue if a gate is open else evacuate; plus a fixed retreat-time rule. Needed for the proposal's pilot gates: if rules already hit ≥95% completion and salvage, the task is too easy and must be made harder.
