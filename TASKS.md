@@ -10,9 +10,9 @@ Size: **S** ≈ under 2 h with an agent, **M** ≈ half a day. **Deps** must be 
 ## 0. Setup and infrastructure
 | ID | Task | Files | Done when | Deps | Size | Owner |
 |---|---|---|---|---|---|---|
-| T01 | Verify setup on Windows/Mac/Linux; document CPU-only torch install | README.md | Fresh clone → `pytest -q` passes following README alone | – | S | |
-| T02 | GitHub Actions CI running `pytest -q` on push and PR | .github/workflows/ | Green check on a PR | – | S | |
-| T03 | Throughput benchmark: joint steps/sec for collect, update, and both | scripts/benchmark.py | Prints steps/sec; numbers recorded in AGENTS.md Results | – | S | |
+| T01 | Verify setup on Windows/Mac/Linux; document CPU-only torch install | README.md | Fresh clone → `pytest -q` passes following README alone | – | S || Aswaanth |
+| T02 | GitHub Actions CI running `pytest -q` on push and PR | .github/workflows/ | Green check on a PR | – | S || Aswaanth |
+| T03 | Throughput benchmark: joint steps/sec for collect, update, and both | scripts/benchmark.py | Prints steps/sec; numbers recorded in AGENTS.md Results | – | S || Aswaanth |
 | T04 | Budget training by `total_joint_steps` instead of `iterations` | mappo/train.py, configs/ | `--total-steps 2e6` stops at ~2M; old flag still works | T03 | S | |
 | T05 | `Policy` interface (see AGENTS.md) + `RandomPolicy` + `MappoPolicy` wrapper around a checkpoint | eval/policy.py | Both run a full episode through one loop | – | S | |
 | T06 | Generic evaluator: any `Policy` × frozen worlds → JSON of `summarize()` metrics | eval/run.py | `python -m eval.run --policy random` and `--policy mappo --ckpt …` both work | T05, T07 | M | |
