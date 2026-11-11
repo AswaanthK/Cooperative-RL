@@ -22,8 +22,8 @@ Neural networks course project. Train recurrent MAPPO on the 8x8 cooperative res
 - [ ] Own method
 - [ ] Write-up
 
-## Team plan: Phase 0 (three parallel tracks)
-Three people, each with an AI agent, on this one repo. **Agents: ask your human which track you are on, and edit only the files that track owns.** If you need a change outside your track (especially in `coop_rescue/env.py`), stop and describe it in your summary instead of making it. A silent env change invalidates baseline runs that are already training.
+## Team plan: Phase 0
+Three people, each with an AI agent, on this one repo. **Work is picked from [TASKS.md](TASKS.md)**: claim a task, branch `t<ID>-short-name`, and edit only the files that task lists. If you need a change outside them (especially in `coop_rescue/env.py`), stop and describe it in your summary instead of making it. A silent env change invalidates baseline runs that are already training. The track table below is a coarse grouping of those tasks.
 
 ### Shared interfaces (agree before coding; change only with all three people)
 ```python
