@@ -15,14 +15,58 @@ Neural networks course project. Train recurrent MAPPO on the 8x8 cooperative res
 ## Status
 - [x] Simulator + report audit + 22 tests (all six report fixtures reproduce exactly)
 - [x] Recurrent MAPPO baseline (`mappo/`), eval script, smoke-tested for 3 iterations (no real runs yet)
-- [ ] Baseline experiments
-- [ ] Rule-based baseline
-- [ ] Failure analysis
+- [ ] Track 1: rule baseline + eval harness + pilot-gate verdict
+- [ ] Track 2: MAPPO baseline runs (3 seeds) + failure analysis
+- [ ] Track 3: env hardening options + sampler interface
+- [ ] Phase 0 decision meeting (task difficulty, dominant failure, method choice)
 - [ ] Own method
 - [ ] Write-up
 
-## Next steps
-1. **MAPPO baseline runs.** `python -m mappo.train --run-name baseline_s{0,1,2} --seed {0,1,2}` (~1M joint steps ≈ 30 min CPU each). Track `metrics.jsonl`: feasible_completion, infeasible_salvage, mobile_deaths, unsupported_infeasible, diagnosis_recall_I.
+## Team plan: Phase 0 (three parallel tracks)
+Three people, each with an AI agent, on this one repo. **Agents: ask your human which track you are on, and edit only the files that track owns.** If you need a change outside your track (especially in `coop_rescue/env.py`), stop and describe it in your summary instead of making it. A silent env change invalidates baseline runs that are already training.
+
+### Shared interfaces (agree before coding; change only with all three people)
+```python
+# Policy: rules and MAPPO run through the same evaluator.
+class Policy:
+    def reset(self, env: RescueParallelEnv) -> None: ...
+    def act(self, env: RescueParallelEnv, obs: dict) -> tuple[dict[str, int], dict | None]:
+        """Returns (actions per agent, commander report or None). Rule policies may
+        read only what the actor may see: obs, the agent's own memory via
+        env.accessible(agent), and public map facts. No cfg.seals/stratum/pair_id."""
+
+# Sampler: teachers plug into training here.
+class Sampler:
+    def sample(self, rng: np.random.Generator) -> ScenarioConfig: ...
+    def update(self, probe_summaries: list[dict]) -> None: ...  # no-op for static samplers
+```
+
+### Tracks and file ownership
+| Track | Owns | Delivers |
+|---|---|---|
+| **1. Rule baseline + eval harness**: is the task too easy? | `baselines/`, `eval/` (generalizes `mappo/evaluate.py` to any `Policy`) | Scout-gate → SHARE → rescue-if-open-else-evacuate rule; validation-tuned fixed retreat-time rule; one eval script over frozen worlds reporting `summarize()` metrics; pilot-gate verdict (rules ≥95% F-completion and I-salvage with ≤2% unsupported INF ⇒ task too easy) |
+| **2. MAPPO runs + failure analysis**: where does MAPPO fail? | `mappo/`, `analysis/`, `runs/` | Venv + throughput measurement (set `iterations` to a sensible wall-clock budget); 3 seeds in the background; classifier for failure types (a)–(e) below; `render_text()` trajectory dumps; learning curves, failure-type percentages, 2–3 case studies |
+| **3. Env hardening + sampler scaffolding**: prepares the method | new options in `coop_rescue/config.py`, `curriculum/`, new tests | Opt-in, certifiable options: randomized starts with gates out of initial view, seal tick {12, 16}, fire interval {4, 8}, evaluator-only evidence-distance label; tests for the timing bound and pre-seal obs equality across paired worlds; `UniformSampler` (today's behaviour) plus shared bin/probe/EMA-priority machinery; `--sampler` flag in `mappo/train.py` (coordinate with track 2). **No teacher score function yet.** |
+
+### Rules for all tracks
+- One branch per person; merge to `main` only with `pytest -q` passing.
+- New env/config options **default off**: the six fixture rewards must never change.
+- `coop_rescue/env.py` changes need review by one other person before merge.
+- Tick your box in Status when done; record results (numbers + run names) under Results below.
+
+### End-of-Phase-0 decision meeting
+1. **Is the task hard enough?** If rules pass the "too easy" gate, make track 3's harder settings the default and re-run tracks 1–2 on them.
+2. **Which failure dominates?** Pick the method:
+   - (a) never completes the rescue → **feasibility-boundary curriculum (FBC)**: teacher over start checkpoints cloned from scripted reference plans at their true tick (keeps the timing bound valid), priority L = 0.5·(1 − F-completion) + 0.3·E + 0.2·H with the proposal's EMA learning-progress rule; evaluate from t=0 only.
+   - (c) persistence deaths in I worlds → pure proposal teacher **D**.
+   - (d) evidence acquired but unused → learned SHARE / pointer head.
+3. **Phase 3 comparison:** U vs P (return-progress teacher, same sampler) vs our method vs method ablation; 5 matched seeds each; primary = I-salvage, guardrail = F-completion within 5 points. S (SPMARL), H, and the A stratum are deliberate scope cuts.
+
+### Results
+_(append per track: date, run names, key numbers)_
+
+## Next steps (detail)
+1. **MAPPO baseline runs.** `python -m mappo.train --run-name baseline_s{0,1,2} --seed {0,1,2}`. Note: the config's 2000 iters × 32 episodes × ≤60 ticks is ~2–4M joint steps, not 1M; measure throughput first. Track `metrics.jsonl`: feasible_completion, infeasible_salvage, mobile_deaths, unsupported_infeasible, diagnosis_recall_I.
 2. **Rule-based baseline** (`baselines/`): scout gate, SHARE, then rescue if a gate is open else evacuate; plus a fixed retreat-time rule. Needed for the proposal's pilot gates: if rules already hit ≥95% completion and salvage, the task is too easy and must be made harder.
 3. **Failure analysis.** Classify MAPPO failures: (a) never completes the coordinated rescue (pickup, 3-tick joint RESCUE, carry); (b) premature abandonment in F worlds; (c) persistence deaths in I worlds; (d) evidence acquired but not shared/used; (e) unsupported reports. Add trajectory rendering (`env.render_text()`) for case studies. Expect (a) to dominate at first.
 4. **Own method.** Pick it based on step 3 (candidates: credit assignment for the joint rescue, a learned communication/pointer head, belief-conditioned fallback, diagnosis-progress curriculum like the proposal's teacher D). Compare vs MAPPO with matched seeds and identical eval worlds.
