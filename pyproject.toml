@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+# Lets a bare `pytest -q` import coop_rescue/mappo from the repo root.
+pythonpath = ["."]
+testpaths = ["tests"]

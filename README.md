@@ -13,17 +13,51 @@ tests/              fixture rewards (47.78, 28.98, 47.58, 28.78, 7.94, 28.79) + 
 ```
 
 ## Setup
-```
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt   # CPU torch is fine
-.venv\Scripts\python -m pytest -q
+Use 64-bit Python 3.12 and Git. The 8×8 simulator and MAPPO trainer run on CPU. The test workflow uses Python 3.12 on Windows, macOS, and Linux.
+
+```sh
+git clone https://github.com/AswaanthK/Cooperative-RL.git
+cd Cooperative-RL
 ```
 
-## Run
+**Windows (PowerShell or Command Prompt)**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install "torch>=2.2" --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\pytest.exe -q
 ```
-.venv\Scripts\python -m mappo.train --run-name baseline_s0 --seed 0
-.venv\Scripts\python -m mappo.evaluate --checkpoint runs\baseline_s0\checkpoint.pt --episodes 200
-.venv\Scripts\python -m mappo.evaluate --random --episodes 200   # untrained reference
+
+**macOS**
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/pytest -q
+```
+
+**Linux**
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install "torch>=2.2" --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/pytest -q
+```
+
+On Windows and Linux the first install selects the CPU wheel. The requirements install then reuses that wheel. On macOS, install PyTorch from PyPI with the rest of the requirements. [PyTorch installation commands](https://pytorch.org/get-started/previous-versions/)
+
+Run tests from the repository root. The current suite has 22 tests, including all six reference trajectories. If your virtual environment is active, `pytest -q` uses the same test configuration.
+
+## Run
+
+On Windows, use `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+
+```sh
+.venv/bin/python -m mappo.train --run-name baseline_s0 --seed 0
+.venv/bin/python -m mappo.evaluate --checkpoint runs/baseline_s0/checkpoint.pt --episodes 200
+.venv/bin/python -m mappo.evaluate --random --episodes 200   # untrained reference
 ```
 Per-iteration metrics go to `runs/<name>/metrics.jsonl`.
 
