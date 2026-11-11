@@ -1,6 +1,7 @@
 """Recurrent MAPPO baseline on the 8x8 rescue task (uniform F/I mix).
 
 Usage:
+  python -m mappo.train --run-name baseline_s0 --seed 0 --total-steps 2e6
   python -m mappo.train --config configs/mappo_8x8.yaml --run-name smoke --iterations 5
 """
 from __future__ import annotations
@@ -86,16 +87,35 @@ def ppo_update(actor, critic, opt, b: Batch, cfg: dict):
     return {k: float(np.mean([s[k] for s in stats])) for k in stats[0]}
 
 
-def main():
+def budget_reached(it: int, steps: int, cfg: dict) -> bool:
+    """True once training should stop after iteration `it` with `steps` joint steps.
+
+    If `total_joint_steps` is set it is the budget (the last iteration may
+    overshoot by at most one rollout); otherwise `iterations` is.
+    """
+    total = cfg.get("total_joint_steps")
+    if total is not None:
+        return steps >= int(total)
+    return it >= cfg["iterations"]
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/mappo_8x8.yaml")
     ap.add_argument("--run-name", default=None)
-    ap.add_argument("--iterations", type=int, default=None)
+    ap.add_argument("--iterations", type=int, default=None,
+                    help="iteration budget; ignored when a joint-step budget is set")
+    ap.add_argument("--total-steps", type=float, default=None,
+                    help="joint-step budget, e.g. 2e6; overrides --iterations")
     ap.add_argument("--seed", type=int, default=None)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     cfg = yaml.safe_load(open(args.config))
     if args.iterations is not None:
         cfg["iterations"] = args.iterations
+        if args.total_steps is None:
+            cfg["total_joint_steps"] = None  # an explicit --iterations wins over the config's step budget
+    if args.total_steps is not None:
+        cfg["total_joint_steps"] = int(args.total_steps)
     if args.seed is not None:
         cfg["seed"] = args.seed
     run = Path("runs") / (args.run_name or time.strftime("mappo-%Y%m%d-%H%M%S"))
@@ -113,7 +133,10 @@ def main():
 
     steps = 0
     log = open(run / "metrics.jsonl", "a")
-    for it in range(1, cfg["iterations"] + 1):
+    it = 0
+    done = False
+    while not done:
+        it += 1
         t0 = time.time()
         scenarios = [
             sample_training_scenario(rng, p_infeasible=sc["p_infeasible"], seal_ticks=tuple(sc["seal_ticks"]),
@@ -129,15 +152,18 @@ def main():
                "collect_s": round(t1 - t0, 2), "update_s": round(time.time() - t1, 2)}
         log.write(json.dumps(row) + "\n")
         log.flush()
-        if it % cfg["print_every"] == 0 or it == 1:
+        done = budget_reached(it, steps, cfg)
+        if it % cfg["print_every"] == 0 or it == 1 or done:
             print(f"it {it:5d} steps {steps:8d} ret {row['return']:7.2f} | F-complete {row['feasible_completion']:.2f} "
                   f"I-salvage {row['infeasible_salvage']:.2f} deaths {row['mobile_deaths']:.2f} "
                   f"unsup-INF {row['unsupported_infeasible']:.2f} diag-recall {row['diagnosis_recall_I']:.2f} "
                   f"ent {row['entropy']:.2f} ({row['collect_s']}s+{row['update_s']}s)", flush=True)
-        if it % cfg["save_every"] == 0 or it == cfg["iterations"]:
+        if it % cfg["save_every"] == 0 or done:
             torch.save({"actor": actor.state_dict(), "critic": critic.state_dict(), "cfg": cfg, "iter": it,
                         "joint_steps": steps}, run / "checkpoint.pt")
-    print(f"done: {run}")
+    log.close()
+    print(f"done: {run} ({it} iterations, {steps} joint steps)")
+    return run
 
 
 if __name__ == "__main__":
