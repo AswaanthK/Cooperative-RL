@@ -65,6 +65,17 @@ class Sampler:
 ### Results
 _(append per track: date, run names, key numbers)_
 
+**T03 throughput.** `python -m scripts.benchmark --iterations 10 --warmup 1 --threads 4` measures the default 8×8 training config, with 32 episodes per rollout and seed 0. The actor starts from fresh weights and updates after each rollout.
+
+| Date | Host | PyTorch | Threads | Collect (steps/s) | PPO update (steps/s) | Combined (steps/s) |
+|---|---|---|---:|---:|---:|---:|
+| 2026-11-13 | macOS, Apple M3 | 2.15.0 | 4 | 9,915 | 5,470 | 3,525 |
+| 2026-11-11 | Windows, Intel Raptor Lake mobile | 2.15 CPU | 1 | 396 | 147 | 107 |
+| 2026-11-11 | Windows, Intel Raptor Lake mobile | 2.15 CPU | 4 | 522 | 218 | 154 |
+| 2026-11-11 | Windows, Intel Raptor Lake mobile | 2.15 CPU | 10 | 322 | 122 | 88 |
+
+The macOS run measured 8,807 joint steps. The earlier Windows benchmark began its collection timer after generating scenarios. For a CURC wall time estimate, measure combined throughput on a compute node with the CPU allocation and PyTorch thread count intended for training.
+
 ## Next steps (detail)
 1. **MAPPO baseline runs.** `python -m mappo.train --run-name baseline_s{0,1,2} --seed {0,1,2}`. Note: the config's 2000 iters × 32 episodes × ≤60 ticks is ~2–4M joint steps, not 1M; measure throughput first. Track `metrics.jsonl`: feasible_completion, infeasible_salvage, mobile_deaths, unsupported_infeasible, diagnosis_recall_I.
 2. **Rule-based baseline** (`baselines/`): scout gate, SHARE, then rescue if a gate is open else evacuate; plus a fixed retreat-time rule. Needed for the proposal's pilot gates: if rules already hit ≥95% completion and salvage, the task is too easy and must be made harder.

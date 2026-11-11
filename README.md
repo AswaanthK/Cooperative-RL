@@ -48,7 +48,7 @@ python3.12 -m venv .venv
 
 On Windows and Linux the first install selects the CPU wheel. The requirements install then reuses that wheel. On macOS, install PyTorch from PyPI with the rest of the requirements. [PyTorch installation commands](https://pytorch.org/get-started/previous-versions/)
 
-Run tests from the repository root. The current suite has 22 tests, including all six reference trajectories. If your virtual environment is active, `pytest -q` uses the same test configuration.
+Run tests from the repository root. The suite checks all six reference trajectories. If your virtual environment is active, `pytest -q` uses the same test configuration.
 
 ## Run
 
@@ -60,6 +60,12 @@ On Windows, use `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`.
 .venv/bin/python -m mappo.evaluate --random --episodes 200   # untrained reference
 ```
 Per-iteration metrics go to `runs/<name>/metrics.jsonl`.
+
+To estimate training wall time, benchmark rollout collection and the PPO update on the machine you plan to train on. Use the PyTorch thread count intended for training.
+
+```sh
+.venv/bin/python -m scripts.benchmark --iterations 10 --warmup 1 --threads 4
+```
 
 ## MVP deviations from the proposal (deliberate, revisit later)
 - 8x8 fixture map only; no procedural bank, no A (ambiguous) stratum.
