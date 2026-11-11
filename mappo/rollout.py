@@ -1,0 +1,163 @@
+"""Batched episode collection shared by training and evaluation.
+
+Every episode is collected from reset to termination (<= 60 ticks), so the
+recurrent actor is replayed from a zero hidden state over whole episodes; this
+replaces the proposal's 16-step recurrent chunks (episodes are short).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, Dict, List, Optional
+
+import numpy as np
+import torch
+
+from coop_rescue import AGENT_IDS, NUM_ACTIONS, STATUSES, RescueParallelEnv, ScenarioConfig
+from coop_rescue.env import REPORT_EVERY
+
+NA = len(AGENT_IDS)
+
+
+@dataclass
+class Batch:
+    obs: torch.Tensor  # [T,B,NA,D]
+    prev_status: torch.Tensor  # [T,B,NA,4]
+    mask: torch.Tensor  # [T,B,NA,A] bool
+    state: torch.Tensor  # [T,B,S]
+    actions: torch.Tensor  # [T,B,NA]
+    logp: torch.Tensor  # [T,B,NA]
+    values: torch.Tensor  # [T,B,NA]
+    rewards: torch.Tensor  # [T,B]
+    valid: torch.Tensor  # [T,B] env still running at this step
+    active: torch.Tensor  # [T,B,NA] agent acting (alive & not sheltered)
+    status_target: torch.Tensor  # [T,B,NA] long
+    report_step: torch.Tensor  # [T,B,NA] commander report tick
+    summaries: List[dict]
+
+
+def make_report(env: RescueParallelEnv, status_idx: int) -> dict:
+    status = STATUSES[status_idx]
+    # MVP auto-citation: cite the commander's own minimal certificate for the
+    # chosen status (stand-in for the learned pointer head). An INFEASIBLE claim
+    # without both seal tokens is therefore still unsupported.
+    ids = env.certificate_ids(env.commander, status)
+    goal = "EVACUATE" if status in ("INFEASIBLE", "COMPLETE") else "RESCUE"
+    return {"status": status, "evidence_ids": ids, "next_goal": goal}
+
+
+@torch.no_grad()
+def collect(
+    actor,
+    critic,
+    scenarios: List[ScenarioConfig],
+    seed: int,
+    greedy: bool = False,
+    device: str = "cpu",
+) -> Batch:
+    B = len(scenarios)
+    envs = [RescueParallelEnv() for _ in range(B)]
+    obs_list = [e.reset(seed=seed + i, options={"scenario": sc})[0] for i, (e, sc) in enumerate(zip(envs, scenarios))]
+    T = max(sc.horizon for sc in scenarios)
+    D = envs[0].obs_dim
+    Sd = envs[0].state().shape[0]
+
+    buf = {
+        "obs": np.zeros((T, B, NA, D), np.float32),
+        "prev_status": np.zeros((T, B, NA, 4), np.float32),
+        "mask": np.zeros((T, B, NA, NUM_ACTIONS), bool),
+        "state": np.zeros((T, B, Sd), np.float32),
+        "actions": np.zeros((T, B, NA), np.int64),
+        "logp": np.zeros((T, B, NA), np.float32),
+        "values": np.zeros((T, B, NA), np.float32),
+        "rewards": np.zeros((T, B), np.float32),
+        "valid": np.zeros((T, B), np.float32),
+        "active": np.zeros((T, B, NA), np.float32),
+        "status_target": np.zeros((T, B, NA), np.int64),
+        "report_step": np.zeros((T, B, NA), np.float32),
+    }
+    buf["mask"][..., 0] = True  # padded steps: keep a valid (arbitrary) action
+    h = actor.initial_state(B * NA, device)
+    prev_status = np.zeros((B, NA, 4), np.float32)
+    prev_status[..., 0] = 1.0  # start as UNCERTAIN
+    eye = np.eye(NA, dtype=np.float32)
+
+    for t in range(T):
+        running = [not e.done for e in envs]
+        if not any(running):
+            break
+        for b, e in enumerate(envs):
+            if not running[b]:
+                continue
+            o = obs_list[b]
+            for i, a in enumerate(AGENT_IDS):
+                buf["obs"][t, b, i] = o[a]["obs"]
+                buf["mask"][t, b, i] = o[a]["action_mask"]
+                buf["active"][t, b, i] = float(e.st[a].active)
+                buf["status_target"][t, b, i] = STATUSES.index(e.evidence_target(a))
+                buf["report_step"][t, b, i] = float(a == e.commander and e.st[a].active and e.t % REPORT_EVERY == 0)
+            buf["state"][t, b] = e.state()
+            buf["valid"][t, b] = 1.0
+        buf["prev_status"][t] = prev_status
+
+        obs_t = torch.as_tensor(buf["obs"][t].reshape(1, B * NA, D), device=device)
+        ps_t = torch.as_tensor(prev_status.reshape(1, B * NA, 4), device=device)
+        mk_t = torch.as_tensor(buf["mask"][t].reshape(1, B * NA, -1), device=device)
+        logits, status_logits, h = actor(obs_t, ps_t, mk_t, h)
+        dist = torch.distributions.Categorical(logits=logits[0])
+        act = logits[0].argmax(-1) if greedy else dist.sample()
+        buf["actions"][t] = act.view(B, NA).cpu().numpy()
+        buf["logp"][t] = dist.log_prob(act).view(B, NA).cpu().numpy()
+        st_in = np.concatenate([np.repeat(buf["state"][t][:, None], NA, 1), np.broadcast_to(eye, (B, NA, NA))], -1)
+        buf["values"][t] = critic(torch.as_tensor(st_in, device=device)).cpu().numpy()
+        probs = torch.softmax(status_logits[0], -1).view(B, NA, 4).cpu().numpy()
+        prev_status = probs  # detached feature for the next tick
+
+        for b, e in enumerate(envs):
+            if not running[b]:
+                continue
+            acts = {a: int(buf["actions"][t, b, i]) for i, a in enumerate(AGENT_IDS)}
+            ci = AGENT_IDS.index(e.commander)
+            rep = make_report(e, int(probs[b, ci].argmax())) if e.t % REPORT_EVERY == 0 else None
+            obs_list[b], rew, *_ = e.step(acts, report=rep)
+            buf["rewards"][t, b] = rew[AGENT_IDS[0]]
+            if e.done:
+                ci_alive = e.st[e.commander].alive
+                if ci_alive:  # final report after terminal receipt delivery
+                    o_c = obs_list[b][e.commander]
+                    x = torch.as_tensor(o_c["obs"][None, None], device=device)
+                    p = torch.as_tensor(probs[b, ci][None, None], device=device)
+                    m = torch.as_tensor(o_c["action_mask"][None, None], device=device)
+                    hc = h[:, b * NA + ci: b * NA + ci + 1]
+                    _, sl, _ = actor(x, p, m, hc)
+                    e.final_report(make_report(e, int(sl[0, 0].argmax())))
+
+    t_dev = lambda k, dt=None: torch.as_tensor(buf[k], device=device) if dt is None else torch.as_tensor(buf[k], device=device, dtype=dt)
+    return Batch(
+        obs=t_dev("obs"), prev_status=t_dev("prev_status"), mask=t_dev("mask"), state=t_dev("state"),
+        actions=t_dev("actions"), logp=t_dev("logp"), values=t_dev("values"), rewards=t_dev("rewards"),
+        valid=t_dev("valid"), active=t_dev("active"), status_target=t_dev("status_target"),
+        report_step=t_dev("report_step"), summaries=[e.episode_summary() for e in envs],
+    )
+
+
+def summarize(summaries: List[dict]) -> Dict[str, float]:
+    """Proposal-style metrics, split by physical feasibility."""
+    F = [s for s in summaries if s["feasible"]]
+    I = [s for s in summaries if not s["feasible"]]
+    mean = lambda xs: float(np.mean(xs)) if xs else float("nan")
+    out = {
+        "return": mean([s["return"] for s in summaries]),
+        "feasible_completion": mean([s["full_completion"] for s in F]),
+        "feasible_mobile_safe": mean([s["mobile_safe"] / 3 for s in F]),
+        "infeasible_salvage": mean([s["mobile_safe"] / 3 for s in I]),  # primary outcome (planner max = 3)
+        "mobile_deaths": mean([s["mobile_dead"] for s in summaries]),
+        "unsupported_infeasible": mean([s["any_unsupported_infeasible"] for s in summaries]),
+        "false_infeasible_on_F": mean([s["any_false_infeasible"] for s in F]),
+        "false_complete": mean([s["any_false_complete"] for s in summaries]),
+        "diagnosis_recall_I": mean([s["first_supported_infeasible"] is not None for s in I]),
+        "commander_cert_I": mean([s["first_commander_cert"] is not None for s in I]),
+        "union_cert_I": mean([s["first_union_cert"] is not None for s in I]),
+        "packets": mean([s["packets"] for s in summaries]),
+        "episode_ticks": mean([s["ticks_charged"] for s in summaries]),
+    }
+    return out

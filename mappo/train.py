@@ -1,0 +1,144 @@
+"""Recurrent MAPPO baseline on the 8x8 rescue task (uniform F/I mix).
+
+Usage:
+  python -m mappo.train --config configs/mappo_8x8.yaml --run-name smoke --iterations 5
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+import yaml
+
+from coop_rescue import NUM_ACTIONS, RescueParallelEnv, sample_training_scenario
+
+from .model import Actor, Critic
+from .rollout import NA, Batch, collect, summarize
+
+
+def compute_gae(b: Batch, gamma: float, lam: float, scale: float):
+    T, B = b.rewards.shape
+    adv = torch.zeros_like(b.values)
+    last = torch.zeros(B, NA)
+    r = b.rewards * scale
+    for t in reversed(range(T)):
+        nonterminal_next = b.valid[t + 1] if t + 1 < T else torch.zeros(B)
+        v_next = b.values[t + 1] if t + 1 < T else torch.zeros(B, NA)
+        delta = r[t, :, None] + gamma * v_next * nonterminal_next[:, None] - b.values[t]
+        last = delta + gamma * lam * nonterminal_next[:, None] * last
+        adv[t] = last * b.valid[t, :, None]
+    return adv, adv + b.values
+
+
+def ppo_update(actor, critic, opt, b: Batch, cfg: dict):
+    adv, ret = compute_gae(b, cfg["gamma"], cfg["gae_lambda"], cfg["reward_scale"])
+    T, B = b.rewards.shape
+    D = b.obs.shape[-1]
+    pol_w = b.active * b.valid[..., None]  # policy loss only where the agent acted
+    a_mean = (adv * pol_w).sum() / pol_w.sum().clamp(min=1)
+    a_std = (((adv - a_mean) ** 2) * pol_w).sum() / pol_w.sum().clamp(min=1)
+    adv_n = (adv - a_mean) / (a_std.sqrt() + 1e-8)
+    aux_w = b.report_step if cfg["status_loss_on"] == "commander" else pol_w
+
+    eye = torch.eye(NA)
+    st_in = torch.cat([b.state[:, :, None].expand(T, B, NA, -1), eye.expand(T, B, NA, NA)], -1)
+    stats = []
+    for _ in range(cfg["ppo_epochs"]):
+        perm = torch.randperm(B)
+        for mb in perm.chunk(cfg["num_minibatches"]):
+            n = len(mb) * NA
+            obs = b.obs[:, mb].reshape(T, n, D)
+            ps = b.prev_status[:, mb].reshape(T, n, 4)
+            mk = b.mask[:, mb].reshape(T, n, NUM_ACTIONS)
+            logits, status_logits, _ = actor(obs, ps, mk, actor.initial_state(n))
+            dist = torch.distributions.Categorical(logits=logits)
+            act = b.actions[:, mb].reshape(T, n)
+            logp = dist.log_prob(act)
+            w = pol_w[:, mb].reshape(T, n)
+            denom = w.sum().clamp(min=1)
+            ratio = torch.exp(logp - b.logp[:, mb].reshape(T, n))
+            A = adv_n[:, mb].reshape(T, n)
+            pg = -torch.min(ratio * A, ratio.clamp(1 - cfg["clip"], 1 + cfg["clip"]) * A)
+            pg_loss = (pg * w).sum() / denom
+            ent = (dist.entropy() * w).sum() / denom
+
+            v = critic(st_in[:, mb].reshape(T, n, -1))
+            vw = b.valid[:, mb, None].expand(T, len(mb), NA).reshape(T, n)
+            v_loss = (((v - ret[:, mb].reshape(T, n)) ** 2) * vw).sum() / vw.sum().clamp(min=1)
+
+            aw = aux_w[:, mb].reshape(T, n)
+            ce = F.cross_entropy(status_logits.reshape(T * n, 4), b.status_target[:, mb].reshape(T * n), reduction="none")
+            aux = (ce * aw.reshape(-1)).sum() / aw.sum().clamp(min=1)
+
+            loss = pg_loss + cfg["value_coef"] * v_loss - cfg["entropy_coef"] * ent + cfg["status_coef"] * aux
+            opt.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(list(actor.parameters()) + list(critic.parameters()), cfg["max_grad_norm"])
+            opt.step()
+            with torch.no_grad():
+                kl = (((ratio - 1) - torch.log(ratio)) * w).sum() / denom
+            stats.append(dict(pg_loss=pg_loss.item(), v_loss=v_loss.item(), entropy=ent.item(), status_ce=aux.item(), approx_kl=kl.item()))
+    return {k: float(np.mean([s[k] for s in stats])) for k in stats[0]}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="configs/mappo_8x8.yaml")
+    ap.add_argument("--run-name", default=None)
+    ap.add_argument("--iterations", type=int, default=None)
+    ap.add_argument("--seed", type=int, default=None)
+    args = ap.parse_args()
+    cfg = yaml.safe_load(open(args.config))
+    if args.iterations is not None:
+        cfg["iterations"] = args.iterations
+    if args.seed is not None:
+        cfg["seed"] = args.seed
+    run = Path("runs") / (args.run_name or time.strftime("mappo-%Y%m%d-%H%M%S"))
+    run.mkdir(parents=True, exist_ok=True)
+    yaml.safe_dump(cfg, open(run / "config.yaml", "w"))
+
+    torch.manual_seed(cfg["seed"])
+    rng = np.random.default_rng(cfg["seed"])
+    probe = RescueParallelEnv()
+    probe.reset()
+    actor = Actor(probe.obs_dim, NUM_ACTIONS)
+    critic = Critic(probe.state().shape[0])
+    opt = torch.optim.Adam(list(actor.parameters()) + list(critic.parameters()), lr=cfg["lr"], eps=1e-5)
+    sc = cfg["scenarios"]
+
+    steps = 0
+    log = open(run / "metrics.jsonl", "a")
+    for it in range(1, cfg["iterations"] + 1):
+        t0 = time.time()
+        scenarios = [
+            sample_training_scenario(rng, p_infeasible=sc["p_infeasible"], seal_ticks=tuple(sc["seal_ticks"]),
+                                     fire_intervals=tuple(sc["fire_intervals"]),
+                                     randomize_commander=sc["randomize_commander"], randomize_starts=sc["randomize_starts"])
+            for _ in range(cfg["episodes_per_iter"])
+        ]
+        batch = collect(actor, critic, scenarios, seed=int(rng.integers(1 << 30)))
+        steps += int(batch.valid.sum().item())
+        t1 = time.time()
+        upd = ppo_update(actor, critic, opt, batch, cfg)
+        row = {"iter": it, "joint_steps": steps, **summarize(batch.summaries), **upd,
+               "collect_s": round(t1 - t0, 2), "update_s": round(time.time() - t1, 2)}
+        log.write(json.dumps(row) + "\n")
+        log.flush()
+        if it % cfg["print_every"] == 0 or it == 1:
+            print(f"it {it:5d} steps {steps:8d} ret {row['return']:7.2f} | F-complete {row['feasible_completion']:.2f} "
+                  f"I-salvage {row['infeasible_salvage']:.2f} deaths {row['mobile_deaths']:.2f} "
+                  f"unsup-INF {row['unsupported_infeasible']:.2f} diag-recall {row['diagnosis_recall_I']:.2f} "
+                  f"ent {row['entropy']:.2f} ({row['collect_s']}s+{row['update_s']}s)", flush=True)
+        if it % cfg["save_every"] == 0 or it == cfg["iterations"]:
+            torch.save({"actor": actor.state_dict(), "critic": critic.state_dict(), "cfg": cfg, "iter": it,
+                        "joint_steps": steps}, run / "checkpoint.pt")
+    print(f"done: {run}")
+
+
+if __name__ == "__main__":
+    main()

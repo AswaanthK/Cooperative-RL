@@ -1,0 +1,24 @@
+# Recurrent MAPPO baseline, 8x8 fixture map. Defaults follow proposal Section 6.
+seed: 0
+iterations: 2000          # x episodes_per_iter episodes (~40 joint steps each)
+episodes_per_iter: 32     # parallel episodes per rollout (proposal: 32 envs)
+lr: 0.0003
+gamma: 0.99
+gae_lambda: 0.95
+clip: 0.2
+entropy_coef: 0.01
+value_coef: 0.5
+max_grad_norm: 0.5
+ppo_epochs: 4
+num_minibatches: 4
+reward_scale: 0.1         # rewards are ~[-30, 50]; scaled for the critic
+status_coef: 0.10         # auxiliary evidence-relative status CE
+status_loss_on: commander # "commander" (report ticks only, as proposed) or "all"
+print_every: 10
+save_every: 100
+scenarios:
+  p_infeasible: 0.5       # U-style mix; no A stratum on the 8x8 map
+  seal_ticks: [12]        # only early events are certifiable on 8x8 (timing bound = 18)
+  fire_intervals: [8]
+  randomize_commander: true
+  randomize_starts: false
