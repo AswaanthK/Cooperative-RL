@@ -22,4 +22,5 @@ scenarios:
   seal_ticks: [12]        # only early events are certifiable on 8x8 (timing bound = 18)
   fire_intervals: [8]
   randomize_commander: true
-  randomize_starts: false
+  randomize_starts: true         # T27/T55: random starts, so MAPPO can't memorize 3 fixed worlds
+  hide_gates_at_start: true      # no gate visible at t=0: gate states must be scouted (matches eval "random" suite)

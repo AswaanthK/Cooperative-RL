@@ -71,12 +71,15 @@ def sample_training_scenario(
     fire_intervals: Tuple[int, ...] = (8,),
     randomize_commander: bool = True,
     randomize_starts: bool = False,
+    hide_gates_at_start: bool = False,
     max_tries: int = 100,
 ) -> ScenarioConfig:
     """Draw a matched-pair scenario for the uniform (U-style) training mix.
 
     Before seal_tick the feasible and infeasible worlds are identical. Only
     scenarios whose public timing bound certifies the cut are returned.
+    With randomize_starts and hide_gates_at_start (T27), no agent can see either
+    gate at t=0, so gate states must be scouted. Both default off.
     """
     from .oracle import earliest_patient_exit_bound  # local import avoids a cycle
 
@@ -87,7 +90,7 @@ def sample_training_scenario(
         seals = ("A", "B") if infeasible else (str(first),)
         starts = base.agent_starts
         if randomize_starts:
-            starts = _sample_starts(rng, base)
+            starts = sample_starts(rng, base, hide_gates=hide_gates_at_start)
         cfg = replace(
             base,
             name="train",
@@ -104,12 +107,28 @@ def sample_training_scenario(
     raise RuntimeError("could not sample a certifiable scenario; check seal_ticks")
 
 
-def _sample_starts(rng: np.random.Generator, cfg: ScenarioConfig) -> Tuple[Pos, Pos, Pos]:
-    west = [
+def gates_visible_from(cfg: ScenarioConfig, pos: Pos) -> bool:
+    """True if any gate lies in the agent's 5x5 local window at pos."""
+    from .env import VIEW  # local import: env imports config
+
+    h = VIEW // 2
+    return any(abs(pos[0] - g[0]) <= h and abs(pos[1] - g[1]) <= h for _, g in cfg.gates)
+
+
+def start_cells(cfg: ScenarioConfig, hide_gates: bool = False) -> list:
+    """Legal west-side start cells (not wall, shelter, or ignition); with
+    hide_gates, only cells from which no gate is visible."""
+    return [
         (r, c)
         for r in range(cfg.size)
         for c in range(cfg.size)
         if c < 3 and (r, c) not in cfg.walls and (r, c) != cfg.shelter and (r, c) not in cfg.fire_ignition
+        and not (hide_gates and gates_visible_from(cfg, (r, c)))
     ]
+
+
+def sample_starts(rng: np.random.Generator, cfg: ScenarioConfig, hide_gates: bool = False) -> Tuple[Pos, Pos, Pos]:
+    """Three distinct start cells in random order (agent identities matter)."""
+    west = start_cells(cfg, hide_gates)
     idx = rng.choice(len(west), size=3, replace=False)
     return tuple(west[i] for i in idx)  # type: ignore[return-value]
