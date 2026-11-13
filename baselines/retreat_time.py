@@ -36,7 +36,7 @@ from eval.policy import Policy
 Pos = tuple
 
 # Filled in once T11 lands; until then pass --rescue / rescue= explicitly.
-DEFAULT_RESCUE = "baselines.always_rescue:AlwaysRescue"
+DEFAULT_RESCUE = "baselines.always_rescue:AlwaysRescuePolicy"
 DEFAULT_K = 28  # placeholder until tuned; record the tuned value in AGENTS.md Results
 
 
