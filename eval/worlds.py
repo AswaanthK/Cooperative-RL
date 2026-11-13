@@ -6,9 +6,11 @@ Each trial fixes an environment seed and commander, and may fix its own
 
 Suites:
   fixture  worlds.json         the report's fixed start positions (T07)
-  random   worlds_random.json  randomized hidden-gate starts, oracle-checked (T55;
-                               regenerate with `python -m eval.make_random_worlds`)
-  all      both of the above
+  random   worlds_random.json  randomized hidden-gate starts, oracle-checked (T55)
+  hard     worlds_hard.json    as random, plus fire every 6 ticks and seal tick 12 or
+                               16 per trial (T56). Matches training; the default.
+  all      all three
+Regenerate random/hard with `python -m eval.make_random_worlds --suite <name>`.
 """
 from __future__ import annotations
 
@@ -20,8 +22,10 @@ from coop_rescue import ScenarioConfig
 
 DEFAULT_WORLDS_PATH = Path(__file__).with_name("worlds.json")
 RANDOM_WORLDS_PATH = Path(__file__).with_name("worlds_random.json")
-SUITES = {"fixture": (DEFAULT_WORLDS_PATH,), "random": (RANDOM_WORLDS_PATH,),
-          "all": (DEFAULT_WORLDS_PATH, RANDOM_WORLDS_PATH)}
+HARD_WORLDS_PATH = Path(__file__).with_name("worlds_hard.json")
+SUITES = {"fixture": (DEFAULT_WORLDS_PATH,), "random": (RANDOM_WORLDS_PATH,), "hard": (HARD_WORLDS_PATH,),
+          "all": (DEFAULT_WORLDS_PATH, RANDOM_WORLDS_PATH, HARD_WORLDS_PATH)}
+TRIAL_OVERRIDES = ("seal_tick", "fire_interval")  # optional per-trial scalar fields
 
 
 @dataclass(frozen=True)
@@ -52,12 +56,13 @@ def load_worlds(path: str | Path = DEFAULT_WORLDS_PATH) -> tuple[EvalWorld, ...]
             extra = {}
             if "agent_starts" in trial:
                 extra["agent_starts"] = tuple(tuple(pos) for pos in trial["agent_starts"])
+            extra.update({k: trial[k] for k in TRIAL_OVERRIDES if k in trial})
             trial_scenario = replace(scenario, commander=trial["commander"], pair_id=f"eval-{seed}", **extra)
             worlds.append(EvalWorld(scenario=trial_scenario, seed=seed))
     return tuple(worlds)
 
 
-def load_suite(suite: str = "fixture") -> tuple[EvalWorld, ...]:
+def load_suite(suite: str = "hard") -> tuple[EvalWorld, ...]:
     """Load a named suite (see module docstring)."""
     if suite not in SUITES:
         raise ValueError(f"unknown suite {suite!r}; choose from {sorted(SUITES)}")
