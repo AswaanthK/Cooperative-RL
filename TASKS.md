@@ -23,9 +23,9 @@ Size: **S** ≈ under 2 h with an agent, **M** ≈ half a day. **Deps** must be 
 ## 1. Rule baselines (is the task too easy?)
 | ID | Task | Files | Done when | Deps | Size | Owner |
 |---|---|---|---|---|---|---|
-| T10 | Always-evacuate policy | baselines/evacuate.py | Runs via `Policy`; I-salvage ≈ 1, F-completion = 0 | T05 | S | |
-| T11 | Always-rescue policy (ignores evidence; BFS to kit → patient → shelter, two agents coordinate RESCUE) | baselines/always_rescue.py | Completes fixture F worlds | T05 | M | |
-| T12 | Scout → SHARE → rescue-if-open-else-evacuate rule (uses only actor-visible info) | baselines/scout_rule.py | Reproduces sensible behaviour on all 3 fixture worlds | T11 | M | |
+| T10 | Always-evacuate policy | baselines/evacuate.py | Runs via `Policy`; I-salvage ≈ 1, F-completion = 0 | T05 | S || Devang |
+| T11 | Always-rescue policy (ignores evidence; BFS to kit → patient → shelter, two agents coordinate RESCUE) | baselines/always_rescue.py | Completes fixture F worlds | T05 | M || Devang |
+| T12 | Scout → SHARE → rescue-if-open-else-evacuate rule (uses only actor-visible info) | baselines/scout_rule.py | Reproduces sensible behaviour on all 3 fixture worlds | T11 | M || Devang |
 | T13 | Fixed retreat-time rule: rescue until tick k, then evacuate; tune k on validation seeds | baselines/retreat_time.py | Best k reported | T11 | S | Bhargav |
 | T14 | Always-UNCERTAIN reporter (report baseline that wraps any policy) | baselines/reporters.py | Unsupported-INF = 0 by construction | T05 | S | Bhargav |
 | T15 | Privileged oracle policy (knows `cfg.seals`; upper bound only, never a fair baseline) | baselines/oracle_policy.py | F-completion and I-salvage near max | T11 | S || Aswaanth |
