@@ -119,9 +119,9 @@ def build_report(rows: Dict[str, dict], kinds: Dict[str, str], missing: List[str
     if missing:
         lines += ["Missing rule baselines (rerun after they merge): " + ", ".join(missing) + ".", ""]
     lines += [
-        f"Worlds: {n_worlds} frozen T07 episodes, but only **{n_physical} physically distinct** worlds "
-        "(trials differ only in commander and token IDs; the env has no other randomness). "
-        "Deterministic policies therefore score all-or-nothing per scenario.",
+        f"Worlds: {n_worlds} frozen episodes, **{n_physical} physically distinct** "
+        "(the env has no randomness beyond the scenario; fixture-suite trials differ only in commander and "
+        "token IDs, so per-scenario results there are all-or-nothing; the T55 random suite varies starts).",
         "",
         "## Gates (proposal Section 12)",
         "",
@@ -163,13 +163,14 @@ def build_report(rows: Dict[str, dict], kinds: Dict[str, str], missing: List[str
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--worlds", default="all", choices=["fixture", "random", "all"], help="frozen world suite")
     ap.add_argument("--limit", type=int, default=None, help="first N worlds only (smoke test)")
     ap.add_argument("--out", default="analysis/pilot_gate.md")
     ap.add_argument("--json", default=None, help="also write the raw results JSON here")
     ap.add_argument("--no-references", action="store_true", help="skip random / untrained MAPPO rows")
     args = ap.parse_args(argv)
 
-    worlds = list(default_worlds())[: args.limit]
+    worlds = list(default_worlds(args.worlds))[: args.limit]
     n_physical = len({(w.scenario.seals, w.scenario.agent_starts, w.scenario.seal_tick, w.scenario.fire_interval)
                       for w in worlds})
 

@@ -10,8 +10,9 @@ metric dicts come from `mappo.rollout.summarize` and NaN becomes null. It
 prints to stdout and is also saved to --out; for `--policy mappo` the default
 is `eval.json` next to the checkpoint, which is what `analysis.aggregate` reads.
 
-Worlds come from `eval.worlds.load_worlds()` (T07). Every policy sees the same
-scenarios with the same env seeds, so results are matched across policies.
+Worlds come from `eval.worlds.load_suite(--worlds)`: "fixture" (T07), "random"
+(T55, randomized hidden-gate starts) or "all" (default). Every policy sees the
+same scenarios with the same env seeds, so results are matched across policies.
 """
 from __future__ import annotations
 
@@ -46,12 +47,14 @@ def fallback_worlds(trials: int = 30, base_seed: int = 12345) -> List[World]:
     return worlds
 
 
-def default_worlds() -> Sequence:
+def default_worlds(suite: str = "all") -> Sequence:
+    """Frozen worlds: "fixture" (T07, report starts), "random" (T55,
+    randomized hidden-gate starts), or "all" (both)."""
     try:
-        from .worlds import load_worlds
+        from .worlds import load_suite
     except ImportError:
         return fallback_worlds()
-    return load_worlds()
+    return load_suite(suite)
 
 
 def build_policy(spec: str, ckpt: Optional[str] = None, greedy: bool = False, seed: int = 0) -> Policy:
@@ -103,14 +106,16 @@ def main(argv=None):
     ap.add_argument("--ckpt", help="checkpoint for --policy mappo")
     ap.add_argument("--greedy", action="store_true", help="argmax actions instead of sampling")
     ap.add_argument("--seed", type=int, default=0, help="policy randomness (not the world seeds)")
+    ap.add_argument("--worlds", default="all", choices=["fixture", "random", "all"], help="frozen world suite")
     ap.add_argument("--limit", type=int, default=None, help="evaluate only the first N worlds (smoke tests)")
     ap.add_argument("--episodes", action="store_true", help="include per-episode summaries in the JSON")
     ap.add_argument("--out", help="output JSON path (default for mappo: eval.json next to the checkpoint)")
     args = ap.parse_args(argv)
 
     policy = build_policy(args.policy, args.ckpt, args.greedy, args.seed)
-    worlds = list(default_worlds())[: args.limit]
+    worlds = list(default_worlds(args.worlds))[: args.limit]
     result = {"policy": args.policy, "ckpt": args.ckpt, "greedy": args.greedy, "seed": args.seed,
+              "worlds": args.worlds,
               **evaluate(policy, worlds, seed=args.seed, keep_episodes=args.episodes)}
 
     out = args.out or (str(Path(args.ckpt).with_name("eval.json")) if args.policy == "mappo" else None)

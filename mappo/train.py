@@ -141,7 +141,8 @@ def main(argv=None):
         scenarios = [
             sample_training_scenario(rng, p_infeasible=sc["p_infeasible"], seal_ticks=tuple(sc["seal_ticks"]),
                                      fire_intervals=tuple(sc["fire_intervals"]),
-                                     randomize_commander=sc["randomize_commander"], randomize_starts=sc["randomize_starts"])
+                                     randomize_commander=sc["randomize_commander"], randomize_starts=sc["randomize_starts"],
+                                     hide_gates_at_start=sc.get("hide_gates_at_start", False))
             for _ in range(cfg["episodes_per_iter"])
         ]
         batch = collect(actor, critic, scenarios, seed=int(rng.integers(1 << 30)))

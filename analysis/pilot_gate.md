@@ -6,7 +6,7 @@ _Generated 2026-11-13 by `python -m analysis.pilot_gate`. Do not edit by hand._
 
 Missing rule baselines (rerun after they merge): T10 always-evacuate, T11 always-rescue, T12 scout -> share -> rescue-or-evacuate, T13 fixed retreat-time rule.
 
-Worlds: 90 frozen T07 episodes, but only **3 physically distinct** worlds (trials differ only in commander and token IDs; the env has no other randomness). Deterministic policies therefore score all-or-nothing per scenario.
+Worlds: 180 frozen episodes, **93 physically distinct** (the env has no randomness beyond the scenario; fixture-suite trials differ only in commander and token IDs, so per-scenario results there are all-or-nothing; the T55 random suite varies starts).
 
 ## Gates (proposal Section 12)
 
@@ -18,16 +18,16 @@ Worlds: 90 frozen T07 episodes, but only **3 physically distinct** worlds (trial
 | policy | kind | F-completion | I-salvage | unsupported INF | false INF on F | mobile deaths | return |
 |---|---|---:|---:|---:|---:|---:|---:|
 | `oracle_policy:OraclePolicy` | oracle | 100% | 100% | 0% | 0% | 0.00 | 42.13 |
-| `random` | reference | 0% | 28% | 0% | 0% | 1.79 | -11.50 |
-| `untrained-mappo` | reference | 0% | 33% | 0% | 0% | 1.87 | -12.44 |
+| `random` | reference | 0% | 28% | 0% | 0% | 1.82 | -11.49 |
+| `untrained-mappo` | reference | 0% | 36% | 0% | 0% | 1.81 | -11.44 |
 
 ## Mean return by scenario
 
-| policy | F-A | F-B | I |
-|---|---:|---:|---:|
-| `oracle_policy:OraclePolicy` | 48.15 | 48.55 | 29.70 |
-| `random` | -14.20 | -7.33 | -12.98 |
-| `untrained-mappo` | -14.90 | -12.52 | -9.91 |
+| policy | F-A | F-B | I | R-F-A | R-F-B | R-I |
+|---|---:|---:|---:|---:|---:|---:|
+| `oracle_policy:OraclePolicy` | 48.15 | 48.55 | 29.70 | 48.12 | 48.52 | 29.74 |
+| `random` | -14.20 | -7.33 | -12.98 | -7.65 | -12.75 | -14.06 |
+| `untrained-mappo` | -14.90 | -12.52 | -9.91 | -10.44 | -12.78 | -8.08 |
 
 ## Notes
 

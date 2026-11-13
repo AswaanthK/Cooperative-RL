@@ -52,10 +52,11 @@ Size: **S** ≈ under 2 h with an agent, **M** ≈ half a day. **Deps** must be 
 ## 3b. Env hardening (opt-in, default off; feeds the "too easy" decision)
 | ID | Task | Files | Done when | Deps | Size | Owner |
 |---|---|---|---|---|---|---|
-| T27 | ⚠ Env option: randomized starts with both gates out of initial view (default off) | coop_rescue/config.py | Test: no agent sees a gate at t=0; fixtures unchanged | – | S | |
+| T27 | ⚠ Env option: randomized starts with both gates out of initial view (default off) | coop_rescue/config.py | Test: no agent sees a gate at t=0; fixtures unchanged | – | S || Aswaanth |
 | T28 | Enable seal tick 16 in sampler config + test bound > 16 | configs/, tests/ | Test passes | – | S | |
 | T29 | Fire intervals {4, 6} + check mobile evacuation stays achievable | tests/ | Scripted evacuate survives in every sampled scenario | – | S | |
 | T30 | Evaluator-only evidence-distance label (min steps for two agents to observe both gates) | coop_rescue/oracle.py | Function + test; never in obs | – | S | |
+| T55 | Randomized frozen eval suite: per-trial hidden-gate starts (T27), oracle-witnessed (F rescue + I salvage), `--worlds fixture|random|all` in eval and pilot gate | eval/make_random_worlds.py, eval/worlds_random.json, eval/worlds.py | 30 unique start sets × F-A/F-B/I; generator reproduces the file | T15, T27 | S | Aswaanth |
 
 ## 4. Env correctness and certificates
 | ID | Task | Files | Done when | Deps | Size | Owner |
