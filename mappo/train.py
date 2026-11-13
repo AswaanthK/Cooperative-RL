@@ -19,7 +19,7 @@ import yaml
 from coop_rescue import NUM_ACTIONS, RescueParallelEnv, sample_training_scenario
 
 from .model import Actor, Critic
-from .rollout import NA, Batch, collect, summarize
+from .rollout import NA, Batch, action_usage, collect, summarize
 
 
 def compute_gae(b: Batch, gamma: float, lam: float, scale: float):
@@ -99,6 +99,18 @@ def budget_reached(it: int, steps: int, cfg: dict) -> bool:
     return it >= cfg["iterations"]
 
 
+def save_checkpoint(run: Path, actor, critic, opt, cfg: dict, it: int, steps: int) -> Path:
+    """T18: keep every periodic checkpoint as checkpoint_<steps>.pt (for learning-
+    progress and failure analysis) and mirror the latest to checkpoint.pt, which
+    eval.run and MappoPolicy.from_checkpoint load by default."""
+    state = {"actor": actor.state_dict(), "critic": critic.state_dict(), "optimizer": opt.state_dict(),
+             "cfg": cfg, "iter": it, "joint_steps": steps}
+    path = run / f"checkpoint_{steps:09d}.pt"
+    torch.save(state, path)
+    torch.save(state, run / "checkpoint.pt")
+    return path
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/mappo_8x8.yaml")
@@ -108,7 +120,11 @@ def main(argv=None):
     ap.add_argument("--total-steps", type=float, default=None,
                     help="joint-step budget, e.g. 2e6; overrides --iterations")
     ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--threads", type=int, default=None,
+                    help="torch intra-op threads (T03: ~4 is fastest on laptops; default = torch default)")
     args = ap.parse_args(argv)
+    if args.threads is not None:
+        torch.set_num_threads(args.threads)
     cfg = yaml.safe_load(open(args.config))
     if args.iterations is not None:
         cfg["iterations"] = args.iterations
@@ -149,7 +165,7 @@ def main(argv=None):
         steps += int(batch.valid.sum().item())
         t1 = time.time()
         upd = ppo_update(actor, critic, opt, batch, cfg)
-        row = {"iter": it, "joint_steps": steps, **summarize(batch.summaries), **upd,
+        row = {"iter": it, "joint_steps": steps, **summarize(batch.summaries), **action_usage(batch), **upd,
                "collect_s": round(t1 - t0, 2), "update_s": round(time.time() - t1, 2)}
         log.write(json.dumps(row) + "\n")
         log.flush()
@@ -160,8 +176,7 @@ def main(argv=None):
                   f"unsup-INF {row['unsupported_infeasible']:.2f} diag-recall {row['diagnosis_recall_I']:.2f} "
                   f"ent {row['entropy']:.2f} ({row['collect_s']}s+{row['update_s']}s)", flush=True)
         if it % cfg["save_every"] == 0 or done:
-            torch.save({"actor": actor.state_dict(), "critic": critic.state_dict(), "cfg": cfg, "iter": it,
-                        "joint_steps": steps}, run / "checkpoint.pt")
+            save_checkpoint(run, actor, critic, opt, cfg, it, steps)
     log.close()
     print(f"done: {run} ({it} iterations, {steps} joint steps)")
     return run
