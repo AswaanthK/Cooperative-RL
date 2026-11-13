@@ -13,14 +13,46 @@ Neural networks course project. Train recurrent MAPPO on the 8x8 cooperative res
 - Seeds are the unit of comparison: run >= 3 seeds per condition and report means with spread.
 
 ## Status
-- [x] Simulator + report audit + 22 tests (all six report fixtures reproduce exactly)
-- [x] Recurrent MAPPO baseline (`mappo/`), eval script, smoke-tested for 3 iterations (no real runs yet)
-- [ ] Track 1: rule baseline + eval harness + pilot-gate verdict
-- [ ] Track 2: MAPPO baseline runs (3 seeds) + failure analysis
-- [ ] Track 3: env hardening options + sampler interface
-- [ ] Phase 0 decision meeting (task difficulty, dominant failure, method choice)
-- [ ] Own method
-- [ ] Write-up
+- [x] Simulator + report audit; six report fixtures reproduce exactly
+- [x] Recurrent MAPPO code, evaluator (T05–T07), seed aggregation + plots (T08–T09)
+- [x] Rule baselines T10–T14, privileged oracle T15, pilot gate T16
+- [x] Task made harder (T27–T29, T55–T56): pilot gate **NOT TOO EASY** on the `hard` suite
+- [x] Pre-training: periodic checkpoints (T18), GAE/PPO tests (T20), action-usage metrics (T21)
+- [ ] **Phase 1:** MAPPO baseline runs (T17) + failure-analysis tooling (T19, T23)
+- [ ] **Phase 2:** decision meeting (dominant failure → method choice)
+- [ ] **Phase 3:** own method
+- [ ] **Phase 4:** final comparison
+- [ ] **Phase 5:** write-up
+
+## Plan of action (from 2026-11-13)
+Names: fill in who is Partner 1 / Partner 2. Claim the task IDs in TASKS.md as usual; one branch per task.
+
+### Phase 1: baseline + analysis tooling (now, all in parallel)
+| Who | Tasks | Done when |
+|---|---|---|
+| **Aswaanth** | **T17** MAPPO baseline: 3 seeds × 2M steps on the hard config (`python -m mappo.train --run-name baseline_s{0,1,2} --seed {0,1,2} --total-steps 2e6 --threads 4`), then `python -m eval.run --policy mappo --ckpt runs/baseline_s{N}/checkpoint.pt` for each. Use the Mac if possible (~10–20 min/seed; ~1.3 h/seed on the Windows laptop). Optional first: **T22** lr × entropy mini-sweep. | Final metrics per seed + mean ± spread (T08 `analysis.aggregate`) and learning curves (T09) in Results |
+| **Partner 1** | **T19** per-tick trajectory logging for eval episodes (positions, actions, packets, reports + audits, fire, deaths) to JSONL; then **T26** case-study renderer | Replays match `episode_summary()`; 3 case studies in `docs/` |
+| **Partner 2** | **T23** failure classifier: label each episode (a) no rescue completed, (b) premature abandonment in F, (c) persistence death in I, (d) evidence seen but not shared/used, (e) unsupported report. Build on T19's logs; test on rule baselines + scripted fixtures first (Scenario D = (c)). Then **T24** evidence-time metrics and **T25** avoidable harm | % table per policy (rules, oracle, MAPPO) |
+
+**Phase 1 ends when:** T17, T19 and T23 are merged and the classifier has been run on the MAPPO checkpoints (final and a few periodic `checkpoint_<steps>.pt`).
+
+### Phase 2: decision meeting (all three, ~1 hour)
+Look at: MAPPO vs rules vs oracle on `hard` (F-completion, I-salvage, deaths, unsupported INF), learning curves, `act_*` usage, failure-type percentages, 2–3 case studies. Pick the method with the rule in "End-of-Phase-0 decision meeting" below:
+- mostly (a) never completes the rescue → feasibility-boundary curriculum (FBC: T35 → T44 → T45)
+- mostly (c) persistence deaths in I → teacher D (T37 → T39–T41 → T43)
+- mostly (d) evidence unused → learned SHARE / pointer head (T46–T47)
+- MAPPO already near the oracle → the task is still too easy for learning; harden further (kit position, seal timing) before any method work
+
+Write the decision + reasons in Results.
+
+### Phase 3: own method (split by the chosen path)
+Typical split: one person on the core method, one on its supporting infrastructure (e.g. T35 env snapshot, T37 sampler interface), one on the method ablation + evaluation interventions (T48). Prototype on short budgets first; only the final config gets full seeds.
+
+### Phase 4: final comparison
+**T49:** U (baseline MAPPO) vs P (return-progress teacher) vs our method vs method ablation, 5 matched seeds each, identical eval worlds. **T50:** tables with CIs; primary = I-salvage, guardrail = F-completion within 5 points of U.
+
+### Phase 5: write-up
+**T51** related work (can start any time), **T52** figures, **T53** methods (can start any time), **T54** results + limitations.
 
 ## Team plan: Phase 0
 Three people, each with an AI agent, on this one repo. **Work is picked from [TASKS.md](TASKS.md)**: claim a task, branch `t<ID>-short-name`, and edit only the files that task lists. If you need a change outside them (especially in `coop_rescue/env.py`), stop and describe it in your summary instead of making it. A silent env change invalidates baseline runs that are already training. The track table below is a coarse grouping of those tasks.
