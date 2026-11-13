@@ -35,9 +35,9 @@ from eval.policy import Policy
 
 Pos = tuple
 
-# Filled in once T11 lands; until then pass --rescue / rescue= explicitly.
+# T11 always-rescue policy (PR #8).
 DEFAULT_RESCUE = "baselines.always_rescue:AlwaysRescuePolicy"
-DEFAULT_K = 28  # placeholder until tuned; record the tuned value in AGENTS.md Results
+DEFAULT_K = 12  # tuned on validation worlds with AlwaysRescuePolicy (T11); k = 12..60 tie at return 34.50
 
 
 # ----------------------------------------------------------------- evacuation
