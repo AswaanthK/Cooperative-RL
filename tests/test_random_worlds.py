@@ -1,12 +1,14 @@
 """T55: the randomized frozen evaluation suite is varied, matched, and reproducible."""
 import json
+
+import pytest
 from collections import Counter
 
 from coop_rescue import AGENT_IDS
 from coop_rescue.config import gates_visible_from
 from coop_rescue.oracle import earliest_patient_exit_bound
 from eval.make_random_worlds import main as generate
-from eval.worlds import RANDOM_WORLDS_PATH, load_suite
+from eval.worlds import HARD_WORLDS_PATH, RANDOM_WORLDS_PATH, load_suite
 
 
 def test_random_suite_is_matched_and_varied():
@@ -27,11 +29,12 @@ def test_random_suite_is_matched_and_varied():
 
 def test_fixture_suite_unchanged_and_seeds_disjoint():
     fixture, random = load_suite("fixture"), load_suite("random")
-    assert len(fixture) == 90 and len(load_suite("all")) == 180
+    assert len(fixture) == 90 and len(load_suite("all")) == 270
     assert not {w.seed for w in fixture} & {w.seed for w in random}
 
 
-def test_generator_reproduces_committed_file(tmp_path):
+@pytest.mark.parametrize("suite,path", [("random", RANDOM_WORLDS_PATH), ("hard", HARD_WORLDS_PATH)])
+def test_generator_reproduces_committed_file(tmp_path, suite, path):
     out = tmp_path / "w.json"
-    generate(["--out", str(out)])
-    assert json.loads(out.read_text()) == json.loads(RANDOM_WORLDS_PATH.read_text())
+    generate(["--suite", suite, "--out", str(out)])
+    assert json.loads(out.read_text()) == json.loads(path.read_text())

@@ -163,7 +163,7 @@ def build_report(rows: Dict[str, dict], kinds: Dict[str, str], missing: List[str
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--worlds", default="all", choices=["fixture", "random", "all"], help="frozen world suite")
+    ap.add_argument("--worlds", default="hard", choices=["fixture", "random", "hard", "all"], help="frozen world suite")
     ap.add_argument("--limit", type=int, default=None, help="first N worlds only (smoke test)")
     ap.add_argument("--out", default="analysis/pilot_gate.md")
     ap.add_argument("--json", default=None, help="also write the raw results JSON here")

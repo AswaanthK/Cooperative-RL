@@ -19,8 +19,8 @@ print_every: 10
 save_every: 100
 scenarios:
   p_infeasible: 0.5       # U-style mix; no A stratum on the 8x8 map
-  seal_ticks: [12]        # only early events are certifiable on 8x8 (timing bound = 18)
-  fire_intervals: [8]
+  seal_ticks: [12, 16]    # T28: hidden event time; both < timing bound 18 for every hidden-gate start
+  fire_intervals: [6]     # T29/T56: fast enough that waiting for gate evidence loses feasible rescues
   randomize_commander: true
   randomize_starts: true         # T27/T55: random starts, so MAPPO can't memorize 3 fixed worlds
   hide_gates_at_start: true      # no gate visible at t=0: gate states must be scouted (matches eval "random" suite)

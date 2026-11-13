@@ -11,7 +11,7 @@ prints to stdout and is also saved to --out; for `--policy mappo` the default
 is `eval.json` next to the checkpoint, which is what `analysis.aggregate` reads.
 
 Worlds come from `eval.worlds.load_suite(--worlds)`: "fixture" (T07), "random"
-(T55, randomized hidden-gate starts) or "all" (default). Every policy sees the
+(T55), "hard" (T56, default; matches the training config) or "all". Every policy sees the
 same scenarios with the same env seeds, so results are matched across policies.
 """
 from __future__ import annotations
@@ -47,9 +47,10 @@ def fallback_worlds(trials: int = 30, base_seed: int = 12345) -> List[World]:
     return worlds
 
 
-def default_worlds(suite: str = "all") -> Sequence:
-    """Frozen worlds: "fixture" (T07, report starts), "random" (T55,
-    randomized hidden-gate starts), or "all" (both)."""
+def default_worlds(suite: str = "hard") -> Sequence:
+    """Frozen worlds: "fixture" (T07, report starts), "random" (T55, randomized
+    hidden-gate starts), "hard" (T56, plus fire 6 and seal tick 12/16; matches
+    training; default), or "all"."""
     try:
         from .worlds import load_suite
     except ImportError:
@@ -106,7 +107,7 @@ def main(argv=None):
     ap.add_argument("--ckpt", help="checkpoint for --policy mappo")
     ap.add_argument("--greedy", action="store_true", help="argmax actions instead of sampling")
     ap.add_argument("--seed", type=int, default=0, help="policy randomness (not the world seeds)")
-    ap.add_argument("--worlds", default="all", choices=["fixture", "random", "all"], help="frozen world suite")
+    ap.add_argument("--worlds", default="hard", choices=["fixture", "random", "hard", "all"], help="frozen world suite")
     ap.add_argument("--limit", type=int, default=None, help="evaluate only the first N worlds (smoke tests)")
     ap.add_argument("--episodes", action="store_true", help="include per-episode summaries in the JSON")
     ap.add_argument("--reporter", choices=("own", "uncertain", "certificate"), default="own",
