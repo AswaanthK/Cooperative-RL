@@ -9,7 +9,7 @@ Worlds: 90 frozen episodes, **90 physically distinct** (the env has no randomnes
 ## Gates (proposal Section 12)
 
 1. **Rules solve the MVP?** Any rule with F-completion >= 95%, I-salvage >= 95%, unsupported INFEASIBLE <= 2%: not tripped.
-2. **Fixed retreat rule within 2 points of the oracle on >= 95% of worlds?** best retreat_time:RetreatTime: 67% of worlds -> not tripped.
+2. **Fixed retreat rule within 2 points of the oracle on >= 95% of worlds?** best retreat_time:RetreatTime: 46% of worlds -> not tripped.
 
 ## Results (overall)
 
@@ -18,7 +18,7 @@ Worlds: 90 frozen episodes, **90 physically distinct** (the env has no randomnes
 | `always_rescue:AlwaysRescuePolicy` | rule | 100% | 42% | 0% | 0% | 0.00 | 35.37 |
 | `evacuate:AlwaysEvacuatePolicy` | rule | 0% | 100% | 0% | 0% | 0.00 | 29.73 |
 | `oracle_policy:OraclePolicy` | oracle | 100% | 100% | 0% | 0% | 0.00 | 42.13 |
-| `retreat_time:RetreatTime` | rule | 100% | 42% | 0% | 0% | 0.00 | 35.37 |
+| `retreat_time:RetreatTime` | rule | 57% | 58% | 0% | 0% | 0.00 | 31.50 |
 | `scout_rule:ScoutRulePolicy` | rule | 43% | 100% | 0% | 0% | 0.71 | 19.10 |
 | `random` | reference | 0% | 31% | 0% | 0% | 1.94 | -12.60 |
 | `untrained-mappo` | reference | 0% | 36% | 0% | 0% | 2.00 | -12.81 |
@@ -30,7 +30,7 @@ Worlds: 90 frozen episodes, **90 physically distinct** (the env has no randomnes
 | `always_rescue:AlwaysRescuePolicy` | 47.92 | 48.52 | 9.67 |
 | `evacuate:AlwaysEvacuatePolicy` | 29.74 | 29.74 | 29.74 |
 | `oracle_policy:OraclePolicy` | 48.12 | 48.52 | 29.74 |
-| `retreat_time:RetreatTime` | 47.92 | 48.52 | 9.67 |
+| `retreat_time:RetreatTime` | 39.66 | 40.06 | 14.79 |
 | `scout_rule:ScoutRulePolicy` | -12.27 | 40.68 | 28.89 |
 | `random` | -14.51 | -12.22 | -11.08 |
 | `untrained-mappo` | -12.35 | -16.10 | -9.98 |
