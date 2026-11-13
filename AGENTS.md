@@ -76,6 +76,8 @@ _(append per track: date, run names, key numbers)_
 
 The macOS run measured 8,807 joint steps. The earlier Windows benchmark began its collection timer after generating scenarios. For a CURC wall time estimate, measure combined throughput on a compute node with the CPU allocation and PyTorch thread count intended for training.
 
+**T15/T16 pilot gate (2026-11-13, PROVISIONAL).** `python -m analysis.pilot_gate` → [analysis/pilot_gate.md](analysis/pilot_gate.md). Verdict so far: not too easy, but provisional until T10–T13 merge; rerun the script then. Privileged oracle (T15, upper bound only): F-completion 100%, I-salvage 100%, 0% unsupported INF, return 48.15 / 48.55 / 29.70 on F-A / F-B / I. Random: F 0%, I-salvage 28%. Caveat: the frozen T07 set has 90 episodes but only 3 physically distinct worlds (trials vary only commander and token IDs), so deterministic rules score all-or-nothing per scenario; consider adding randomized starts (T27) to the eval worlds.
+
 ## Next steps (detail)
 1. **MAPPO baseline runs.** `python -m mappo.train --run-name baseline_s{0,1,2} --seed {0,1,2}`. Note: the config's 2000 iters × 32 episodes × ≤60 ticks is ~2–4M joint steps, not 1M; measure throughput first. Track `metrics.jsonl`: feasible_completion, infeasible_salvage, mobile_deaths, unsupported_infeasible, diagnosis_recall_I.
 2. **Rule-based baseline** (`baselines/`): scout gate, SHARE, then rescue if a gate is open else evacuate; plus a fixed retreat-time rule. Needed for the proposal's pilot gates: if rules already hit ≥95% completion and salvage, the task is too easy and must be made harder.
