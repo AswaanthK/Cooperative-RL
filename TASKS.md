@@ -26,8 +26,8 @@ Size: **S** ≈ under 2 h with an agent, **M** ≈ half a day. **Deps** must be 
 | T10 | Always-evacuate policy | baselines/evacuate.py | Runs via `Policy`; I-salvage ≈ 1, F-completion = 0 | T05 | S | |
 | T11 | Always-rescue policy (ignores evidence; BFS to kit → patient → shelter, two agents coordinate RESCUE) | baselines/always_rescue.py | Completes fixture F worlds | T05 | M | |
 | T12 | Scout → SHARE → rescue-if-open-else-evacuate rule (uses only actor-visible info) | baselines/scout_rule.py | Reproduces sensible behaviour on all 3 fixture worlds | T11 | M | |
-| T13 | Fixed retreat-time rule: rescue until tick k, then evacuate; tune k on validation seeds | baselines/retreat_time.py | Best k reported | T11 | S | |
-| T14 | Always-UNCERTAIN reporter (report baseline that wraps any policy) | baselines/reporters.py | Unsupported-INF = 0 by construction | T05 | S | |
+| T13 | Fixed retreat-time rule: rescue until tick k, then evacuate; tune k on validation seeds | baselines/retreat_time.py | Best k reported | T11 | S | Bhargav |
+| T14 | Always-UNCERTAIN reporter (report baseline that wraps any policy) | baselines/reporters.py | Unsupported-INF = 0 by construction | T05 | S | Bhargav |
 | T15 | Privileged oracle policy (knows `cfg.seals`; upper bound only, never a fair baseline) | baselines/oracle_policy.py | F-completion and I-salvage near max | T11 | S | |
 | T16 | **Pilot-gate report**: run T10–T15 on T07 worlds, write verdict (rules ≥95% F and I, ≤2% unsupported ⇒ too easy) | analysis/pilot_gate.md | Verdict in AGENTS.md Results | T06, T10–T15 | S | |
 
