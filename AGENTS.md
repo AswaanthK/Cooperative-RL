@@ -76,6 +76,16 @@ _(append per track: date, run names, key numbers)_
 
 The macOS run measured 8,807 joint steps. The earlier Windows benchmark began its collection timer after generating scenarios. For a CURC wall time estimate, measure combined throughput on a compute node with the CPU allocation and PyTorch thread count intended for training.
 
+**T10–T12 rule baselines (2026-11-13).** Evaluated each policy on all 90 frozen worlds, with 30 trials per seal schedule. The scout uses gate observations and radio messages to decide whether to rescue or evacuate.
+
+| Policy | F completion | I salvage | Unsupported INFEASIBLE |
+|---|---:|---:|---:|
+| `baselines.evacuate:AlwaysEvacuatePolicy` | 0% | 100% | 0% |
+| `baselines.always_rescue:AlwaysRescuePolicy` | 100% | 33.3% | 0% |
+| `baselines.scout_rule:ScoutRulePolicy` | 100% | 100% | 0% |
+
+Run `python -m eval.run --policy baselines.scout_rule:ScoutRulePolicy` to reproduce the scout results. Its open gate checks use the public earliest patient exit bound and apply to the certified 8×8 family.
+
 ## Next steps (detail)
 1. **MAPPO baseline runs.** `python -m mappo.train --run-name baseline_s{0,1,2} --seed {0,1,2}`. Note: the config's 2000 iters × 32 episodes × ≤60 ticks is ~2–4M joint steps, not 1M; measure throughput first. Track `metrics.jsonl`: feasible_completion, infeasible_salvage, mobile_deaths, unsupported_infeasible, diagnosis_recall_I.
 2. **Rule-based baseline** (`baselines/`): scout gate, SHARE, then rescue if a gate is open else evacuate; plus a fixed retreat-time rule. Needed for the proposal's pilot gates: if rules already hit ≥95% completion and salvage, the task is too easy and must be made harder.
