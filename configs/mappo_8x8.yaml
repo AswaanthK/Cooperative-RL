@@ -1,6 +1,7 @@
 # Recurrent MAPPO baseline, 8x8 fixture map. Defaults follow proposal Section 6.
 seed: 0
-iterations: 2000          # x episodes_per_iter episodes (~40 joint steps each)
+total_joint_steps: null   # joint-step budget (e.g. 2000000); when set it replaces `iterations`
+iterations: 2000          # x episodes_per_iter episodes (<=60 joint steps each); used if total_joint_steps is null
 episodes_per_iter: 32     # parallel episodes per rollout (proposal: 32 envs)
 lr: 0.0003
 gamma: 0.99
