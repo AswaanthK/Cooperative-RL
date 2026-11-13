@@ -35,10 +35,10 @@ Size: **S** ≈ under 2 h with an agent, **M** ≈ half a day. **Deps** must be 
 | ID | Task | Files | Done when | Deps | Size | Owner |
 |---|---|---|---|---|---|---|
 | T17 | Run 3 baseline seeds (0, 1, 2) | runs/ | Runs finish; run names + final metrics in Results | T04 | S | |
-| T18 | Keep periodic checkpoints (`checkpoint_<steps>.pt`) instead of overwriting | mappo/train.py | Multiple checkpoints per run | – | S | |
+| T18 | Keep periodic checkpoints (`checkpoint_<steps>.pt`) instead of overwriting | mappo/train.py | Multiple checkpoints per run | – | S || Aswaanth |
 | T19 | Per-tick trajectory logging for eval episodes (positions, actions, packets, reports+audits, fire, deaths) to JSONL. Logging only, no rule changes | eval/trajectory.py | One JSONL line per tick; replays match `episode_summary()` | – | M | |
-| T20 | Unit tests for `compute_gae` and `ppo_update` (shapes, masking of inactive agents, terminal handling) | tests/test_mappo.py | Tests pass | – | S | |
-| T21 | Action-usage metrics per iteration (fraction of PICKUP, RESCUE, SHARE, INTENT, WAIT) | mappo/rollout.py | New fields in `metrics.jsonl` | – | S | |
+| T20 | Unit tests for `compute_gae` and `ppo_update` (shapes, masking of inactive agents, terminal handling) | tests/test_mappo.py | Tests pass | – | S || Aswaanth |
+| T21 | Action-usage metrics per iteration (fraction of PICKUP, RESCUE, SHARE, INTENT, WAIT) | mappo/rollout.py | New fields in `metrics.jsonl` | – | S || Aswaanth |
 | T22 | Hyperparameter mini-sweep: lr {1e-4, 3e-4} × entropy {0.01, 0.03}, 1 seed each, short budget | configs/, runs/ | Table in Results | T04 | S | |
 
 ## 3. Failure analysis

@@ -12,7 +12,7 @@ from typing import Callable, Dict, List, Optional
 import numpy as np
 import torch
 
-from coop_rescue import AGENT_IDS, NUM_ACTIONS, STATUSES, RescueParallelEnv, ScenarioConfig
+from coop_rescue import ACTION_NAMES, AGENT_IDS, NUM_ACTIONS, STATUSES, RescueParallelEnv, ScenarioConfig
 from coop_rescue.env import REPORT_EVERY
 
 NA = len(AGENT_IDS)
@@ -138,6 +138,18 @@ def collect(
         valid=t_dev("valid"), active=t_dev("active"), status_target=t_dev("status_target"),
         report_step=t_dev("report_step"), summaries=[e.episode_summary() for e in envs],
     )
+
+
+def action_usage(batch: "Batch") -> Dict[str, float]:
+    """T21: fraction of each action among steps where an agent was acting
+    (alive, not sheltered, episode running). Keys: act_N ... act_INTENT; they
+    sum to 1. A quick signal for whether agents ever PICKUP, RESCUE or SHARE."""
+    w = (batch.active * batch.valid[..., None]).flatten()
+    acts = batch.actions.flatten()
+    counts = torch.bincount(acts[w > 0], minlength=NUM_ACTIONS).double()
+    total = counts.sum().item()
+    return {f"act_{name}": (counts[i].item() / total if total else float("nan"))
+            for i, name in enumerate(ACTION_NAMES)}
 
 
 def summarize(summaries: List[dict]) -> Dict[str, float]:
