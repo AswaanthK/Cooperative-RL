@@ -105,15 +105,22 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=0, help="policy randomness (not the world seeds)")
     ap.add_argument("--limit", type=int, default=None, help="evaluate only the first N worlds (smoke tests)")
     ap.add_argument("--episodes", action="store_true", help="include per-episode summaries in the JSON")
-    ap.add_argument("--out", help="output JSON path (default for mappo: eval.json next to the checkpoint)")
+    ap.add_argument("--reporter", choices=("own", "uncertain", "certificate"), default="own",
+                    help="keep the policy's reports, or replace them (baselines.reporters); actions unchanged")
+    ap.add_argument("--out", help="output JSON path (default for mappo: eval.json next to the checkpoint, "
+                                  "eval_<reporter>.json with --reporter)")
     args = ap.parse_args(argv)
 
     policy = build_policy(args.policy, args.ckpt, args.greedy, args.seed)
+    if args.reporter != "own":
+        from baselines.reporters import REPORTERS
+        policy = REPORTERS[args.reporter](policy)
     worlds = list(default_worlds())[: args.limit]
-    result = {"policy": args.policy, "ckpt": args.ckpt, "greedy": args.greedy, "seed": args.seed,
-              **evaluate(policy, worlds, seed=args.seed, keep_episodes=args.episodes)}
+    result = {"policy": args.policy, "reporter": args.reporter, "ckpt": args.ckpt, "greedy": args.greedy,
+              "seed": args.seed, **evaluate(policy, worlds, seed=args.seed, keep_episodes=args.episodes)}
 
-    out = args.out or (str(Path(args.ckpt).with_name("eval.json")) if args.policy == "mappo" else None)
+    name = "eval.json" if args.reporter == "own" else f"eval_{args.reporter}.json"
+    out = args.out or (str(Path(args.ckpt).with_name(name)) if args.policy == "mappo" else None)
     text = json.dumps(result, indent=2)
     print(text)
     if out:
