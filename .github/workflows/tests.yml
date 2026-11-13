@@ -1,0 +1,44 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: pytest (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Follow README setup on Windows
+        if: runner.os == 'Windows'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install "torch>=2.2" --index-url https://download.pytorch.org/whl/cpu
+          .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+          .\.venv\Scripts\python.exe -c "import torch; assert torch.version.cuda is None and torch.version.hip is None"
+          .\.venv\Scripts\pytest.exe -q
+      - name: Follow README setup on Linux and macOS
+        if: runner.os != 'Windows'
+        run: |
+          python3.12 -m venv .venv
+          if [ "$RUNNER_OS" = Linux ]; then
+            .venv/bin/python -m pip install "torch>=2.2" --index-url https://download.pytorch.org/whl/cpu
+          fi
+          .venv/bin/python -m pip install -r requirements.txt
+          .venv/bin/python -c "import torch; assert torch.version.cuda is None and torch.version.hip is None"
+          .venv/bin/pytest -q
