@@ -126,6 +126,22 @@ Run `python -m eval.run --policy baselines.scout_rule:ScoutRulePolicy` to reprod
 
 **T18/T20/T21 pre-training (2026-11-13).** Periodic checkpoints `runs/<name>/checkpoint_<steps>.pt` (+ `checkpoint.pt` = latest, now with optimizer state); per-iteration `act_<NAME>` action fractions in `metrics.jsonl`; GAE/PPO unit tests (mutation-checked: dropping the inactive-agent mask or bootstrapping past episode end makes them fail); `--threads` flag on `mappo.train`. Hard-config throughput on the Windows laptop, 4 threads: 429 joint steps/s ≈ 0.65 h per 1M steps.
 
+
+**T19/T23 trajectory failure analysis (2026-11-15).** Compared the rules, privileged oracle, and all three MAPPO seeds from CURC job `35742069` on the same 90 frozen `hard` worlds. MAPPO had identical rates in its first saved checkpoints (23,734–25,354 steps), the nearest checkpoints to 1M, and the final checkpoints at 2M.
+
+| Policy (90 episodes per evaluated policy or checkpoint) | (a) No rescue (F) | (b) Premature abandonment (F) | (c) Persistence death (I) | (d) Unused evidence (I with team seal certificate) | (e) Unsupported report (all) |
+|---|---:|---:|---:|---:|---:|
+| MAPPO, each of 9 checkpoints | 100% | 100% | 0% | — | 0% |
+| Always evacuate | 100% | 100% | 0% | — | 0% |
+| Always rescue | 0% | 0% | 0% | 100% (30/30) | 0% |
+| Retreat time | 43.3% | 43.3% | 0% | 100% (23/23) | 0% |
+| Scout | 56.7% | 0% | 0% | 0% (0/30) | 0% |
+| Privileged oracle | 0% | 0% | 0% | — | 0% |
+
+A dash means no episode qualified for that rate. Every MAPPO episode ended within six ticks and logged no gate observations or pickup, rescue, or share actions. The failures appeared before the first saved checkpoint and point to testing a curriculum that makes successful coordinated rescue experience accessible. Exact replays verified all 1,260 trajectories, and every final MAPPO episode summary matched the original evaluation.
+
+Record with `PYTHONHASHSEED=0 python -m eval.trajectory --policy mappo --ckpt runs/baseline_s0/checkpoint.pt --label mappo-s0-final --out runs/mappo-s0-final.jsonl`. Use the same hash seed with `python -m eval.trajectory --replay runs/mappo-s0-final.jsonl` to verify it, and use `python -m analysis.failures runs/*.jsonl --out runs/failures.json` to compare labeled traces.
+
 ## Next steps (detail)
 1. **MAPPO baseline runs.** `python -m mappo.train --run-name baseline_s{0,1,2} --seed {0,1,2}`. Note: the config's 2000 iters × 32 episodes × ≤60 ticks is ~2–4M joint steps, not 1M; measure throughput first. Track `metrics.jsonl`: feasible_completion, infeasible_salvage, mobile_deaths, unsupported_infeasible, diagnosis_recall_I.
 2. **Rule-based baseline** (`baselines/`): scout gate, SHARE, then rescue if a gate is open else evacuate; plus a fixed retreat-time rule. Needed for the proposal's pilot gates: if rules already hit ≥95% completion and salvage, the task is too easy and must be made harder.
