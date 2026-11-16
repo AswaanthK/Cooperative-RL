@@ -17,6 +17,7 @@ status_coef: 0.10         # auxiliary evidence-relative status CE
 status_loss_on: commander # "commander" (report ticks only, as proposed) or "all"
 print_every: 10
 save_every: 100
+probe_every: 50000        # adaptive samplers only (e.g. --sampler teacher_d): charged joint steps between teacher probes
 scenarios:
   p_infeasible: 0.5       # U-style mix; no A stratum on the 8x8 map
   seal_ticks: [12, 16]    # T28: hidden event time; both < timing bound 18 for every hidden-gate start

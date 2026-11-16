@@ -77,8 +77,9 @@ def run_probes(
 ) -> ProbeResult:
     """Run every probe episode from t=0 with the current student.
 
-    Each summary holds `bin`, `episodes`, `joint_steps` and the `summarize()`
-    metrics for that bin's episodes. Metrics that do not apply to a bin (for
+    Each summary holds `bin`, `episodes`, `joint_steps`, the `summarize()`
+    metrics for that bin's episodes, and the raw `episode_summaries` for
+    teachers whose score needs per-episode fields. Metrics that do not apply to a bin (for
     example `feasible_completion` in an all-I bin) are NaN. Actions are sampled
     as in training unless `greedy` is set.
     """
@@ -104,6 +105,7 @@ def run_probes(
             "episodes": len(scenarios),
             "joint_steps": int(batch.valid[:, start:stop].sum().item()),
             **summarize(batch.summaries[start:stop]),
+            "episode_summaries": batch.summaries[start:stop],  # evaluator-only, in probe order
         })
         start = stop
     return ProbeResult(summaries, int(batch.valid.sum().item()))
