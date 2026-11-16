@@ -1,92 +1,126 @@
-"""T41: learning-progress priorities over bins (proposal Section 7).
+"""T41: learning-progress priorities over context bins (proposal Section 7).
 
-For each bin the teacher keeps an EMA of a loss in [0, 1]:
+For each bin the teacher feeds a loss L in [0, 1] after every probe pass (teacher D:
+L = 0.7 E + 0.3 H; FBC: L = 0.5 (1 - F-completion) + 0.3 E + 0.2 H). This module
+only turns those losses into sampling probabilities:
 
-    ema      <- (1 - 0.30) * ema + 0.30 * loss        (first loss: ema = loss)
-    progress  = max(previous ema - new ema, 0)
-    priority  = ema * (progress + 0.02)
+    ema'      = (1 - alpha) * ema + alpha * L          alpha = 0.30
+    progress  = max(0, ema - ema')                      positive learning progress
+    priority  = ema' * (progress + 0.02)
 
-Bins are then sampled 20% uniformly and 80% in proportion to priority, with
-no bin above 25% of the samples. The 0.02 term keeps stalled bins in rotation.
+Choices the proposal leaves open, made explicit here:
+* A bin's first loss initializes its EMA directly and records zero progress, so the
+  first visit is not mistaken for learning.
+* Unvisited bins score as if their EMA were 1.0 (the proposal initializes missing
+  rates at 1.0): priority 1.0 * 0.02, the same for every unvisited bin, so they
+  start uniform and stay in rotation.
+* A missing loss (None or NaN: no eligible probe) leaves the bin unchanged.
+* The 25% cap is applied to the sampling probabilities by water-filling: capped
+  bins are pinned at the cap and the excess is spread over the rest in proportion
+  to their uncapped mass. With fewer than 4 bins the cap rises to 1/n.
 
-The loss itself is the teacher's business (T42, T43, T45); this module only
-turns a sequence of losses into sampling probabilities.
+Probabilities are computed per stratum: call `probabilities` / `sample` with the
+bins of one stratum. Strata quotas (e.g. 50/50 F/I) belong to the teacher.
 """
 from __future__ import annotations
 
-from collections.abc import Hashable, Iterable
+import math
+from collections.abc import Hashable, Iterable, Mapping, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 
+EMA_ALPHA = 0.30
+PROGRESS_FLOOR = 0.02
+UNIFORM_FRACTION = 0.20
+BIN_CAP = 0.25
+UNVISITED_EMA = 1.0
 
-class BinPriority:
-    """EMA learning-progress priorities and capped sampling for one stratum."""
 
-    def __init__(
-        self,
-        bins: Iterable[Hashable],
-        ema: float = 0.30,
-        floor: float = 0.02,
-        uniform: float = 0.20,
-        cap: float = 0.25,
-    ):
-        self.bins = list(bins)
-        if not self.bins or len(set(self.bins)) != len(self.bins):
-            raise ValueError("bins must be non-empty and distinct")
-        if not (0 < ema <= 1 and floor >= 0 and 0 <= uniform <= 1 and 0 < cap <= 1):
-            raise ValueError("need 0 < ema <= 1, floor >= 0, 0 <= uniform <= 1 and 0 < cap <= 1")
-        self.ema_coef, self.floor, self.uniform, self.cap = ema, floor, uniform, cap
-        self.ema: dict[Hashable, float | None] = {b: None for b in self.bins}
-        self.progress: dict[Hashable, float] = {b: 0.0 for b in self.bins}
+@dataclass
+class BinScore:
+    ema: float | None = None  # None until the first observed loss
+    progress: float = 0.0
+    visits: int = 0
 
-    @property
-    def effective_cap(self) -> float:
-        """The cap actually applied. A cap below 1/len(bins) cannot be met, so
-        with fewer than four bins the 25% cap relaxes to the uniform share and
-        sampling is uniform whatever the priorities are."""
-        return max(self.cap, 1.0 / len(self.bins))
+    def priority(self) -> float:
+        ema = UNVISITED_EMA if self.ema is None else self.ema
+        return ema * (self.progress + PROGRESS_FLOOR)
 
-    def update(self, bin: Hashable, loss: float) -> None:
-        """Fold one probe loss for `bin` into its EMA and learning progress."""
-        if not 0.0 <= loss <= 1.0:
-            raise ValueError(f"loss must be in [0, 1], got {loss}")
-        previous = self.ema[bin]
-        if previous is None:
-            self.ema[bin], self.progress[bin] = float(loss), 0.0
+
+class PriorityTable:
+    """Per-bin EMA, learning progress and priority, with capped mixture sampling."""
+
+    def __init__(self, bins: Iterable[Hashable], alpha: float = EMA_ALPHA,
+                 uniform_fraction: float = UNIFORM_FRACTION, cap: float = BIN_CAP):
+        self.scores: dict[Hashable, BinScore] = {b: BinScore() for b in bins}
+        if not self.scores:
+            raise ValueError("at least one bin is required")
+        if not 0 < alpha <= 1:
+            raise ValueError("alpha must be in (0, 1]")
+        if not 0 <= uniform_fraction <= 1:
+            raise ValueError("uniform_fraction must be in [0, 1]")
+        if not 0 < cap <= 1:
+            raise ValueError("cap must be in (0, 1]")
+        self.alpha, self.uniform_fraction, self.cap = alpha, uniform_fraction, cap
+
+    def update(self, bin_key: Hashable, loss: float | None) -> None:
+        """Fold one probe loss into a bin. None/NaN keeps the prior estimate."""
+        if loss is None or math.isnan(loss):
             return
-        current = (1 - self.ema_coef) * previous + self.ema_coef * loss
-        self.ema[bin], self.progress[bin] = current, max(previous - current, 0.0)
+        if not 0 <= loss <= 1:
+            raise ValueError(f"loss must be in [0, 1], got {loss}")
+        s = self.scores[bin_key]
+        if s.ema is None:
+            s.ema, s.progress = float(loss), 0.0
+        else:
+            new = (1 - self.alpha) * s.ema + self.alpha * float(loss)
+            s.ema, s.progress = new, max(0.0, s.ema - new)
+        s.visits += 1
 
-    def priorities(self) -> dict[Hashable, float]:
-        """Priority score per bin. Bins never probed take the mean score of the
-        probed bins, so they start level with the rest (all 1 before any probe)."""
-        seen = {b: e * (self.progress[b] + self.floor) for b, e in self.ema.items() if e is not None}
-        default = float(np.mean(list(seen.values()))) if seen else 1.0
-        return {b: seen.get(b, default) for b in self.bins}
+    def update_many(self, losses: Mapping[Hashable, float | None]) -> None:
+        for b, loss in losses.items():
+            self.update(b, loss)
 
-    def probabilities(self) -> dict[Hashable, float]:
-        """Sampling probability per bin: the uniform/priority mix, then the cap.
-        Probability above the cap is spread over the uncapped bins in proportion."""
-        n = len(self.bins)
-        score = np.array(list(self.priorities().values()), dtype=float)
-        share = score / score.sum() if score.sum() > 0 else np.full(n, 1.0 / n)
-        p = self.uniform / n + (1 - self.uniform) * share
+    def priorities(self, bins: Sequence[Hashable] | None = None) -> dict[Hashable, float]:
+        keys = list(self.scores) if bins is None else list(bins)
+        return {b: self.scores[b].priority() for b in keys}
 
-        cap = self.effective_cap
-        capped = np.zeros(n, dtype=bool)
-        while True:
-            over = (p > cap + 1e-12) & ~capped
-            if not over.any():
-                break
-            capped |= over
-            p[capped] = cap
-            free = ~capped
-            if not free.any():
-                break
-            p[free] *= (1 - cap * capped.sum()) / p[free].sum()
-        return dict(zip(self.bins, (p / p.sum()).tolist()))
+    def probabilities(self, bins: Sequence[Hashable] | None = None) -> dict[Hashable, float]:
+        """Mixture of uniform and priority-proportional draws, capped per bin."""
+        keys = list(self.scores) if bins is None else list(bins)
+        if not keys:
+            raise ValueError("no bins to sample from")
+        pri = np.array([self.scores[b].priority() for b in keys], dtype=float)
+        n = len(keys)
+        prop = pri / pri.sum() if pri.sum() > 0 else np.full(n, 1 / n)
+        p = self.uniform_fraction / n + (1 - self.uniform_fraction) * prop
+        return dict(zip(keys, cap_probabilities(p, max(self.cap, 1 / n))))
 
-    def sample(self, rng: np.random.Generator) -> Hashable:
-        """Draw one bin with the trainer's RNG (exactly one draw)."""
-        p = list(self.probabilities().values())
-        return self.bins[int(rng.choice(len(self.bins), p=p))]
+    def sample(self, rng: np.random.Generator, bins: Sequence[Hashable] | None = None) -> Hashable:
+        probs = self.probabilities(bins)
+        keys = list(probs)
+        return keys[int(rng.choice(len(keys), p=np.fromiter(probs.values(), float)))]
+
+
+def cap_probabilities(p: np.ndarray, cap: float) -> np.ndarray:
+    """Clip a distribution at `cap`, redistributing the excess proportionally
+    over the uncapped entries until none exceeds the cap (needs cap * n >= 1)."""
+    p = np.asarray(p, dtype=float)
+    p = p / p.sum()
+    if cap * len(p) < 1 - 1e-12:
+        raise ValueError(f"cap {cap} cannot hold {len(p)} bins")
+    base = p.copy()
+    capped = np.zeros(len(p), dtype=bool)
+    while True:
+        over = (p > cap + 1e-12) & ~capped
+        if not over.any():
+            return p
+        capped |= over
+        free = 1 - cap * capped.sum()  # mass left for the uncapped bins
+        mass = base[~capped].sum()
+        p = np.full(len(p), cap)
+        if mass > 0:
+            p[~capped] = base[~capped] / mass * free
+        else:
+            p[~capped] = free / (~capped).sum()

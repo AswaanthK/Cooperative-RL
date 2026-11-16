@@ -20,22 +20,26 @@ from __future__ import annotations
 
 from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import replace
-from itertools import product
 from typing import Any
 
 import numpy as np
 
 from coop_rescue import ScenarioConfig, sample_training_scenario
 
-from .priority import BinPriority
+from .bins import ContextBin, all_bins, bin_of
+from .priority import PriorityTable
 
 MOBILE_AGENTS = 3  # planner maximum of mobile survivors on this map
 REPORT_WINDOW = 8  # ticks allowed between the union certificate and a supported report
 
 
+def _paired_context(bin_key: ContextBin) -> tuple[int, int]:
+    return bin_key.seal_tick, bin_key.fire_interval
+
+
 def context_bin(scenario: ScenarioConfig) -> tuple[int, int]:
-    """(seal tick, fire interval): the context a teacher may reweight."""
-    return scenario.seal_tick, scenario.fire_interval
+    """Project a T39 bin to the timing context used for matched F/I probes."""
+    return _paired_context(bin_of(scenario))
 
 
 def diagnostic_salvage_loss(
@@ -96,8 +100,8 @@ class TeacherD:
             "randomize_starts": scenarios["randomize_starts"],
             "hide_gates_at_start": scenarios.get("hide_gates_at_start", False),
         }
-        bins = list(product(tuple(scenarios["seal_ticks"]), tuple(scenarios["fire_intervals"])))
-        self.priority = BinPriority(bins)
+        bins = dict.fromkeys(_paired_context(b) for b in all_bins(scenarios))
+        self.priority = PriorityTable(bins)
         self.probes = self._paired_probes(pairs_per_bin, probe_seed)
         self.last: dict[Hashable, dict[str, float]] = {}
 
@@ -112,7 +116,7 @@ class TeacherD:
         Drawn with a private RNG so the training stream is not shifted."""
         rng = np.random.default_rng(seed)
         probes = {}
-        for b in self.priority.bins:
+        for b in self.priority.scores:
             feasible = [self._draw(rng, b, p_infeasible=0.0) for _ in range(pairs)]
             twins = [replace(s, seals=tuple(s.gate_map), stratum="I") for s in feasible]
             probes[b] = tuple(feasible + twins)
@@ -134,9 +138,9 @@ class TeacherD:
         """Flat numeric teacher state for metrics.jsonl (NaN before the first probe)."""
         out = {}
         probabilities = self.priority.probabilities()
-        for b in self.priority.bins:
+        for b in self.priority.scores:
             tag = f"s{b[0]}_f{b[1]}"
-            ema = self.priority.ema[b]
+            ema = self.priority.scores[b].ema
             out[f"teacher_p_{tag}"] = probabilities[b]
             out[f"teacher_ema_{tag}"] = float("nan") if ema is None else ema
             for key in ("loss", "E", "H"):

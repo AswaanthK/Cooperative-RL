@@ -120,7 +120,7 @@ def test_update_moves_sampling_toward_the_bin_that_is_improving():
     teacher.update(_summaries(teacher, {**flat, (16, 8): 0.0}))  # only (16, 8) improves
     p = teacher.priority.probabilities()
     assert p[(16, 8)] == pytest.approx(0.25)  # held by the cap
-    assert teacher.priority.progress[(16, 8)] == pytest.approx(0.3 * 0.3)  # EMA of L = 0.3 * H
+    assert teacher.priority.scores[(16, 8)].progress == pytest.approx(0.3 * 0.3)  # EMA of L = 0.3 * H
     # Without the cap the improving bin would dominate.
     teacher.priority.cap = 1.0
     p = teacher.priority.probabilities()
