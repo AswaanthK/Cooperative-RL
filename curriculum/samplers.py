@@ -37,4 +37,8 @@ class UniformSampler:
         """Uniform draws do not adapt to the probe results."""
 
 
-SAMPLERS: dict[str, Callable[[Mapping[str, Any]], Sampler]] = {"uniform": UniformSampler}
+from .teachers import TeacherD  # noqa: E402  (teachers do not import this module)
+
+# A sampler with a `probes` attribute is adaptive: the trainer runs those probe
+# episodes on a schedule, charges their steps and passes the results to update().
+SAMPLERS: dict[str, Callable[[Mapping[str, Any]], Sampler]] = {"uniform": UniformSampler, "teacher_d": TeacherD}

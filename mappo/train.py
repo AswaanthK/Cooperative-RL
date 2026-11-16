@@ -17,6 +17,7 @@ import torch.nn.functional as F
 import yaml
 
 from coop_rescue import NUM_ACTIONS, RescueParallelEnv
+from curriculum.probes import run_probes
 from curriculum.samplers import SAMPLERS
 
 from .model import Actor, Critic
@@ -154,6 +155,11 @@ def main(argv=None):
     critic = Critic(probe.state().shape[0])
     opt = torch.optim.Adam(list(actor.parameters()) + list(critic.parameters()), lr=cfg["lr"], eps=1e-5)
     steps = 0
+    # Adaptive samplers carry fixed probe episodes. Probing costs joint steps,
+    # which are charged to the budget, and never updates the student.
+    probes = getattr(sampler, "probes", None)
+    probe_every = int(cfg.get("probe_every", 50_000))
+    next_probe, probe_steps = probe_every, 0
     log = open(run / "metrics.jsonl", "a")
     it = 0
     done = False
@@ -165,7 +171,16 @@ def main(argv=None):
         steps += int(batch.valid.sum().item())
         t1 = time.time()
         upd = ppo_update(actor, critic, opt, batch, cfg)
-        row = {"iter": it, "joint_steps": steps, **summarize(batch.summaries), **action_usage(batch), **upd,
+        teacher = {}
+        if probes:
+            if steps >= next_probe:
+                result = run_probes(actor, critic, probes, seed=cfg["seed"])
+                sampler.update(result.summaries)
+                steps += result.joint_steps
+                probe_steps += result.joint_steps
+                next_probe += probe_every
+            teacher = {"probe_steps": probe_steps, **sampler.state()}
+        row = {"iter": it, "joint_steps": steps, **summarize(batch.summaries), **action_usage(batch), **upd, **teacher,
                "collect_s": round(t1 - t0, 2), "update_s": round(time.time() - t1, 2)}
         log.write(json.dumps(row) + "\n")
         log.flush()

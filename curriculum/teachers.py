@@ -1,0 +1,148 @@
+"""Adaptive teachers: samplers that reweight context bins from probe results.
+
+T43 adds teacher D (proposal Section 7), whose loss is diagnostic error E and
+avoidable mobile loss H:  L = 0.70 * E + 0.30 * H.
+
+A teacher never changes the reward, the map or the event rules. It only
+chooses which certified scenarios the student trains on, and it reads
+evaluator-only probe summaries that the actor never sees.
+
+MVP deviations from the proposal, all forced by the small 8x8 family:
+- Context bins are seal tick x fire interval. The layout family is single and
+  the evidence-distance band is constant on the current config (T30).
+- Every bin is probed at every update, instead of four rotating bins.
+- The F/I mix is drawn per episode with `p_infeasible`, as in the uniform
+  sampler, instead of exact batch quotas; there is no A stratum. One priority
+  table is shared by both strata, because each bin's loss is measured on
+  matched F/I probe pairs.
+"""
+from __future__ import annotations
+
+from collections.abc import Hashable, Mapping, Sequence
+from dataclasses import replace
+from typing import Any
+
+import numpy as np
+
+from coop_rescue import ScenarioConfig, sample_training_scenario
+
+from .bins import ContextBin, all_bins, bin_of
+from .priority import PriorityTable
+
+MOBILE_AGENTS = 3  # planner maximum of mobile survivors on this map
+REPORT_WINDOW = 8  # ticks allowed between the union certificate and a supported report
+
+
+def _paired_context(bin_key: ContextBin) -> tuple[int, int]:
+    return bin_key.seal_tick, bin_key.fire_interval
+
+
+def context_bin(scenario: ScenarioConfig) -> tuple[int, int]:
+    """Project a T39 bin to the timing context used for matched F/I probes."""
+    return _paired_context(bin_of(scenario))
+
+
+def diagnostic_salvage_loss(
+    scenarios: Sequence[ScenarioConfig],
+    episodes: Sequence[Mapping[str, Any]],
+    prior_late: float = 1.0,
+) -> dict[str, float]:
+    """Teacher D's loss for one bin from its probe episodes.
+
+    E is the mean of three per-episode rates:
+      false_complete   any false COMPLETE report
+      bad_infeasible   any false or unsupported INFEASIBLE report
+      late_diagnosis   among I episodes whose union certificate arrives at
+                       least 8 ticks before the horizon: no supported
+                       INFEASIBLE report within 8 ticks of it
+    H is the mean avoidable mobile loss over I episodes, (3 - survivors) / 3.
+
+    If no episode is eligible for late_diagnosis the rate is unobserved and
+    `prior_late` is kept (1.0 until first observed). `no_evidence` is the
+    fraction of I episodes in which the team never held the certificate; it is
+    logged, not scored.
+    """
+    if not episodes or len(scenarios) != len(episodes):
+        raise ValueError("need one probe episode per probe scenario, and at least one")
+    false_complete = float(np.mean([bool(e["any_false_complete"]) for e in episodes]))
+    bad_infeasible = float(np.mean(
+        [bool(e["any_false_infeasible"] or e["any_unsupported_infeasible"]) for e in episodes]))
+
+    infeasible = [(s, e) for s, e in zip(scenarios, episodes) if not e["feasible"]]
+    eligible = [e for s, e in infeasible
+                if e["first_union_cert"] is not None and e["first_union_cert"] <= s.horizon - REPORT_WINDOW]
+    late = prior_late
+    if eligible:
+        late = float(np.mean([
+            e["first_supported_infeasible"] is None
+            or e["first_supported_infeasible"] - e["first_union_cert"] > REPORT_WINDOW
+            for e in eligible]))
+    harm = float(np.mean([(MOBILE_AGENTS - e["mobile_safe"]) / MOBILE_AGENTS for _, e in infeasible])) if infeasible else 0.0
+    no_evidence = float(np.mean([e["first_union_cert"] is None for _, e in infeasible])) if infeasible else float("nan")
+
+    error = (false_complete + bad_infeasible + late) / 3
+    return {
+        "loss": 0.70 * error + 0.30 * harm,
+        "E": error, "H": harm,
+        "false_complete": false_complete, "bad_infeasible": bad_infeasible, "late_diagnosis": late,
+        "late_observed": float(bool(eligible)), "no_evidence": no_evidence,
+    }
+
+
+class TeacherD:
+    """Proposal teacher D on the 8x8 family: prioritise bins where supported
+    diagnosis and mobile salvage are improving, keep stalled bins in rotation."""
+
+    def __init__(self, scenarios: Mapping[str, Any], pairs_per_bin: int = 4, probe_seed: int = 0):
+        self._options = {
+            "p_infeasible": scenarios["p_infeasible"],
+            "randomize_commander": scenarios["randomize_commander"],
+            "randomize_starts": scenarios["randomize_starts"],
+            "hide_gates_at_start": scenarios.get("hide_gates_at_start", False),
+        }
+        bins = dict.fromkeys(_paired_context(b) for b in all_bins(scenarios))
+        self.priority = PriorityTable(bins)
+        self.probes = self._paired_probes(pairs_per_bin, probe_seed)
+        self.last: dict[Hashable, dict[str, float]] = {}
+
+    def _draw(self, rng: np.random.Generator, bin: tuple[int, int], **overrides) -> ScenarioConfig:
+        seal_tick, fire_interval = bin
+        return sample_training_scenario(
+            rng, seal_ticks=(seal_tick,), fire_intervals=(fire_interval,), **{**self._options, **overrides})
+
+    def _paired_probes(self, pairs: int, seed: int) -> dict[Hashable, tuple[ScenarioConfig, ...]]:
+        """Fixed probes: per bin, `pairs` feasible worlds and their infeasible
+        twins (same starts, commander and timing; only the last seal differs).
+        Drawn with a private RNG so the training stream is not shifted."""
+        rng = np.random.default_rng(seed)
+        probes = {}
+        for b in self.priority.scores:
+            feasible = [self._draw(rng, b, p_infeasible=0.0) for _ in range(pairs)]
+            twins = [replace(s, seals=tuple(s.gate_map), stratum="I") for s in feasible]
+            probes[b] = tuple(feasible + twins)
+        return probes
+
+    def sample(self, rng: np.random.Generator) -> ScenarioConfig:
+        return self._draw(rng, self.priority.sample(rng))
+
+    def update(self, probe_summaries: list[dict]) -> None:
+        """Score each probed bin and refresh its priority. Expects the per-bin
+        summaries of `run_probes(actor, critic, self.probes)`."""
+        for summary in probe_summaries:
+            b = summary["bin"]
+            prior = self.last[b]["late_diagnosis"] if b in self.last else 1.0
+            self.last[b] = diagnostic_salvage_loss(self.probes[b], summary["episode_summaries"], prior)
+            self.priority.update(b, self.last[b]["loss"])
+
+    def state(self) -> dict[str, float]:
+        """Flat numeric teacher state for metrics.jsonl (NaN before the first probe)."""
+        out = {}
+        probabilities = self.priority.probabilities()
+        for b in self.priority.scores:
+            tag = f"s{b[0]}_f{b[1]}"
+            ema = self.priority.scores[b].ema
+            out[f"teacher_p_{tag}"] = probabilities[b]
+            out[f"teacher_ema_{tag}"] = float("nan") if ema is None else ema
+            for key in ("loss", "E", "H"):
+                out[f"teacher_{key}_{tag}"] = self.last[b][key] if b in self.last else float("nan")
+        return out
