@@ -16,7 +16,8 @@ import torch
 import torch.nn.functional as F
 import yaml
 
-from coop_rescue import NUM_ACTIONS, RescueParallelEnv, sample_training_scenario
+from coop_rescue import NUM_ACTIONS, RescueParallelEnv
+from curriculum.samplers import SAMPLERS
 
 from .model import Actor, Critic
 from .rollout import NA, Batch, action_usage, collect, summarize
@@ -120,6 +121,8 @@ def main(argv=None):
     ap.add_argument("--total-steps", type=float, default=None,
                     help="joint-step budget, e.g. 2e6; overrides --iterations")
     ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--sampler", choices=tuple(SAMPLERS),
+                    help="training scenario sampler (default: uniform, unless set in config)")
     ap.add_argument("--threads", type=int, default=None,
                     help="torch intra-op threads (T03: ~4 is fastest on laptops; default = torch default)")
     args = ap.parse_args(argv)
@@ -134,6 +137,11 @@ def main(argv=None):
         cfg["total_joint_steps"] = int(args.total_steps)
     if args.seed is not None:
         cfg["seed"] = args.seed
+    name = args.sampler if args.sampler is not None else cfg.get("sampler", "uniform")
+    if not isinstance(name, str) or name not in SAMPLERS:
+        ap.error(f"unknown sampler {name!r}; choose from {', '.join(SAMPLERS)}")
+    sampler = SAMPLERS[name](cfg["scenarios"])
+    cfg["sampler"] = name
     run = Path("runs") / (args.run_name or time.strftime("mappo-%Y%m%d-%H%M%S"))
     run.mkdir(parents=True, exist_ok=True)
     yaml.safe_dump(cfg, open(run / "config.yaml", "w"))
@@ -145,8 +153,6 @@ def main(argv=None):
     actor = Actor(probe.obs_dim, NUM_ACTIONS)
     critic = Critic(probe.state().shape[0])
     opt = torch.optim.Adam(list(actor.parameters()) + list(critic.parameters()), lr=cfg["lr"], eps=1e-5)
-    sc = cfg["scenarios"]
-
     steps = 0
     log = open(run / "metrics.jsonl", "a")
     it = 0
@@ -154,13 +160,7 @@ def main(argv=None):
     while not done:
         it += 1
         t0 = time.time()
-        scenarios = [
-            sample_training_scenario(rng, p_infeasible=sc["p_infeasible"], seal_ticks=tuple(sc["seal_ticks"]),
-                                     fire_intervals=tuple(sc["fire_intervals"]),
-                                     randomize_commander=sc["randomize_commander"], randomize_starts=sc["randomize_starts"],
-                                     hide_gates_at_start=sc.get("hide_gates_at_start", False))
-            for _ in range(cfg["episodes_per_iter"])
-        ]
+        scenarios = [sampler.sample(rng) for _ in range(cfg["episodes_per_iter"])]
         batch = collect(actor, critic, scenarios, seed=int(rng.integers(1 << 30)))
         steps += int(batch.valid.sum().item())
         t1 = time.time()
