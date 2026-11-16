@@ -16,12 +16,16 @@ from __future__ import annotations
 
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 import torch
 
 from coop_rescue import ScenarioConfig
 from mappo.rollout import collect, summarize
+
+if TYPE_CHECKING:
+    from .checkpoints import CheckpointStart
 
 ProbeSet = dict[Hashable, tuple[ScenarioConfig, ...]]
 
@@ -71,11 +75,11 @@ def build_probe_set(
 def run_probes(
     actor,
     critic,
-    probes: Mapping[Hashable, Sequence[ScenarioConfig]],
+    probes: Mapping[Hashable, Sequence[ScenarioConfig | CheckpointStart]],
     seed: int = 0,
     greedy: bool = False,
 ) -> ProbeResult:
-    """Run every probe episode from t=0 with the current student.
+    """Run fixed probes from their supplied scenarios or checkpoints.
 
     Each summary holds `bin`, `episodes`, `joint_steps`, the `summarize()`
     metrics for that bin's episodes, and the raw `episode_summaries` for

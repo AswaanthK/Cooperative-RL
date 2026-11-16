@@ -142,6 +142,7 @@ def main(argv=None):
     if not isinstance(name, str) or name not in SAMPLERS:
         ap.error(f"unknown sampler {name!r}; choose from {', '.join(SAMPLERS)}")
     sampler = SAMPLERS[name](cfg["scenarios"])
+    sample_start = getattr(sampler, "sample_start", sampler.sample)
     cfg["sampler"] = name
     run = Path("runs") / (args.run_name or time.strftime("mappo-%Y%m%d-%H%M%S"))
     run.mkdir(parents=True, exist_ok=True)
@@ -166,7 +167,7 @@ def main(argv=None):
     while not done:
         it += 1
         t0 = time.time()
-        scenarios = [sampler.sample(rng) for _ in range(cfg["episodes_per_iter"])]
+        scenarios = [sample_start(rng) for _ in range(cfg["episodes_per_iter"])]
         batch = collect(actor, critic, scenarios, seed=int(rng.integers(1 << 30)))
         steps += int(batch.valid.sum().item())
         t1 = time.time()
