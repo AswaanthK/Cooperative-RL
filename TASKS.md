@@ -74,9 +74,9 @@ Size: **S** ≈ under 2 h with an agent, **M** ≈ half a day. **Deps** must be 
 |---|---|---|---|---|---|---|
 | T37 | `Sampler` interface + `UniformSampler` + `--sampler` flag in train | curriculum/, mappo/train.py | Default training unchanged | – | S | |
 | T38 | `FeasibleOnlySampler` (condition F) | curriculum/ | Only F scenarios sampled | T37 | S | |
-| T39 | Context bins (stratum × seal tick × fire interval × evidence band) + occupancy report | curriculum/bins.py | Prints bin counts | T28–T30, T37 | S | |
+| T39 | Context bins (stratum × seal tick × fire interval × evidence band) + occupancy report | curriculum/bins.py | Prints bin counts | T28–T30, T37 | S | Aswaanth |
 | T40 | Probe runner: fixed probe episodes per bin, steps charged to budget, no student update | curriculum/probes.py | Returns per-bin summaries | T37, T39 | M | Bhargav |
-| T41 | Priority machinery: EMA(0.3), positive learning progress + 0.02, 20/80 uniform/priority, 25% bin cap | curriculum/priority.py | Unit test on toy loss sequence | T39 | S | |
+| T41 | Priority machinery: EMA(0.3), positive learning progress + 0.02, 20/80 uniform/priority, 25% bin cap | curriculum/priority.py | Unit test on toy loss sequence | T39 | S | Aswaanth |
 | T42 | Teacher P (return-progress score) | curriculum/teachers.py | Trains end to end | T40, T41 | S | |
 | T43 | Teacher D (diagnostic error E + salvage H score) | curriculum/teachers.py | Trains end to end | T40, T41 | S | |
 | T44 | Checkpoint start states from scripted plans at their true tick | curriculum/checkpoints.py | Starts restore correctly; eval still from t=0 | T35 | M | |
