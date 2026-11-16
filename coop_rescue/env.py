@@ -12,6 +12,7 @@ Deliberate MVP simplifications are marked with "MVP:" comments.
 from __future__ import annotations
 
 from collections import OrderedDict
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -79,6 +80,13 @@ class AgentState:
             self.memory.popitem(last=False)
 
 
+@dataclass(frozen=True)
+class EnvSnapshot:
+    """Opaque evaluator or trainer state for resuming an exact episode tick."""
+
+    _state: Dict[str, Any] = field(repr=False)
+
+
 class RescueParallelEnv:
     metadata = {"name": "coop_rescue_8x8_v0"}
     possible_agents = list(AGENT_IDS)
@@ -127,6 +135,29 @@ class RescueParallelEnv:
         self.timing_bound = earliest_patient_exit_bound(cfg)
         self.timing_bound_ok = self.timing_bound > cfg.seal_tick
         self._begin_tick()
+        return self._observations(), self._infos()
+
+    def snapshot(self) -> EnvSnapshot:
+        """Capture an independent copy of the current episode after reset.
+
+        This includes the RNG, radio queue, and evaluator bookkeeping.
+        Snapshots are for simulator control and must never go to a policy.
+        """
+        if not hasattr(self, "t"):
+            raise RuntimeError("reset the environment before taking a snapshot")
+        return EnvSnapshot(deepcopy(vars(self)))
+
+    def restore(self, snapshot: EnvSnapshot):
+        """Resume a snapshot at its original tick and return observations and infos.
+
+        Restoring into a fresh environment is supported. The snapshot is
+        reusable and no tick begins, so deliveries and gate events stay put.
+        """
+        if not isinstance(snapshot, EnvSnapshot):
+            raise TypeError("restore requires an EnvSnapshot from snapshot()")
+        state = deepcopy(snapshot._state)
+        vars(self).clear()
+        vars(self).update(state)
         return self._observations(), self._infos()
 
     def step(self, actions: Dict[str, int], report: Optional[dict] = None):
