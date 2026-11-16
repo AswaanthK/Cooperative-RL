@@ -18,7 +18,7 @@ Neural networks course project. Train recurrent MAPPO on the 8x8 cooperative res
 - [x] Rule baselines T10–T14, privileged oracle T15, pilot gate T16
 - [x] Task made harder (T27–T29, T55–T56): pilot gate **NOT TOO EASY** on the `hard` suite
 - [x] Pre-training: periodic checkpoints (T18), GAE/PPO tests (T20), action-usage metrics (T21)
-- [ ] **Phase 1:** MAPPO baseline runs (T17) + failure-analysis tooling (T19, T23)
+- [x] **Phase 1:** MAPPO baseline runs (T17) + failure-analysis tooling (T19, T23)
 - [ ] **Phase 2:** decision meeting (dominant failure → method choice)
 - [ ] **Phase 3:** own method
 - [ ] **Phase 4:** final comparison
@@ -126,6 +126,8 @@ Run `python -m eval.run --policy baselines.scout_rule:ScoutRulePolicy` to reprod
 
 **T18/T20/T21 pre-training (2026-11-13).** Periodic checkpoints `runs/<name>/checkpoint_<steps>.pt` (+ `checkpoint.pt` = latest, now with optimizer state); per-iteration `act_<NAME>` action fractions in `metrics.jsonl`; GAE/PPO unit tests (mutation-checked: dropping the inactive-agent mask or bootstrapping past episode end makes them fail); `--threads` flag on `mappo.train`. Hard-config throughput on the Windows laptop, 4 threads: 429 joint steps/s ≈ 0.65 h per 1M steps.
 
+
+**T17 MAPPO CPU baseline (2026-11-15).** CURC array `35742069` completed seeds 0–2 at 2,000,022, 2,000,044, and 2,000,046 joint steps. On the 90 frozen `hard` worlds per seed, feasible rescue completion was 0% and infeasible mobile salvage was 100% (sample SD 0 pp for both); mean return was 29.735. See the [per-seed results, learning curves, and archive instructions](docs/t17-curc-baseline/README.md). All 360 checkpoint files were verified in the persistent CURC project archive.
 
 **T19/T23 trajectory failure analysis (2026-11-15).** Compared the rules, privileged oracle, and all three MAPPO seeds from CURC job `35742069` on the same 90 frozen `hard` worlds. MAPPO had identical rates in its first saved checkpoints (23,734–25,354 steps), the nearest checkpoints to 1M, and the final checkpoints at 2M.
 

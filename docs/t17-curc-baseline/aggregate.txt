@@ -1,0 +1,53 @@
+Scenario   Metric                      n           Mean ± std         Bootstrap 95% CI
+Overall    return                      3    29.73 ± 4.351e-15           [29.73, 29.73]
+Overall    feasible_completion         3                0 ± 0                   [0, 0]
+Overall    feasible_mobile_safe        3                1 ± 0                   [1, 1]
+Overall    infeasible_salvage          3                1 ± 0                   [1, 1]
+Overall    mobile_deaths               3                0 ± 0                   [0, 0]
+Overall    unsupported_infeasible      3                0 ± 0                   [0, 0]
+Overall    false_infeasible_on_F       3                0 ± 0                   [0, 0]
+Overall    false_complete              3                0 ± 0                   [0, 0]
+Overall    diagnosis_recall_I          3                0 ± 0                   [0, 0]
+Overall    commander_cert_I            3                0 ± 0                   [0, 0]
+Overall    union_cert_I                3                0 ± 0                   [0, 0]
+Overall    packets                     3                0 ± 0                   [0, 0]
+Overall    episode_ticks               3              5.3 ± 0               [5.3, 5.3]
+H-F-A      return                      3    29.74 ± 4.351e-15           [29.74, 29.74]
+H-F-A      feasible_completion         3                0 ± 0                   [0, 0]
+H-F-A      feasible_mobile_safe        3                1 ± 0                   [1, 1]
+H-F-A      infeasible_salvage          0                    —                        —
+H-F-A      mobile_deaths               3                0 ± 0                   [0, 0]
+H-F-A      unsupported_infeasible      3                0 ± 0                   [0, 0]
+H-F-A      false_infeasible_on_F       3                0 ± 0                   [0, 0]
+H-F-A      false_complete              3                0 ± 0                   [0, 0]
+H-F-A      diagnosis_recall_I          0                    —                        —
+H-F-A      commander_cert_I            0                    —                        —
+H-F-A      union_cert_I                0                    —                        —
+H-F-A      packets                     3                0 ± 0                   [0, 0]
+H-F-A      episode_ticks               3              5.3 ± 0               [5.3, 5.3]
+H-F-B      return                      3    29.74 ± 4.351e-15           [29.74, 29.74]
+H-F-B      feasible_completion         3                0 ± 0                   [0, 0]
+H-F-B      feasible_mobile_safe        3                1 ± 0                   [1, 1]
+H-F-B      infeasible_salvage          0                    —                        —
+H-F-B      mobile_deaths               3                0 ± 0                   [0, 0]
+H-F-B      unsupported_infeasible      3                0 ± 0                   [0, 0]
+H-F-B      false_infeasible_on_F       3                0 ± 0                   [0, 0]
+H-F-B      false_complete              3                0 ± 0                   [0, 0]
+H-F-B      diagnosis_recall_I          0                    —                        —
+H-F-B      commander_cert_I            0                    —                        —
+H-F-B      union_cert_I                0                    —                        —
+H-F-B      packets                     3                0 ± 0                   [0, 0]
+H-F-B      episode_ticks               3              5.3 ± 0               [5.3, 5.3]
+H-I        return                      3    29.74 ± 4.351e-15           [29.74, 29.74]
+H-I        feasible_completion         0                    —                        —
+H-I        feasible_mobile_safe        0                    —                        —
+H-I        infeasible_salvage          3                1 ± 0                   [1, 1]
+H-I        mobile_deaths               3                0 ± 0                   [0, 0]
+H-I        unsupported_infeasible      3                0 ± 0                   [0, 0]
+H-I        false_infeasible_on_F       0                    —                        —
+H-I        false_complete              3                0 ± 0                   [0, 0]
+H-I        diagnosis_recall_I          3                0 ± 0                   [0, 0]
+H-I        commander_cert_I            3                0 ± 0                   [0, 0]
+H-I        union_cert_I                3                0 ± 0                   [0, 0]
+H-I        packets                     3                0 ± 0                   [0, 0]
+H-I        episode_ticks               3              5.3 ± 0               [5.3, 5.3]
