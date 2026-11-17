@@ -15,7 +15,7 @@ from coop_rescue.env import TREATMENT_TICKS, EnvSnapshot
 from coop_rescue.scripted import run_fixture
 from eval.policy import Policy, run_episode
 
-Stage = Literal["kit_pickup", "joint_treatment", "patient_carry"]
+Stage = Literal["kit_pickup", "joint_treatment", "treatment_finish", "patient_carry"]
 
 
 class UnsuccessfulRescue(ValueError):
@@ -49,7 +49,9 @@ def _frame(env: RescueParallelEnv) -> _Frame:
     return _Frame(env.t, env.kit_pos is not None, env.patient_state == "carried", env.snapshot())
 
 
-def _starts(frames: list[_Frame], finished: RescueParallelEnv, seed: int) -> tuple[CheckpointStart, ...]:
+def _starts(
+    frames: list[_Frame], finished: RescueParallelEnv, seed: int, *, include_treatment_finish: bool = False,
+) -> tuple[CheckpointStart, ...]:
     scenario = finished.cfg
     if not finished.timing_bound_ok:
         raise ValueError(f"{scenario.name}: seal tick must precede the earliest patient exit")
@@ -65,11 +67,15 @@ def _starts(frames: list[_Frame], finished: RescueParallelEnv, seed: int) -> tup
     # start of carry to the successful attempt, even after interrupted attempts.
     by_tick = {frame.tick: frame for frame in frames}
     treatment = by_tick[carry.tick - TREATMENT_TICKS]
-    return (
+    starts = [
         CheckpointStart(scenario, seed, pickup.tick, "kit_pickup", pickup.snapshot),
         CheckpointStart(scenario, seed, treatment.tick, "joint_treatment", treatment.snapshot),
-        CheckpointStart(scenario, seed, carry.tick, "patient_carry", carry.snapshot),
-    )
+    ]
+    if include_treatment_finish:
+        final_decision = by_tick[carry.tick - 1]
+        starts.append(CheckpointStart(scenario, seed, final_decision.tick, "treatment_finish", final_decision.snapshot))
+    starts.append(CheckpointStart(scenario, seed, carry.tick, "patient_carry", carry.snapshot))
+    return tuple(starts)
 
 
 def checkpoints_from_fixture(name: str, seed: int = 0) -> tuple[CheckpointStart, ...]:
@@ -100,9 +106,9 @@ class _RecordingPolicy(Policy):
 
 
 def checkpoints_from_policy(
-    policy: Policy, scenario: ScenarioConfig, seed: int,
+    policy: Policy, scenario: ScenarioConfig, seed: int, *, include_treatment_finish: bool = False,
 ) -> tuple[CheckpointStart, ...]:
     """Use a scripted rescue witness, such as AlwaysRescuePolicy, on a training world."""
     recorder = _RecordingPolicy(policy)
     finished = run_episode(recorder, scenario, seed)
-    return _starts(recorder.frames, finished, seed)
+    return _starts(recorder.frames, finished, seed, include_treatment_finish=include_treatment_finish)

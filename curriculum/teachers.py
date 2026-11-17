@@ -17,7 +17,7 @@ Teacher D uses the following choices on the 8x8 family:
 """
 from __future__ import annotations
 
-from collections.abc import Hashable, Mapping, Sequence
+from collections.abc import Collection, Hashable, Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
@@ -25,6 +25,7 @@ import numpy as np
 
 from baselines.always_rescue import AlwaysRescuePolicy
 from coop_rescue import ScenarioConfig, sample_training_scenario
+from coop_rescue.config import Pos
 
 from .bins import ContextBin, all_bins, bin_of
 from .checkpoints import CheckpointStart, Stage, UnsuccessfulRescue, checkpoints_from_policy
@@ -160,6 +161,42 @@ CheckpointBin = tuple[Stage, int, int]  # stage, seal tick, fire interval
 TrainingStart = ScenarioConfig | CheckpointStart
 
 
+def rescue_witnesses(
+    rng: np.random.Generator,
+    options: Mapping[str, Any],
+    timing: tuple[int, int],
+    count: int,
+    *,
+    include_treatment_finish: bool = False,
+    excluded_layouts: Collection[tuple[Pos, ...]] = (),
+    unique_layouts: bool = False,
+) -> list[tuple[CheckpointStart, ...]]:
+    """Collect checkpoints from full scripted rescues for one timing context."""
+    seal_tick, fire_interval = timing
+    feasible_options = {**options, "p_infeasible": 0.0}
+    excluded = set(excluded_layouts)
+    cases = []
+    for _ in range(100 * count):
+        scenario = sample_training_scenario(
+            rng, seal_ticks=(seal_tick,), fire_intervals=(fire_interval,), **feasible_options,
+        )
+        if scenario.agent_starts in excluded:
+            continue
+        try:
+            starts = checkpoints_from_policy(
+                AlwaysRescuePolicy(), scenario, int(rng.integers(1 << 30)),
+                include_treatment_finish=include_treatment_finish,
+            )
+        except UnsuccessfulRescue:
+            continue
+        cases.append(starts)
+        if unique_layouts:
+            excluded.add(scenario.agent_starts)
+        if len(cases) == count:
+            return cases
+    raise RuntimeError(f"FBC found {len(cases)} of {count} rescue witnesses for seal {seal_tick}, fire {fire_interval}")
+
+
 class TeacherFBC:
     """Train on witnessed feasible checkpoints and regular episode starts.
 
@@ -195,7 +232,7 @@ class TeacherFBC:
         self.probes: dict[CheckpointBin, tuple[TrainingStart, ...]] = {}
         rng = np.random.default_rng(bank_seed)
         for timing in _timing_bins(scenarios):
-            cases = self._witnesses(rng, timing, checkpoints_per_bin + pairs_per_bin)
+            cases = rescue_witnesses(rng, self._options, timing, checkpoints_per_bin + pairs_per_bin)
             for stage_starts in zip(*cases, strict=True):
                 key = (stage_starts[0].stage, *timing)
                 self.checkpoints[key] = stage_starts[:checkpoints_per_bin]
@@ -205,25 +242,6 @@ class TeacherFBC:
                 self.probes[key] = feasible + twins
         self.priority = PriorityTable(self.checkpoints)
         self.last: dict[CheckpointBin, dict[str, float]] = {}
-
-    def _witnesses(
-        self, rng: np.random.Generator, timing: tuple[int, int], count: int,
-    ) -> list[tuple[CheckpointStart, ...]]:
-        """Collect checkpoints from full scripted rescues for one timing context."""
-        seal_tick, fire_interval = timing
-        options = {**self._options, "p_infeasible": 0.0}
-        cases = []
-        for _ in range(100 * count):
-            scenario = sample_training_scenario(
-                rng, seal_ticks=(seal_tick,), fire_intervals=(fire_interval,), **options,
-            )
-            try:
-                cases.append(checkpoints_from_policy(AlwaysRescuePolicy(), scenario, int(rng.integers(1 << 30))))
-            except UnsuccessfulRescue:
-                continue
-            if len(cases) == count:
-                return cases
-        raise RuntimeError(f"FBC found {len(cases)} of {count} rescue witnesses for seal {seal_tick}, fire {fire_interval}")
 
     def sample_start(self, rng: np.random.Generator) -> TrainingStart:
         """Draw an initial scenario or a checkpoint for the training rollout."""

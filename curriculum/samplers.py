@@ -38,6 +38,7 @@ class UniformSampler:
 
 
 from .teachers import TeacherD, TeacherFBC  # noqa: E402  (teachers do not import this module)
+from .staged import TeacherStagedFBC  # noqa: E402
 
 # A sampler with a `probes` attribute is adaptive: the trainer runs those probe
 # episodes on a schedule, charges their steps and passes the results to update().
@@ -45,4 +46,5 @@ SAMPLERS: dict[str, Callable[[Mapping[str, Any]], Sampler]] = {
     "uniform": UniformSampler,
     "teacher_d": TeacherD,
     "teacher_fbc": TeacherFBC,
+    "teacher_fbc_staged": TeacherStagedFBC,
 }

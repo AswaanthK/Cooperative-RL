@@ -19,6 +19,7 @@ import yaml
 from coop_rescue import NUM_ACTIONS, RescueParallelEnv
 from curriculum.probes import run_probes
 from curriculum.samplers import SAMPLERS
+from curriculum.staged import TeacherStagedFBC, summarize_starts
 
 from .model import Actor, Critic
 from .rollout import NA, Batch, action_usage, collect, summarize
@@ -158,7 +159,7 @@ def main(argv=None):
     steps = 0
     # Adaptive samplers carry fixed probe episodes. Probing costs joint steps,
     # which are charged to the budget, and never updates the student.
-    probes = getattr(sampler, "probes", None)
+    has_probes = bool(getattr(sampler, "probes", None))
     probe_every = int(cfg.get("probe_every", 50_000))
     next_probe, probe_steps = probe_every, 0
     log = open(run / "metrics.jsonl", "a")
@@ -173,9 +174,9 @@ def main(argv=None):
         t1 = time.time()
         upd = ppo_update(actor, critic, opt, batch, cfg)
         teacher = {}
-        if probes:
+        if has_probes:
             if steps >= next_probe:
-                result = run_probes(actor, critic, probes, seed=cfg["seed"])
+                result = run_probes(actor, critic, sampler.probes, seed=cfg["seed"])
                 sampler.update(result.summaries)
                 steps += result.joint_steps
                 probe_steps += result.joint_steps
@@ -183,6 +184,8 @@ def main(argv=None):
             teacher = {"probe_steps": probe_steps, **sampler.state()}
         row = {"iter": it, "joint_steps": steps, **summarize(batch.summaries), **action_usage(batch), **upd, **teacher,
                "collect_s": round(t1 - t0, 2), "update_s": round(time.time() - t1, 2)}
+        if isinstance(sampler, TeacherStagedFBC):
+            row["by_start_stage"] = summarize_starts(scenarios, batch.summaries)
         log.write(json.dumps(row) + "\n")
         log.flush()
         done = budget_reached(it, steps, cfg)
