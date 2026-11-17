@@ -80,7 +80,7 @@ Size: **S** ≈ under 2 h with an agent, **M** ≈ half a day. **Deps** must be 
 | T42 | Teacher P (return-progress score) | curriculum/teachers.py | Trains end to end | T40, T41 | S | |
 | T43 | Teacher D (diagnostic error E + salvage H score) | curriculum/teachers.py | Trains end to end | T40, T41 | S | Bhargav |
 | T44 | Checkpoint start states from scripted plans at their true tick | curriculum/checkpoints.py | Starts restore correctly; eval still from t=0 | T35 | M | |
-| T45 | FBC teacher (checkpoint bins + L = 0.5·(1−F-completion) + 0.3·E + 0.2·H) | curriculum/teachers.py | Trains end to end | T43, T44 | S | |
+| T45 | FBC teacher (checkpoint bins + L = 0.5·(1−F-completion) + 0.3·E + 0.2·H) | curriculum/teachers.py | Trains end to end | T43, T44 | S | Devang |
 
 ## 6. Alternative methods (only if failure analysis points here)
 | ID | Task | Files | Done when | Deps | Size | Owner |

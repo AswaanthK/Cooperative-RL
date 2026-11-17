@@ -1,19 +1,22 @@
-"""Batched episode collection shared by training and evaluation.
+"""Batched episode collection for MAPPO.
 
-Every episode is collected from reset to termination (<= 60 ticks), so the
-recurrent actor is replayed from a zero hidden state over whole episodes; this
-replaces the proposal's 16-step recurrent chunks (episodes are short).
+The recurrent actor starts with zero hidden state at reset or at a curriculum
+checkpoint. A checkpoint retains the simulator clock for the remaining steps.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Optional
+from typing import TYPE_CHECKING, Dict, List
 
 import numpy as np
 import torch
 
 from coop_rescue import ACTION_NAMES, AGENT_IDS, NUM_ACTIONS, STATUSES, RescueParallelEnv, ScenarioConfig
 from coop_rescue.env import REPORT_EVERY
+
+if TYPE_CHECKING:
+    from curriculum.checkpoints import CheckpointStart
 
 NA = len(AGENT_IDS)
 
@@ -49,15 +52,23 @@ def make_report(env: RescueParallelEnv, status_idx: int) -> dict:
 def collect(
     actor,
     critic,
-    scenarios: List[ScenarioConfig],
+    scenarios: Sequence[ScenarioConfig | CheckpointStart],
     seed: int,
     greedy: bool = False,
     device: str = "cpu",
 ) -> Batch:
     B = len(scenarios)
     envs = [RescueParallelEnv() for _ in range(B)]
-    obs_list = [e.reset(seed=seed + i, options={"scenario": sc})[0] for i, (e, sc) in enumerate(zip(envs, scenarios))]
-    T = max(sc.horizon for sc in scenarios)
+    obs_list = []
+    prefix = {}
+    for i, (env, start) in enumerate(zip(envs, scenarios)):
+        if isinstance(start, ScenarioConfig):
+            obs, _ = env.reset(seed=seed + i, options={"scenario": start})
+        else:
+            obs, _ = start.restore(env)
+            prefix[i] = (env.ep_return, env.ticks_charged, env.n_packets)
+        obs_list.append(obs)
+    T = max(env.cfg.horizon - env.t for env in envs)
     D = envs[0].obs_dim
     Sd = envs[0].state().shape[0]
 
@@ -131,12 +142,20 @@ def collect(
                     _, sl, _ = actor(x, p, m, hc)
                     e.final_report(make_report(e, int(sl[0, 0].argmax())))
 
+    summaries = [env.episode_summary() for env in envs]
+    for i, (reward, ticks, packets) in prefix.items():
+        # Reward and cost come from the student's steps. The outcome labels
+        # and evidence timestamps still describe the episode on its true clock.
+        summaries[i]["return"] -= reward
+        summaries[i]["ticks_charged"] -= ticks
+        summaries[i]["packets"] -= packets
+
     t_dev = lambda k, dt=None: torch.as_tensor(buf[k], device=device) if dt is None else torch.as_tensor(buf[k], device=device, dtype=dt)
     return Batch(
         obs=t_dev("obs"), prev_status=t_dev("prev_status"), mask=t_dev("mask"), state=t_dev("state"),
         actions=t_dev("actions"), logp=t_dev("logp"), values=t_dev("values"), rewards=t_dev("rewards"),
         valid=t_dev("valid"), active=t_dev("active"), status_target=t_dev("status_target"),
-        report_step=t_dev("report_step"), summaries=[e.episode_summary() for e in envs],
+        report_step=t_dev("report_step"), summaries=summaries,
     )
 
 

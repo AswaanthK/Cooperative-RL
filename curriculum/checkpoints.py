@@ -18,6 +18,10 @@ from eval.policy import Policy, run_episode
 Stage = Literal["kit_pickup", "joint_treatment", "patient_carry"]
 
 
+class UnsuccessfulRescue(ValueError):
+    """The scripted witness did not shelter the full team and patient."""
+
+
 @dataclass(frozen=True)
 class CheckpointStart:
     """One training start with provenance for curriculum sampling."""
@@ -50,7 +54,7 @@ def _starts(frames: list[_Frame], finished: RescueParallelEnv, seed: int) -> tup
     if not finished.timing_bound_ok:
         raise ValueError(f"{scenario.name}: seal tick must precede the earliest patient exit")
     if not finished.episode_summary()["full_completion"]:
-        raise ValueError(f"{scenario.name}: checkpoint starts require a successful full rescue")
+        raise UnsuccessfulRescue(f"{scenario.name}: checkpoint starts require a successful full rescue")
 
     pickup = next((before for before, after in zip(frames, frames[1:])
                    if before.kit_present and not after.kit_present), None)

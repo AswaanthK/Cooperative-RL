@@ -1,13 +1,12 @@
 """Adaptive teachers: samplers that reweight context bins from probe results.
 
-T43 adds teacher D (proposal Section 7), whose loss is diagnostic error E and
-avoidable mobile loss H:  L = 0.70 * E + 0.30 * H.
+Teacher D combines diagnostic error E and avoidable mobile loss H.
+FBC also measures feasible rescue completion on curriculum checkpoints.
 
-A teacher never changes the reward, the map or the event rules. It only
-chooses which certified scenarios the student trains on, and it reads
-evaluator-only probe summaries that the actor never sees.
+Teachers choose certified scenarios and start states using evaluator-only
+probe summaries. The actor receives the simulator's observations.
 
-MVP deviations from the proposal, all forced by the small 8x8 family:
+Teacher D uses the following choices on the 8x8 family:
 - Context bins are seal tick x fire interval. The layout family is single and
   the evidence-distance band is constant on the current config (T30).
 - Every bin is probed at every update, instead of four rotating bins.
@@ -24,9 +23,11 @@ from typing import Any
 
 import numpy as np
 
+from baselines.always_rescue import AlwaysRescuePolicy
 from coop_rescue import ScenarioConfig, sample_training_scenario
 
 from .bins import ContextBin, all_bins, bin_of
+from .checkpoints import CheckpointStart, Stage, UnsuccessfulRescue, checkpoints_from_policy
 from .priority import PriorityTable
 
 MOBILE_AGENTS = 3  # planner maximum of mobile survivors on this map
@@ -40,6 +41,19 @@ def _paired_context(bin_key: ContextBin) -> tuple[int, int]:
 def context_bin(scenario: ScenarioConfig) -> tuple[int, int]:
     """Project a T39 bin to the timing context used for matched F/I probes."""
     return _paired_context(bin_of(scenario))
+
+
+def _timing_bins(scenarios: Mapping[str, Any]) -> tuple[tuple[int, int], ...]:
+    return tuple(dict.fromkeys(_paired_context(b) for b in all_bins(scenarios)))
+
+
+def _scenario_options(scenarios: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "p_infeasible": scenarios["p_infeasible"],
+        "randomize_commander": scenarios["randomize_commander"],
+        "randomize_starts": scenarios["randomize_starts"],
+        "hide_gates_at_start": scenarios.get("hide_gates_at_start", False),
+    }
 
 
 def diagnostic_salvage_loss(
@@ -94,14 +108,8 @@ class TeacherD:
     diagnosis and mobile salvage are improving, keep stalled bins in rotation."""
 
     def __init__(self, scenarios: Mapping[str, Any], pairs_per_bin: int = 4, probe_seed: int = 0):
-        self._options = {
-            "p_infeasible": scenarios["p_infeasible"],
-            "randomize_commander": scenarios["randomize_commander"],
-            "randomize_starts": scenarios["randomize_starts"],
-            "hide_gates_at_start": scenarios.get("hide_gates_at_start", False),
-        }
-        bins = dict.fromkeys(_paired_context(b) for b in all_bins(scenarios))
-        self.priority = PriorityTable(bins)
+        self._options = _scenario_options(scenarios)
+        self.priority = PriorityTable(_timing_bins(scenarios))
         self.probes = self._paired_probes(pairs_per_bin, probe_seed)
         self.last: dict[Hashable, dict[str, float]] = {}
 
@@ -145,4 +153,119 @@ class TeacherD:
             out[f"teacher_ema_{tag}"] = float("nan") if ema is None else ema
             for key in ("loss", "E", "H"):
                 out[f"teacher_{key}_{tag}"] = self.last[b][key] if b in self.last else float("nan")
+        return out
+
+
+CheckpointBin = tuple[Stage, int, int]  # stage, seal tick, fire interval
+TrainingStart = ScenarioConfig | CheckpointStart
+
+
+class TeacherFBC:
+    """Train on witnessed feasible checkpoints and regular episode starts.
+
+    The configured feasible/infeasible mix still selects the episode stratum.
+    By default, 80% of feasible draws use checkpoints and the other feasible
+    draws start at tick zero. Infeasible draws always start at tick zero.
+
+    A bin groups checkpoint stage and timing context. Each bin has fixed
+    feasible checkpoint probes and matched infeasible probes starting at
+    tick zero. The bank and probes use separate draws from the training
+    scenario generator and a private seed.
+    """
+
+    def __init__(
+        self,
+        scenarios: Mapping[str, Any],
+        checkpoints_per_bin: int = 8,
+        pairs_per_bin: int = 4,
+        checkpoint_fraction: float = 0.8,
+        bank_seed: int = 0,
+    ):
+        if checkpoints_per_bin < 1 or pairs_per_bin < 1:
+            raise ValueError("FBC needs at least one training checkpoint and one probe pair per bin")
+        if not 0 <= checkpoint_fraction <= 1:
+            raise ValueError("checkpoint_fraction must be in [0, 1]")
+        self._options = _scenario_options(scenarios)
+        if not 0 <= self._options["p_infeasible"] < 1:
+            raise ValueError("FBC needs a nonzero feasible training fraction")
+        self.checkpoint_fraction = checkpoint_fraction
+        self._seal_ticks = tuple(scenarios["seal_ticks"])
+        self._fire_intervals = tuple(scenarios["fire_intervals"])
+        self.checkpoints: dict[CheckpointBin, tuple[CheckpointStart, ...]] = {}
+        self.probes: dict[CheckpointBin, tuple[TrainingStart, ...]] = {}
+        rng = np.random.default_rng(bank_seed)
+        for timing in _timing_bins(scenarios):
+            cases = self._witnesses(rng, timing, checkpoints_per_bin + pairs_per_bin)
+            for stage_starts in zip(*cases, strict=True):
+                key = (stage_starts[0].stage, *timing)
+                self.checkpoints[key] = stage_starts[:checkpoints_per_bin]
+                feasible = stage_starts[checkpoints_per_bin:]
+                twins = tuple(replace(start.scenario, seals=tuple(start.scenario.gate_map), stratum="I")
+                              for start in feasible)
+                self.probes[key] = feasible + twins
+        self.priority = PriorityTable(self.checkpoints)
+        self.last: dict[CheckpointBin, dict[str, float]] = {}
+
+    def _witnesses(
+        self, rng: np.random.Generator, timing: tuple[int, int], count: int,
+    ) -> list[tuple[CheckpointStart, ...]]:
+        """Collect checkpoints from full scripted rescues for one timing context."""
+        seal_tick, fire_interval = timing
+        options = {**self._options, "p_infeasible": 0.0}
+        cases = []
+        for _ in range(100 * count):
+            scenario = sample_training_scenario(
+                rng, seal_ticks=(seal_tick,), fire_intervals=(fire_interval,), **options,
+            )
+            try:
+                cases.append(checkpoints_from_policy(AlwaysRescuePolicy(), scenario, int(rng.integers(1 << 30))))
+            except UnsuccessfulRescue:
+                continue
+            if len(cases) == count:
+                return cases
+        raise RuntimeError(f"FBC found {len(cases)} of {count} rescue witnesses for seal {seal_tick}, fire {fire_interval}")
+
+    def sample_start(self, rng: np.random.Generator) -> TrainingStart:
+        """Draw an initial scenario or a checkpoint for the training rollout."""
+        infeasible = rng.random() < self._options["p_infeasible"]
+        if not infeasible and rng.random() < self.checkpoint_fraction:
+            key = self.priority.sample(rng)
+            bank = self.checkpoints[key]
+            return bank[int(rng.integers(len(bank)))]
+        return sample_training_scenario(
+            rng, seal_ticks=self._seal_ticks, fire_intervals=self._fire_intervals,
+            **{**self._options, "p_infeasible": float(infeasible)},
+        )
+
+    def sample(self, rng: np.random.Generator) -> ScenarioConfig:
+        """Return the scenario selected for callers using the sampler interface."""
+        start = self.sample_start(rng)
+        return start.scenario if isinstance(start, CheckpointStart) else start
+
+    def update(self, probe_summaries: list[dict]) -> None:
+        for summary in probe_summaries:
+            key = summary["bin"]
+            starts = self.probes[key]
+            scenarios = [start.scenario if isinstance(start, CheckpointStart) else start for start in starts]
+            prior = self.last[key]["late_diagnosis"] if key in self.last else 1.0
+            score = diagnostic_salvage_loss(scenarios, summary["episode_summaries"], prior)
+            completion = summary["feasible_completion"]
+            score["feasible_completion"] = completion
+            score["loss"] = 0.5 * (1 - completion) + 0.3 * score["E"] + 0.2 * score["H"]
+            self.last[key] = score
+            self.priority.update(key, score["loss"])
+
+    def state(self) -> dict[str, float]:
+        """Sampling probabilities and probe scores for the training log."""
+        out = {}
+        probabilities = self.priority.probabilities()
+        for key, p in probabilities.items():
+            stage, seal, fire = key
+            tag = f"{stage}_s{seal}_f{fire}"
+            score = self.last.get(key, {})
+            ema = self.priority.scores[key].ema
+            out[f"teacher_p_{tag}"] = p
+            out[f"teacher_ema_{tag}"] = float("nan") if ema is None else ema
+            for metric in ("loss", "E", "H", "feasible_completion"):
+                out[f"teacher_{metric}_{tag}"] = score.get(metric, float("nan"))
         return out
