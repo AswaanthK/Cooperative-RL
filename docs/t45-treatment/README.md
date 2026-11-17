@@ -34,3 +34,28 @@ The stages start one decision before joint treatment finishes, then at the begin
 sbatch --account=ucb-general --export=ALL,CURC_PYTHON=/path/to/.venv/bin/python \
     scripts/curc/treatment.sbatch 200000 10000
 ```
+
+## Results
+
+CURC CPU array `35802015` ran source revision `3213a183da507d38e5a31d6533d230b781663e63`. All three jobs exited successfully and evaluated the same 90 worlds as the first pilot. Feasible completion was 0% ± 0 percentage points and infeasible mobile salvage was 100% ± 0 percentage points across seeds.
+
+| Seed | Charged joint steps | Wall time | Furthest training stage | Tick-zero feasible rescues | Infeasible worlds with every mobile agent safe |
+|---|---:|---:|---|---:|---:|
+| 0 | 200,169 | 7:35 | Final treatment decision | 0 / 60 | 30 / 30 |
+| 1 | 200,198 | 9:42 | Kit pickup | 0 / 60 | 30 / 30 |
+| 2 | 200,237 | 9:12 | Final treatment decision | 0 / 60 | 30 / 30 |
+
+Seed 1 passed the probe threshold for the final treatment decision at 40,794 charged steps and for full joint treatment at 60,962. The training logs record these full rescues per start stage.
+
+| Training start | Seed 0 | Seed 1 | Seed 2 |
+|---|---:|---:|---:|
+| Final treatment decision | 0 / 9,502 | 112 / 709 | 0 / 9,185 |
+| Beginning of joint treatment | — | 226 / 431 | — |
+| Kit pickup | — | 0 / 10,090 | — |
+| Feasible tick zero | 0 / 2,334 | 0 / 2,913 | 0 / 2,359 |
+
+In a separate matched checkpoint review of the final policies, seed 1 completed treatment in 51 of 60 worlds from the final treatment decision and in 37 of 60 from the beginning of treatment. It completed 26 and 16 full rescues from those starts, respectively. It completed zero treatments from kit-pickup starts. Seeds 0 and 2 and the scripted evacuation policy completed zero treatments from every matched start.
+
+**T49 readiness.** All seeds cleared the mobile survival threshold. Zero seeds met the tick-zero rescue criterion, so the final comparison remains pending a method that can start and complete rescues from tick zero.
+
+The persistent CURC archive is `/projects/depa9289/Cooperative-RL/pilots/t45-treatment/archives/35802015`. It contains the per-stage summary, all checkpoints and evaluations, the Slurm logs, and verified checksums in `SHA256SUMS`.
