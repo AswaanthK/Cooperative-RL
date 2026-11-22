@@ -161,6 +161,48 @@ CheckpointBin = tuple[Stage, int, int]  # stage, seal tick, fire interval
 TrainingStart = ScenarioConfig | CheckpointStart
 
 
+class TeacherP(TeacherD):
+    """Teacher P measures positive learning progress in physical team return.
+
+    Return is mapped from [-40, 50] to [0, 1], then converted to a loss for
+    the shared EMA and priority table. Values outside that range are clipped
+    for priority calculation and retained in the logged raw return. The
+    probe worlds, stratum mix, and timing contexts match teacher D.
+    """
+
+    def __init__(self, scenarios: Mapping[str, Any], pairs_per_bin: int = 4, probe_seed: int = 0,
+                 return_bounds: tuple[float, float] = (-40.0, 50.0)):
+        low, high = return_bounds
+        if not np.isfinite([low, high]).all() or low >= high:
+            raise ValueError("return bounds must be finite and increasing")
+        super().__init__(scenarios, pairs_per_bin=pairs_per_bin, probe_seed=probe_seed)
+        self.return_bounds = low, high
+
+    def update(self, probe_summaries: list[dict]) -> None:
+        low, high = self.return_bounds
+        # Validate the entire pass before changing priorities.
+        values = [(summary["bin"], float(summary["return"])) for summary in probe_summaries]
+        if any(key not in self.probes or not np.isfinite(value) for key, value in values):
+            raise ValueError("return probes must identify known bins and contain finite returns")
+        for key, value in values:
+            normalized = float(np.clip((value - low) / (high - low), 0.0, 1.0))
+            loss = 1.0 - normalized
+            self.last[key] = {"return": value, "normalized_return": normalized, "loss": loss}
+            self.priority.update(key, loss)
+
+    def state(self) -> dict[str, float]:
+        out = {}
+        for (seal, fire), probability in self.priority.probabilities().items():
+            tag = f"s{seal}_f{fire}"
+            score = self.priority.scores[(seal, fire)]
+            out[f"teacher_p_{tag}"] = probability
+            out[f"teacher_ema_{tag}"] = float("nan") if score.ema is None else score.ema
+            out[f"teacher_progress_{tag}"] = score.progress
+            for metric in ("return", "normalized_return", "loss"):
+                out[f"teacher_{metric}_{tag}"] = self.last.get((seal, fire), {}).get(metric, float("nan"))
+        return out
+
+
 def rescue_witnesses(
     rng: np.random.Generator,
     options: Mapping[str, Any],
