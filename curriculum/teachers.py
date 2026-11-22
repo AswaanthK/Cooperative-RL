@@ -29,7 +29,7 @@ from coop_rescue.config import Pos
 
 from .bins import ContextBin, all_bins, bin_of
 from .checkpoints import CheckpointStart, Stage, UnsuccessfulRescue, checkpoints_from_policy
-from .priority import PriorityTable
+from .priority import BIN_CAP, PriorityTable
 
 MOBILE_AGENTS = 3  # planner maximum of mobile survivors on this map
 REPORT_WINDOW = 8  # ticks allowed between the union certificate and a supported report
@@ -108,9 +108,10 @@ class TeacherD:
     """Proposal teacher D on the 8x8 family: prioritise bins where supported
     diagnosis and mobile salvage are improving, keep stalled bins in rotation."""
 
-    def __init__(self, scenarios: Mapping[str, Any], pairs_per_bin: int = 4, probe_seed: int = 0):
+    def __init__(self, scenarios: Mapping[str, Any], pairs_per_bin: int = 4, probe_seed: int = 0,
+                 *, sampling_cap: float = BIN_CAP):
         self._options = _scenario_options(scenarios)
-        self.priority = PriorityTable(_timing_bins(scenarios))
+        self.priority = PriorityTable(_timing_bins(scenarios), cap=sampling_cap)
         self.probes = self._paired_probes(pairs_per_bin, probe_seed)
         self.last: dict[Hashable, dict[str, float]] = {}
 
@@ -171,11 +172,12 @@ class TeacherP(TeacherD):
     """
 
     def __init__(self, scenarios: Mapping[str, Any], pairs_per_bin: int = 4, probe_seed: int = 0,
-                 return_bounds: tuple[float, float] = (-40.0, 50.0)):
+                 return_bounds: tuple[float, float] = (-40.0, 50.0), *, sampling_cap: float = BIN_CAP):
         low, high = return_bounds
         if not np.isfinite([low, high]).all() or low >= high:
             raise ValueError("return bounds must be finite and increasing")
-        super().__init__(scenarios, pairs_per_bin=pairs_per_bin, probe_seed=probe_seed)
+        super().__init__(scenarios, pairs_per_bin=pairs_per_bin, probe_seed=probe_seed,
+                         sampling_cap=sampling_cap)
         self.return_bounds = low, high
 
     def update(self, probe_summaries: list[dict]) -> None:
@@ -191,7 +193,7 @@ class TeacherP(TeacherD):
             self.priority.update(key, loss)
 
     def state(self) -> dict[str, float]:
-        out = {}
+        out = {"teacher_sampling_cap": self.priority.cap}
         for (seal, fire), probability in self.priority.probabilities().items():
             tag = f"s{seal}_f{fire}"
             score = self.priority.scores[(seal, fire)]

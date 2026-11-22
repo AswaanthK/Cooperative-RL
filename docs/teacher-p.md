@@ -4,7 +4,15 @@
 
 For each context the probe's physical mean team return is normalized to [0, 1] using bounds [-40, 50]. These bounds cover the hard 60-tick environment. The teacher passes one minus that normalized return to the existing priority table. The table measures positive decreases in its EMA loss, mixes uniform and priority sampling, and caps each bin's probability. Raw returns, normalized returns, loss, EMA, progress, and probability are logged. Returns outside the bounds are clipped for priority scoring.
 
-The normalization bounds are an implementation choice for this pilot. On the current hard configuration there are two timing bins. The shared probability cap relaxes to one half for each bin, giving equal sampling probabilities. A richer context configuration is needed for adaptive priorities to change the distribution. This limitation applies to teacher D's timing bins as well and should be stated in the T49 comparison.
+The normalization bounds are an implementation choice for this pilot. On the current hard configuration there are two timing bins. The original probability cap relaxes to one half for each bin, giving equal sampling probabilities. Adaptive priorities can change the distribution with a larger configured cap or richer contexts. The original default also applies to teacher D's timing bins.
+
+The sampling cap is now configurable through the Python constructor or named sampler options in YAML. The retention pilot uses a cap of 0.8 to allow different weights across the two timing bins. Controlled tests verify that increasing one bin's return increases its sampling probability. The configured cap is logged as `teacher_sampling_cap`.
+
+```yaml
+sampler_options:
+  teacher_p:
+    sampling_cap: 0.8
+```
 
 ```bash
 python -m mappo.train --sampler teacher_p --run-name p_s0 --seed 0 --total-steps 200000 --threads 4
