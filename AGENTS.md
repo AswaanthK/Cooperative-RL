@@ -19,7 +19,7 @@ Neural networks course project. Train recurrent MAPPO on the 8x8 cooperative res
 - [x] Task made harder (T27–T29, T55–T56): pilot gate **NOT TOO EASY** on the `hard` suite
 - [x] Pre-training: periodic checkpoints (T18), GAE/PPO tests (T20), action-usage metrics (T21)
 - [x] **Phase 1:** MAPPO baseline runs (T17) + failure-analysis tooling (T19, T23)
-- [ ] **Phase 2:** decision meeting (dominant failure → method choice)
+- [x] **Phase 2:** failure analysis selected feasibility-boundary curriculum for early rescue abandonment
 - [ ] **Phase 3:** own method
 - [ ] **Phase 4:** final comparison
 - [ ] **Phase 5:** write-up
@@ -149,9 +149,14 @@ Record with `PYTHONHASHSEED=0 python -m eval.trajectory --policy mappo --ckpt ru
 
 **T45 treatment follow-up.** Matched replay job `35801575` found zero tick-zero rescues in the early and final uniform and FBC checkpoints from array `35799608`. The original FBC completed 30 of 60 carry-start rescues per checkpoint, matching scripted evacuation. Staged CPU array `35802015` evaluated three seeds on the same hard worlds and recorded 0% feasible completion and 100% infeasible mobile salvage in every seed. Seed 1 advanced through treatment to kit pickup and completed treatment in 37 of 60 matched full-treatment starts at its final checkpoint. The T49 rescue criterion remains unmet. See the [replay and pilot report](docs/t45-treatment/README.md) for per-seed results, settings, and the archive.
 
-## Next steps (detail)
-1. **MAPPO baseline runs.** `python -m mappo.train --run-name baseline_s{0,1,2} --seed {0,1,2}`. Note: the config's 2000 iters × 32 episodes × ≤60 ticks is ~2–4M joint steps, not 1M; measure throughput first. Track `metrics.jsonl`: feasible_completion, infeasible_salvage, mobile_deaths, unsupported_infeasible, diagnosis_recall_I.
-2. **Rule-based baseline** (`baselines/`): scout gate, SHARE, then rescue if a gate is open else evacuate; plus a fixed retreat-time rule. Needed for the proposal's pilot gates: if rules already hit ≥95% completion and salvage, the task is too easy and must be made harder.
-3. **Failure analysis.** Classify MAPPO failures: (a) never completes the coordinated rescue (pickup, 3-tick joint RESCUE, carry); (b) premature abandonment in F worlds; (c) persistence deaths in I worlds; (d) evidence acquired but not shared/used; (e) unsupported reports. Add trajectory rendering (`env.render_text()`) for case studies. Expect (a) to dominate at first.
-4. **Own method.** Pick it based on step 3 (candidates: credit assignment for the joint rescue, a learned communication/pointer head, belief-conditioned fallback, diagnosis-progress curriculum like the proposal's teacher D). Compare vs MAPPO with matched seeds and identical eval worlds.
-5. **Open simplifications to revisit:** learned SHARE selection and pointer head (currently rule-based), a full planner oracle for feasibility labels, randomized start positions (`randomize_starts`), harder fire intervals.
+## Next steps (updated 2026-11-22)
+
+CURC accounting shows no newer Cooperative-RL training after staged array `35802015`. Its archived results passed all checksums again. GitHub `main` is `c164a0c` with no open PRs, and the staged follow-up is committed locally on `t45-treatment-pilot`.
+
+1. **Share the T45 follow-up for review.** Publish the local branch with replay analysis, the staged sampler, the CPU launcher, and the recorded pilot results.
+2. **Refine T45's checkpoint progression.** Test a start with two treatment decisions remaining and intermediate navigation starts between kit pickup and treatment. Retain some solved-stage practice and measure retention with probes. Seed 1 learned prepared-state treatment, while all three seeds still complete zero rescues from tick zero.
+3. **Compare the refinement across three matched seeds.** Keep the 200,000 charged-step pilot budget and the frozen hard tick-zero worlds. Log actual milestone counts per start stage. T22's learning-rate and entropy mini-sweep can diagnose continued failure of the easiest treatment stage.
+4. **Prepare T42, T49, and T50.** T42 still supplies the P comparison condition. The exploratory screening choice for T49 remains tick-zero rescues in at least two of three seeds and at least 95% infeasible mobile salvage in each seed. The final study uses five matched seeds for U, P, the chosen method, and its ablation, with seed-level uncertainty and explicit rescue improvement in T50.
+5. **Continue T51–T53.** The baseline and pilot evidence support related work, mechanics, and methods. Use trajectory evidence to decide when T46–T48's communication and evidence interventions can address a measured limitation.
+
+See the [progress check and next-step rationale](docs/t45-treatment/README.md#progress-check-on-2026-11-22).

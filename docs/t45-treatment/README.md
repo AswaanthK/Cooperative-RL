@@ -59,3 +59,17 @@ In a separate matched checkpoint review of the final policies, seed 1 completed 
 **T49 readiness.** All seeds cleared the mobile survival threshold. Zero seeds met the tick-zero rescue criterion, so the final comparison remains pending a method that can start and complete rescues from tick zero.
 
 The persistent CURC archive is `/projects/depa9289/Cooperative-RL/pilots/t45-treatment/archives/35802015`. It contains the per-stage summary, all checkpoints and evaluations, the Slurm logs, and verified checksums in `SHA256SUMS`.
+
+## Progress check on 2026-11-22
+
+The CURC accounting history since November 16 contains the completed original pilot, matched replay, and staged pilot. The latest Cooperative-RL training remains array `35802015`. A new VS Code session, job `36150580`, is running. The staged pilot archive passed all six recorded checksum checks again, and its stored results confirm zero tick-zero rescues, 100% infeasible mobile salvage, and zero supported infeasibility diagnoses for every seed.
+
+GitHub `main` remains at `c164a0c`, with no open pull requests. The replay tooling, staged curriculum, and report are committed locally on `t45-treatment-pilot`. Sharing that branch through a pull request is still pending.
+
+## Updated next steps
+
+1. **Share the completed T45 follow-up.** Publish `t45-treatment-pilot` and open a pull request containing the replay tooling, staged sampler, CPU launcher, and results. The recorded validation is 183 passing tests.
+2. **Refine T45 around the observed gaps.** Add a checkpoint with two treatment decisions remaining and intermediate navigation checkpoints between kit pickup and treatment. Continue sampling some previously successful starts after a stage advance, and probe those stages to measure skill retention. The final seed-1 checkpoint still completes full treatment from a prepared start, so kit-to-patient navigation and treatment acquisition across seeds are the next skills to measure. The intermediate checkpoints and rehearsal are proposed changes to test.
+3. **Run a matched short pilot.** Compare the current and refined staged curricula with seeds 0–2, the same charged joint-step budget, and the same tick-zero evaluation worlds. Log kit pickups, treatment starts and completions, patient arrivals, and mobile survival by actual starting stage. If the easiest stage continues to fail across seeds, use T22's learning-rate and entropy mini-sweep to test training sensitivity before increasing the full experiment budget.
+4. **Prepare the final comparison when the rescue criterion is met.** Retain the exploratory criterion of a tick-zero rescue in at least two of three seeds and at least 95% infeasible mobile salvage in every seed. This is a pilot screening choice. T42, the return-progress teacher used as condition P, still needs implementation for the planned T49 comparison. T49 then runs U, P, the selected method, and a method ablation with five matched seeds. T50 reports seed-level uncertainty, rescue improvement, mobile survival, and the existing guardrail.
+5. **Develop the write-up from the verified experiments.** T51–T53 can cover related work, mechanics, and methods using the baseline and pilot results. Evidence-head tasks T46–T47 become relevant if traces show gate evidence reaches the agents and its use limits performance. The existing zero-diagnosis results accompany an evacuation policy that ends before the seals occur.
