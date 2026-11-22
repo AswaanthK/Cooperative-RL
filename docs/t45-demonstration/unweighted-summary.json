@@ -1,0 +1,346 @@
+{
+  "mode": "demonstration",
+  "runs": [
+    {
+      "name": "unweighted_s0",
+      "seed": 0,
+      "sampler": "scout_demonstration",
+      "source_revision": "74d00e1462df26673257cbf3495e98cb15ee1ce6",
+      "configuration": {
+        "seed": 0,
+        "epochs": 36,
+        "batch_size": 32,
+        "lr": 0.001,
+        "rescue_weight": 1.0,
+        "validate_every": 4,
+        "layout_seed": 20261122,
+        "training_worlds": 1296,
+        "validation_worlds": 108,
+        "demonstration_steps": 51402
+      },
+      "chosen_epoch": 36,
+      "demonstration_steps": 51402,
+      "validation_steps": 38857,
+      "validation": {
+        "return": 18.03398148148146,
+        "feasible_completion": 0.3055555555555556,
+        "feasible_mobile_safe": 0.6203703703703703,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.6481481481481481,
+        "unsupported_infeasible": 0.009259259259259259,
+        "false_infeasible_on_F": 0.013888888888888888,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.6111111111111112,
+        "commander_cert_I": 1.0,
+        "union_cert_I": 1.0,
+        "packets": 3.962962962962963,
+        "episode_ticks": 40.379629629629626
+      },
+      "feasible_rescues": 21,
+      "feasible_episodes": 60,
+      "infeasible_episodes": 30,
+      "infeasible_all_safe": 29,
+      "evaluation": {
+        "return": 19.265555555555537,
+        "feasible_completion": 0.35,
+        "feasible_mobile_safe": 0.65,
+        "infeasible_salvage": 0.9888888888888888,
+        "mobile_deaths": 0.6444444444444445,
+        "unsupported_infeasible": 0.011111111111111112,
+        "false_infeasible_on_F": 0.016666666666666666,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.6333333333333333,
+        "commander_cert_I": 1.0,
+        "union_cert_I": 1.0,
+        "packets": 3.6666666666666665,
+        "episode_ticks": 38.4
+      },
+      "milestones": {
+        "F": {
+          "kit_pickup": 57,
+          "treatment_started": 42,
+          "treatment_completed": 42,
+          "patient_sheltered": 22,
+          "treatment_positioned": 42,
+          "episodes": 60,
+          "full_completion": 21,
+          "all_mobile_safe": 24,
+          "gate_observed": 60
+        },
+        "I": {
+          "kit_pickup": 29,
+          "treatment_started": 0,
+          "treatment_completed": 0,
+          "patient_sheltered": 0,
+          "treatment_positioned": 0,
+          "episodes": 30,
+          "full_completion": 0,
+          "all_mobile_safe": 29,
+          "gate_observed": 30
+        }
+      },
+      "failures": {
+        "episodes": 90,
+        "rates": {
+          "a": {
+            "count": 38,
+            "eligible": 60,
+            "percent": 63.333333333333336
+          },
+          "b": {
+            "count": 9,
+            "eligible": 60,
+            "percent": 15.0
+          },
+          "c": {
+            "count": 1,
+            "eligible": 30,
+            "percent": 3.3333333333333335
+          },
+          "d": {
+            "count": 11,
+            "eligible": 30,
+            "percent": 36.666666666666664
+          },
+          "e": {
+            "count": 9,
+            "eligible": 90,
+            "percent": 10.0
+          }
+        }
+      },
+      "checkpoint_sha256": "80ab309abe05fafce81a10b67bef0c4b350b106f99de224a8d8881df4ab85137"
+    },
+    {
+      "name": "unweighted_s1",
+      "seed": 1,
+      "sampler": "scout_demonstration",
+      "source_revision": "74d00e1462df26673257cbf3495e98cb15ee1ce6",
+      "configuration": {
+        "seed": 1,
+        "epochs": 36,
+        "batch_size": 32,
+        "lr": 0.001,
+        "rescue_weight": 1.0,
+        "validate_every": 4,
+        "layout_seed": 20261122,
+        "training_worlds": 1296,
+        "validation_worlds": 108,
+        "demonstration_steps": 51402
+      },
+      "chosen_epoch": 28,
+      "demonstration_steps": 51402,
+      "validation_steps": 37540,
+      "validation": {
+        "return": 19.811574074074056,
+        "feasible_completion": 0.3472222222222222,
+        "feasible_mobile_safe": 0.6527777777777778,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.5833333333333334,
+        "unsupported_infeasible": 0.027777777777777776,
+        "false_infeasible_on_F": 0.027777777777777776,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.6944444444444444,
+        "commander_cert_I": 1.0,
+        "union_cert_I": 1.0,
+        "packets": 3.7962962962962963,
+        "episode_ticks": 40.0462962962963
+      },
+      "feasible_rescues": 15,
+      "feasible_episodes": 60,
+      "infeasible_episodes": 30,
+      "infeasible_all_safe": 28,
+      "evaluation": {
+        "return": 15.296555555555539,
+        "feasible_completion": 0.25,
+        "feasible_mobile_safe": 0.5833333333333334,
+        "infeasible_salvage": 0.9555555555555555,
+        "mobile_deaths": 0.7222222222222222,
+        "unsupported_infeasible": 0.03333333333333333,
+        "false_infeasible_on_F": 0.05,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.5,
+        "commander_cert_I": 0.9666666666666667,
+        "union_cert_I": 0.9666666666666667,
+        "packets": 3.511111111111111,
+        "episode_ticks": 40.03333333333333
+      },
+      "milestones": {
+        "F": {
+          "kit_pickup": 55,
+          "treatment_started": 35,
+          "treatment_completed": 35,
+          "patient_sheltered": 15,
+          "treatment_positioned": 35,
+          "episodes": 60,
+          "full_completion": 15,
+          "all_mobile_safe": 18,
+          "gate_observed": 60
+        },
+        "I": {
+          "kit_pickup": 28,
+          "treatment_started": 0,
+          "treatment_completed": 0,
+          "patient_sheltered": 0,
+          "treatment_positioned": 0,
+          "episodes": 30,
+          "full_completion": 0,
+          "all_mobile_safe": 28,
+          "gate_observed": 30
+        }
+      },
+      "failures": {
+        "episodes": 90,
+        "rates": {
+          "a": {
+            "count": 45,
+            "eligible": 60,
+            "percent": 75.0
+          },
+          "b": {
+            "count": 15,
+            "eligible": 60,
+            "percent": 25.0
+          },
+          "c": {
+            "count": 0,
+            "eligible": 30,
+            "percent": 0.0
+          },
+          "d": {
+            "count": 14,
+            "eligible": 29,
+            "percent": 48.275862068965516
+          },
+          "e": {
+            "count": 15,
+            "eligible": 90,
+            "percent": 16.666666666666668
+          }
+        }
+      },
+      "checkpoint_sha256": "59681fc6d3c14538d023fcde5b238030158ca791b667b971a279398e90200ba5"
+    },
+    {
+      "name": "unweighted_s2",
+      "seed": 2,
+      "sampler": "scout_demonstration",
+      "source_revision": "74d00e1462df26673257cbf3495e98cb15ee1ce6",
+      "configuration": {
+        "seed": 2,
+        "epochs": 36,
+        "batch_size": 32,
+        "lr": 0.001,
+        "rescue_weight": 1.0,
+        "validate_every": 4,
+        "layout_seed": 20261122,
+        "training_worlds": 1296,
+        "validation_worlds": 108,
+        "demonstration_steps": 51402
+      },
+      "chosen_epoch": 28,
+      "demonstration_steps": 51402,
+      "validation_steps": 39206,
+      "validation": {
+        "return": 19.45064814814813,
+        "feasible_completion": 0.4305555555555556,
+        "feasible_mobile_safe": 0.6342592592592592,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.6944444444444444,
+        "unsupported_infeasible": 0.0,
+        "false_infeasible_on_F": 0.0,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.6111111111111112,
+        "commander_cert_I": 1.0,
+        "union_cert_I": 1.0,
+        "packets": 3.824074074074074,
+        "episode_ticks": 39.851851851851855
+      },
+      "feasible_rescues": 25,
+      "feasible_episodes": 60,
+      "infeasible_episodes": 30,
+      "infeasible_all_safe": 30,
+      "evaluation": {
+        "return": 19.19511111111109,
+        "feasible_completion": 0.4166666666666667,
+        "feasible_mobile_safe": 0.6277777777777778,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.6888888888888889,
+        "unsupported_infeasible": 0.0,
+        "false_infeasible_on_F": 0.0,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.6333333333333333,
+        "commander_cert_I": 1.0,
+        "union_cert_I": 1.0,
+        "packets": 3.8222222222222224,
+        "episode_ticks": 39.77777777777778
+      },
+      "milestones": {
+        "F": {
+          "kit_pickup": 56,
+          "treatment_started": 48,
+          "treatment_completed": 48,
+          "patient_sheltered": 25,
+          "treatment_positioned": 48,
+          "episodes": 60,
+          "full_completion": 25,
+          "all_mobile_safe": 25,
+          "gate_observed": 60
+        },
+        "I": {
+          "kit_pickup": 29,
+          "treatment_started": 0,
+          "treatment_completed": 0,
+          "patient_sheltered": 0,
+          "treatment_positioned": 0,
+          "episodes": 30,
+          "full_completion": 0,
+          "all_mobile_safe": 30,
+          "gate_observed": 30
+        }
+      },
+      "failures": {
+        "episodes": 90,
+        "rates": {
+          "a": {
+            "count": 35,
+            "eligible": 60,
+            "percent": 58.333333333333336
+          },
+          "b": {
+            "count": 4,
+            "eligible": 60,
+            "percent": 6.666666666666667
+          },
+          "c": {
+            "count": 0,
+            "eligible": 30,
+            "percent": 0.0
+          },
+          "d": {
+            "count": 11,
+            "eligible": 30,
+            "percent": 36.666666666666664
+          },
+          "e": {
+            "count": 8,
+            "eligible": 90,
+            "percent": 8.88888888888889
+          }
+        }
+      },
+      "checkpoint_sha256": "33a023440ff3a126b34f135bf9711b03e46011a680b4cd7e2c28935d3f339285"
+    }
+  ],
+  "conditions": {
+    "unweighted": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "T49_ready": true
+    }
+  },
+  "worlds_sha256": "eac5a1fb6bbaf4f2dfff1ca3941228c55ceabbec0ad7d449b1621be5e5cbe33c"
+}

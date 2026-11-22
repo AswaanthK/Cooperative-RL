@@ -1,0 +1,56 @@
+{
+  "scout_s0": {
+    "H-F-A": {
+      "episodes": 30,
+      "full_rescue": 0,
+      "entered_carry": 21,
+      "safe_carry_route": 0,
+      "no_safe_carry_route": 21,
+      "median_carry_tick": 31
+    },
+    "H-F-B": {
+      "episodes": 30,
+      "full_rescue": 20,
+      "entered_carry": 20,
+      "safe_carry_route": 20,
+      "no_safe_carry_route": 0,
+      "median_carry_tick": 34.0
+    }
+  },
+  "scout_s1": {
+    "H-F-A": {
+      "episodes": 30,
+      "full_rescue": 0,
+      "entered_carry": 18,
+      "safe_carry_route": 0,
+      "no_safe_carry_route": 18,
+      "median_carry_tick": 31.0
+    },
+    "H-F-B": {
+      "episodes": 30,
+      "full_rescue": 15,
+      "entered_carry": 15,
+      "safe_carry_route": 15,
+      "no_safe_carry_route": 0,
+      "median_carry_tick": 35
+    }
+  },
+  "scout_s2": {
+    "H-F-A": {
+      "episodes": 30,
+      "full_rescue": 0,
+      "entered_carry": 21,
+      "safe_carry_route": 0,
+      "no_safe_carry_route": 21,
+      "median_carry_tick": 31
+    },
+    "H-F-B": {
+      "episodes": 30,
+      "full_rescue": 23,
+      "entered_carry": 23,
+      "safe_carry_route": 23,
+      "no_safe_carry_route": 0,
+      "median_carry_tick": 35
+    }
+  }
+}
