@@ -20,7 +20,7 @@ Neural networks course project. Train recurrent MAPPO on the 8x8 cooperative res
 - [x] Pre-training: periodic checkpoints (T18), GAE/PPO tests (T20), action-usage metrics (T21)
 - [x] **Phase 1:** MAPPO baseline runs (T17) + failure-analysis tooling (T19, T23)
 - [x] **Phase 2:** failure analysis selected feasibility-boundary curriculum for early rescue abandonment
-- [ ] **Phase 3:** own method
+- [ ] **Phase 3:** curriculum implemented and piloted, tick-zero rescue target pending
 - [ ] **Phase 4:** final comparison
 - [ ] **Phase 5:** write-up
 
@@ -151,12 +151,11 @@ Record with `PYTHONHASHSEED=0 python -m eval.trajectory --policy mappo --ckpt ru
 
 ## Next steps (updated 2026-11-22)
 
-CURC accounting shows no newer Cooperative-RL training after staged array `35802015`. Its archived results passed all checksums again. GitHub `main` is `c164a0c` with no open PRs, and the staged follow-up is committed locally on `t45-treatment-pilot`.
+The original staged follow-up was published and merged as PR #19. The refined sampler adds intermediate treatment and approach starts, rehearses solved stages, and probes retention. CPU array `36150875` compared staged and refined sampling on three matched seeds each. Both conditions had 0% feasible tick-zero completion and 100% infeasible mobile salvage in every seed. The four-setting T22 sweep `36150975` tied at zero validation completion, and three-seed confirmation `36151053` of learning rate 0.0001 and entropy 0.03 also completed zero tick-zero rescues. All experiment archives have recorded checksums.
 
-1. **Share the T45 follow-up for review.** Publish the local branch with replay analysis, the staged sampler, the CPU launcher, and the recorded pilot results.
-2. **Refine T45's checkpoint progression.** Test a start with two treatment decisions remaining and intermediate navigation starts between kit pickup and treatment. Retain some solved-stage practice and measure retention with probes. Seed 1 learned prepared-state treatment, while all three seeds still complete zero rescues from tick zero.
-3. **Compare the refinement across three matched seeds.** Keep the 200,000 charged-step pilot budget and the frozen hard tick-zero worlds. Log actual milestone counts per start stage. T22's learning-rate and entropy mini-sweep can diagnose continued failure of the easiest treatment stage.
-4. **Prepare T42, T49, and T50.** T42 still supplies the P comparison condition. The exploratory screening choice for T49 remains tick-zero rescues in at least two of three seeds and at least 95% infeasible mobile salvage in each seed. The final study uses five matched seeds for U, P, the chosen method, and its ablation, with seed-level uncertainty and explicit rescue improvement in T50.
-5. **Continue T51–T53.** The baseline and pilot evidence support related work, mechanics, and methods. Use trajectory evidence to decide when T46–T48's communication and evidence interventions can address a measured limitation.
+Refined seed 1 temporarily learned assisted treatment but ended with zero completion in every unlocked retention probe. Replay job `36151140` verified 1,170 tick-zero trajectories and matched all six saved final evaluations. T42 is implemented with unit and three-seed CPU validation. Its shared cap produces equal sampling over the two timing bins in the current hard configuration. See the [refinement, milestone, and T22 results](docs/t45-refined/README.md).
 
-See the [progress check and next-step rationale](docs/t45-treatment/README.md#progress-check-on-2026-11-22).
+1. **Test retention and patient approach.** The observed bottlenecks are losing previously learned treatment and failing to start treatment after approach. Test retention control and smaller approach transitions across matched seeds, and measure final probe performance alongside training milestones.
+2. **Use the recorded T22 results.** The tested learning-rate and entropy settings supplied no tick-zero rescue improvement. Further budget increases should be evaluated against stage retention and actual milestone progress.
+3. **Prepare the T49 design using T42.** Account for the return-progress comparator's two-bin cap when defining the final contexts. The exploratory screen remains tick-zero rescues in at least two of three seeds and at least 95% infeasible mobile salvage in every seed. The planned final comparison uses five matched seeds for U, P, the selected method, and its ablation, with seed-level uncertainty and explicit rescue improvement in T50.
+4. **Continue T51–T53.** The baseline and pilot evidence support related work, mechanics, and methods. Use trajectory evidence to decide when communication and evidence interventions address a measured limitation.

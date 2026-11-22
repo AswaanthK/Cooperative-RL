@@ -1,0 +1,663 @@
+{
+  "mode": "sweep",
+  "runs": [
+    {
+      "name": "sweep0_s0",
+      "seed": 0,
+      "sampler": "teacher_fbc_refined",
+      "source_revision": "834a3cfae1eeb6a25d81f95ae80a87435aea3edf",
+      "lr": 0.0001,
+      "entropy_coef": 0.01,
+      "steps": 100334,
+      "probe_steps": 4545,
+      "stage": "treatment_finish",
+      "probes": [
+        {
+          "joint_steps": 11381,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 21631,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 30990,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 40979,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 50625,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 60355,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 70480,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 80646,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 90351,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 100334,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        }
+      ],
+      "validation_completion": 0.0,
+      "probe_retention": {
+        "treatment_finish_s12_f6": 0.0,
+        "treatment_finish_s16_f6": 0.0
+      },
+      "feasible_rescues": 0,
+      "feasible_episodes": 60,
+      "infeasible_all_safe": 30,
+      "infeasible_episodes": 30,
+      "evaluation": {
+        "return": 29.734888888888882,
+        "feasible_completion": 0.0,
+        "feasible_mobile_safe": 1.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "unsupported_infeasible": 0.0,
+        "false_infeasible_on_F": 0.0,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.0,
+        "commander_cert_I": 0.0,
+        "union_cert_I": 0.0,
+        "packets": 0.011111111111111112,
+        "episode_ticks": 5.3
+      },
+      "training_by_stage": {
+        "treatment_finish": {
+          "episodes": 2874,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 1992,
+          "kit_pickup": 0,
+          "treatment_started": 2,
+          "treatment_completed": 13
+        },
+        "tick_zero_infeasible": {
+          "episodes": 3664,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 3533,
+          "kit_pickup": 101,
+          "treatment_started": 0,
+          "treatment_completed": 0
+        },
+        "tick_zero_feasible": {
+          "episodes": 726,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 699,
+          "kit_pickup": 15,
+          "treatment_started": 0,
+          "treatment_completed": 0
+        }
+      }
+    },
+    {
+      "name": "sweep1_s0",
+      "seed": 0,
+      "sampler": "teacher_fbc_refined",
+      "source_revision": "834a3cfae1eeb6a25d81f95ae80a87435aea3edf",
+      "lr": 0.0001,
+      "entropy_coef": 0.03,
+      "steps": 100338,
+      "probe_steps": 4779,
+      "stage": "treatment_finish",
+      "probes": [
+        {
+          "joint_steps": 11377,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 20815,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 31066,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 41165,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 50666,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 60570,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 70411,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 80519,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 90419,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 100338,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        }
+      ],
+      "validation_completion": 0.0,
+      "probe_retention": {
+        "treatment_finish_s12_f6": 0.0,
+        "treatment_finish_s16_f6": 0.0
+      },
+      "feasible_rescues": 0,
+      "feasible_episodes": 60,
+      "infeasible_all_safe": 30,
+      "infeasible_episodes": 30,
+      "evaluation": {
+        "return": 29.718333333333323,
+        "feasible_completion": 0.0,
+        "feasible_mobile_safe": 1.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "unsupported_infeasible": 0.0,
+        "false_infeasible_on_F": 0.0,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.0,
+        "commander_cert_I": 0.0,
+        "union_cert_I": 0.0,
+        "packets": 0.1111111111111111,
+        "episode_ticks": 5.611111111111111
+      },
+      "training_by_stage": {
+        "treatment_finish": {
+          "episodes": 2553,
+          "full_completion": 0,
+          "patient_sheltered": 1,
+          "all_mobile_safe": 1621,
+          "kit_pickup": 0,
+          "treatment_started": 2,
+          "treatment_completed": 13
+        },
+        "tick_zero_infeasible": {
+          "episodes": 3231,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 3097,
+          "kit_pickup": 135,
+          "treatment_started": 0,
+          "treatment_completed": 0
+        },
+        "tick_zero_feasible": {
+          "episodes": 648,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 621,
+          "kit_pickup": 29,
+          "treatment_started": 0,
+          "treatment_completed": 0
+        }
+      }
+    },
+    {
+      "name": "sweep2_s0",
+      "seed": 0,
+      "sampler": "teacher_fbc_refined",
+      "source_revision": "834a3cfae1eeb6a25d81f95ae80a87435aea3edf",
+      "lr": 0.0003,
+      "entropy_coef": 0.01,
+      "steps": 100244,
+      "probe_steps": 3157,
+      "stage": "treatment_finish",
+      "probes": [
+        {
+          "joint_steps": 10990,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 20751,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 30537,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 40433,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 50562,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 60383,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 70279,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 80362,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 90363,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 100244,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        }
+      ],
+      "validation_completion": 0.0,
+      "probe_retention": {
+        "treatment_finish_s12_f6": 0.0,
+        "treatment_finish_s16_f6": 0.0
+      },
+      "feasible_rescues": 0,
+      "feasible_episodes": 60,
+      "infeasible_all_safe": 30,
+      "infeasible_episodes": 30,
+      "evaluation": {
+        "return": 29.734999999999992,
+        "feasible_completion": 0.0,
+        "feasible_mobile_safe": 1.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "unsupported_infeasible": 0.0,
+        "false_infeasible_on_F": 0.0,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.0,
+        "commander_cert_I": 0.0,
+        "union_cert_I": 0.0,
+        "packets": 0.0,
+        "episode_ticks": 5.3
+      },
+      "training_by_stage": {
+        "treatment_finish": {
+          "episodes": 3987,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 3419,
+          "kit_pickup": 0,
+          "treatment_started": 0,
+          "treatment_completed": 3
+        },
+        "tick_zero_infeasible": {
+          "episodes": 5017,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 4946,
+          "kit_pickup": 59,
+          "treatment_started": 0,
+          "treatment_completed": 0
+        },
+        "tick_zero_feasible": {
+          "episodes": 1012,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 997,
+          "kit_pickup": 13,
+          "treatment_started": 0,
+          "treatment_completed": 0
+        }
+      }
+    },
+    {
+      "name": "sweep3_s0",
+      "seed": 0,
+      "sampler": "teacher_fbc_refined",
+      "source_revision": "834a3cfae1eeb6a25d81f95ae80a87435aea3edf",
+      "lr": 0.0003,
+      "entropy_coef": 0.03,
+      "steps": 100257,
+      "probe_steps": 3224,
+      "stage": "treatment_finish",
+      "probes": [
+        {
+          "joint_steps": 10989,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 21387,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 31009,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 40230,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 50336,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 60281,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 70163,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 80205,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 90255,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        },
+        {
+          "joint_steps": 100257,
+          "probed_stage": "treatment_finish",
+          "curriculum_stage": "treatment_finish",
+          "probe_completion": {
+            "s12_f6": 0.0,
+            "s16_f6": 0.0
+          }
+        }
+      ],
+      "validation_completion": 0.0,
+      "probe_retention": {
+        "treatment_finish_s12_f6": 0.0,
+        "treatment_finish_s16_f6": 0.0
+      },
+      "feasible_rescues": 0,
+      "feasible_episodes": 60,
+      "infeasible_all_safe": 30,
+      "infeasible_episodes": 30,
+      "evaluation": {
+        "return": 29.734999999999992,
+        "feasible_completion": 0.0,
+        "feasible_mobile_safe": 1.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "unsupported_infeasible": 0.0,
+        "false_infeasible_on_F": 0.0,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.0,
+        "commander_cert_I": 0.0,
+        "union_cert_I": 0.0,
+        "packets": 0.0,
+        "episode_ticks": 5.3
+      },
+      "training_by_stage": {
+        "treatment_finish": {
+          "episodes": 4047,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 3599,
+          "kit_pickup": 0,
+          "treatment_started": 1,
+          "treatment_completed": 3
+        },
+        "tick_zero_infeasible": {
+          "episodes": 5075,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 4996,
+          "kit_pickup": 56,
+          "treatment_started": 0,
+          "treatment_completed": 0
+        },
+        "tick_zero_feasible": {
+          "episodes": 1022,
+          "full_completion": 0,
+          "patient_sheltered": 0,
+          "all_mobile_safe": 1007,
+          "kit_pickup": 8,
+          "treatment_started": 0,
+          "treatment_completed": 0
+        }
+      }
+    }
+  ],
+  "conditions": {
+    "sweep0": {
+      "seeds": [
+        0
+      ],
+      "T49_ready": false
+    },
+    "sweep1": {
+      "seeds": [
+        0
+      ],
+      "T49_ready": false
+    },
+    "sweep2": {
+      "seeds": [
+        0
+      ],
+      "T49_ready": false
+    },
+    "sweep3": {
+      "seeds": [
+        0
+      ],
+      "T49_ready": false
+    }
+  },
+  "selection": {
+    "name": "sweep1_s0",
+    "lr": 0.0001,
+    "entropy_coef": 0.03,
+    "stage": "treatment_finish",
+    "validation_completion": 0.0
+  },
+  "selection_rule": "furthest stage, current validation completion, higher entropy, lower learning rate"
+}
