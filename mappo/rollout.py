@@ -13,7 +13,7 @@ import numpy as np
 import torch
 
 from coop_rescue import ACTION_NAMES, AGENT_IDS, NUM_ACTIONS, STATUSES, RescueParallelEnv, ScenarioConfig
-from coop_rescue.env import REPORT_EVERY
+from coop_rescue.env import REPORT_EVERY, TREATMENT_TICKS
 
 if TYPE_CHECKING:
     from curriculum.checkpoints import CheckpointStart
@@ -36,6 +36,7 @@ class Batch:
     status_target: torch.Tensor  # [T,B,NA] long
     report_step: torch.Tensor  # [T,B,NA] commander report tick
     summaries: List[dict]
+    milestones: List[dict] | None = None
 
 
 def make_report(env: RescueParallelEnv, status_idx: int) -> dict:
@@ -61,6 +62,8 @@ def collect(
     envs = [RescueParallelEnv() for _ in range(B)]
     obs_list = []
     prefix = {}
+    milestones = [{"kit_pickup": False, "treatment_started": False,
+                   "treatment_completed": False, "patient_sheltered": False} for _ in scenarios]
     for i, (env, start) in enumerate(zip(envs, scenarios)):
         if isinstance(start, ScenarioConfig):
             obs, _ = env.reset(seed=seed + i, options={"scenario": start})
@@ -129,7 +132,12 @@ def collect(
             acts = {a: int(buf["actions"][t, b, i]) for i, a in enumerate(AGENT_IDS)}
             ci = AGENT_IDS.index(e.commander)
             rep = make_report(e, int(probs[b, ci].argmax())) if e.t % REPORT_EVERY == 0 else None
+            kit_present, treatment, patient_state = e.kit_pos is not None, e.treatment, e.patient_state
             obs_list[b], rew, *_ = e.step(acts, report=rep)
+            milestones[b]["kit_pickup"] |= kit_present and e.kit_pos is None
+            milestones[b]["treatment_started"] |= treatment == 0 < e.treatment
+            milestones[b]["treatment_completed"] |= treatment < TREATMENT_TICKS <= e.treatment
+            milestones[b]["patient_sheltered"] |= patient_state != "sheltered" and e.patient_state == "sheltered"
             buf["rewards"][t, b] = rew[AGENT_IDS[0]]
             if e.done:
                 ci_alive = e.st[e.commander].alive
@@ -155,7 +163,7 @@ def collect(
         obs=t_dev("obs"), prev_status=t_dev("prev_status"), mask=t_dev("mask"), state=t_dev("state"),
         actions=t_dev("actions"), logp=t_dev("logp"), values=t_dev("values"), rewards=t_dev("rewards"),
         valid=t_dev("valid"), active=t_dev("active"), status_target=t_dev("status_target"),
-        report_step=t_dev("report_step"), summaries=summaries,
+        report_step=t_dev("report_step"), summaries=summaries, milestones=milestones,
     )
 
 

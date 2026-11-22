@@ -168,6 +168,7 @@ def rescue_witnesses(
     count: int,
     *,
     include_treatment_finish: bool = False,
+    include_intermediate: bool = False,
     excluded_layouts: Collection[tuple[Pos, ...]] = (),
     unique_layouts: bool = False,
 ) -> list[tuple[CheckpointStart, ...]]:
@@ -186,6 +187,7 @@ def rescue_witnesses(
             starts = checkpoints_from_policy(
                 AlwaysRescuePolicy(), scenario, int(rng.integers(1 << 30)),
                 include_treatment_finish=include_treatment_finish,
+                include_intermediate=include_intermediate,
             )
         except UnsuccessfulRescue:
             continue

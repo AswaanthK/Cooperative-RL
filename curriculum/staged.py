@@ -24,6 +24,9 @@ class TeacherStagedFBC:
     are excluded from training, including ordinary tick-zero starts.
     """
 
+    stages = STAGES
+    include_intermediate = False
+
     def __init__(
         self,
         scenarios: Mapping[str, Any],
@@ -48,8 +51,8 @@ class TeacherStagedFBC:
         self._stage_index = 0
         self._last_stage: str | None = None
         self._last_completion: dict[tuple[int, int], float] = {}
-        self._checkpoints: dict[str, list[CheckpointStart]] = {stage: [] for stage in STAGES[:-1]}
-        self._probes: dict[str, dict[tuple[int, int], tuple[TrainingStart, ...]]] = {stage: {} for stage in STAGES}
+        self._checkpoints: dict[str, list[CheckpointStart]] = {stage: [] for stage in self.stages[:-1]}
+        self._probes: dict[str, dict[tuple[int, int], tuple[TrainingStart, ...]]] = {stage: {} for stage in self.stages}
         self._reserved_layouts = {world.scenario.agent_starts for world in load_suite("hard")}
 
         timings = _timing_bins(scenarios)
@@ -57,6 +60,7 @@ class TeacherStagedFBC:
         for timing in timings:
             cases = rescue_witnesses(
                 probe_rng, self._options, timing, probes_per_context, include_treatment_finish=True,
+                include_intermediate=self.include_intermediate,
                 excluded_layouts=self._reserved_layouts, unique_layouts=True,
             )
             worlds = tuple(case[0].scenario for case in cases)
@@ -71,6 +75,7 @@ class TeacherStagedFBC:
         for timing in timings:
             cases = rescue_witnesses(
                 bank_rng, self._options, timing, checkpoints_per_context, include_treatment_finish=True,
+                include_intermediate=self.include_intermediate,
                 excluded_layouts=self._reserved_layouts, unique_layouts=True,
             )
             for starts in zip(*cases, strict=True):
@@ -80,7 +85,7 @@ class TeacherStagedFBC:
 
     @property
     def stage(self) -> str:
-        return STAGES[self._stage_index]
+        return self.stages[self._stage_index]
 
     @property
     def probes(self) -> dict[tuple[int, int], tuple[TrainingStart, ...]]:
@@ -121,17 +126,81 @@ class TeacherStagedFBC:
         }
 
 
-def summarize_starts(starts: Sequence[TrainingStart], episodes: Sequence[dict]) -> dict[str, dict[str, int]]:
+class TeacherRefinedFBC(TeacherStagedFBC):
+    """Use smaller reverse steps and rehearse the stages already mastered.
+
+    A stage advances after two consecutive probe passes reach the completion
+    threshold in each context. One quarter of checkpoint draws revisit an
+    earlier stage, with the same fraction of feasible draws rehearsed after
+    reaching tick zero. All unlocked stages remain in the fixed probe set.
+    """
+
+    stages = ("treatment_finish", "treatment_two_remaining", "joint_treatment",
+              "patient_approach_near", "patient_approach_far", "kit_departure", "kit_pickup", "tick_zero")
+    include_intermediate = True
+
+    def __init__(self, scenarios: Mapping[str, Any], *, rehearsal_fraction: float = 0.25,
+                 advance_confirmations: int = 2, **kwargs):
+        if not 0 <= rehearsal_fraction <= 1 or advance_confirmations < 1:
+            raise ValueError("invalid refined curriculum rehearsal fraction or confirmations")
+        super().__init__(scenarios, **kwargs)
+        self.rehearsal_fraction = rehearsal_fraction
+        self.advance_confirmations = advance_confirmations
+        self._confirmed = 0
+        self._retention: dict[str, float] = {}
+
+    @property
+    def probes(self) -> dict[tuple[str, int, int], tuple[TrainingStart, ...]]:
+        return {(stage, *timing): starts
+                for stage in self.stages[:self._stage_index + 1]
+                for timing, starts in self._probes[stage].items()}
+
+    def sample_start(self, rng: np.random.Generator) -> TrainingStart:
+        start = super().sample_start(rng)
+        feasible = start.scenario.stratum == "F" if isinstance(start, CheckpointStart) else start.stratum == "F"
+        eligible = isinstance(start, CheckpointStart) or self.stage == "tick_zero"
+        if feasible and eligible and self._stage_index and rng.random() < self.rehearsal_fraction:
+            stage = self.stages[int(rng.integers(self._stage_index))]
+            bank = self._checkpoints[stage]
+            return bank[int(rng.integers(len(bank)))]
+        return start
+
+    def update(self, probe_summaries: list[dict]) -> None:
+        scores = {summary["bin"]: summary["feasible_completion"] for summary in probe_summaries}
+        if scores.keys() != self.probes.keys() or len(scores) != len(probe_summaries):
+            raise ValueError("refined FBC needs one summary for each unlocked probe context")
+        completion = {timing: scores[(self.stage, *timing)] for timing in self._probes[self.stage]}
+        self._last_stage = self.stage
+        self._last_completion = completion
+        self._retention = {f"{stage}_s{seal}_f{fire}": rate for (stage, seal, fire), rate in scores.items()}
+        passed = all(np.isfinite(rate) and rate >= self.advance_completion for rate in completion.values())
+        self._confirmed = self._confirmed + 1 if passed else 0
+        if self.stage != "tick_zero" and self._confirmed >= self.advance_confirmations:
+            self._stage_index += 1
+            self._confirmed = 0
+
+    def state(self) -> dict:
+        return {**super().state(), "probe_retention": self._retention, "stage_confirmations": self._confirmed}
+
+
+def summarize_starts(
+    starts: Sequence[TrainingStart], episodes: Sequence[dict], milestones: Sequence[dict] | None = None,
+) -> dict[str, dict[str, int]]:
     """Report actual training outcomes by episode start, excluding probe rollouts."""
     counts: dict[str, dict[str, int]] = {}
-    for start, episode in zip(starts, episodes, strict=True):
+    progress = [{} for _ in episodes] if milestones is None else milestones
+    for start, episode, events in zip(starts, episodes, progress, strict=True):
         if isinstance(start, CheckpointStart):
             label = start.stage
         else:
             label = "tick_zero_feasible" if episode["feasible"] else "tick_zero_infeasible"
-        group = counts.setdefault(label, {"episodes": 0, "full_completion": 0, "patient_sheltered": 0, "all_mobile_safe": 0})
+        group = counts.setdefault(label, {"episodes": 0, "full_completion": 0, "patient_sheltered": 0,
+                                           "all_mobile_safe": 0, "kit_pickup": 0,
+                                           "treatment_started": 0, "treatment_completed": 0})
         group["episodes"] += 1
         group["full_completion"] += int(episode["full_completion"])
         group["patient_sheltered"] += int(episode["patient_safe"])
         group["all_mobile_safe"] += int(episode["mobile_safe"] == 3)
+        for milestone in ("kit_pickup", "treatment_started", "treatment_completed"):
+            group[milestone] += int(events.get(milestone, False))
     return counts

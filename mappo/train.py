@@ -185,7 +185,7 @@ def main(argv=None):
         row = {"iter": it, "joint_steps": steps, **summarize(batch.summaries), **action_usage(batch), **upd, **teacher,
                "collect_s": round(t1 - t0, 2), "update_s": round(time.time() - t1, 2)}
         if isinstance(sampler, TeacherStagedFBC):
-            row["by_start_stage"] = summarize_starts(scenarios, batch.summaries)
+            row["by_start_stage"] = summarize_starts(scenarios, batch.summaries, batch.milestones)
         log.write(json.dumps(row) + "\n")
         log.flush()
         done = budget_reached(it, steps, cfg)
