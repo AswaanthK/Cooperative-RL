@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from hashlib import sha256
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -78,6 +79,7 @@ def run_probes(
     probes: Mapping[Hashable, Sequence[ScenarioConfig | CheckpointStart]],
     seed: int = 0,
     greedy: bool = False,
+    context_rng: bool = False,
 ) -> ProbeResult:
     """Run fixed probes from their supplied scenarios or checkpoints.
 
@@ -92,6 +94,15 @@ def run_probes(
     empty = [b for b, scenarios in probes.items() if not scenarios]
     if empty:
         raise ValueError(f"bins without probe scenarios: {empty}")
+
+    if context_rng:
+        # Adding a new stage must not change action noise in retained stages.
+        results = []
+        for key, scenarios in probes.items():
+            context_seed = int.from_bytes(sha256(f"{seed}:{key!r}".encode()).digest()[:4], "little")
+            results.append(run_probes(actor, critic, {key: scenarios}, seed=context_seed, greedy=greedy))
+        return ProbeResult([summary for result in results for summary in result.summaries],
+                           sum(result.joint_steps for result in results))
 
     flat = [scenario for scenarios in probes.values() for scenario in scenarios]
     trainer_rng = torch.get_rng_state()

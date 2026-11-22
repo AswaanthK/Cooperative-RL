@@ -64,6 +64,7 @@ import yaml
 base, target, interval = sys.argv[1:]
 config = yaml.safe_load(Path(base).read_text())
 config["probe_every"] = int(interval)
+config["probe_context_rng"] = True
 config["sampler_options"] = {
     "teacher_fbc_refined": {"probes_per_context": 4},
     "teacher_fbc_onestep": {"probes_per_context": 4},

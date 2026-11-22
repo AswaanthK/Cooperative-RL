@@ -33,7 +33,8 @@ def checkpoint_probe_report(path: Path) -> dict:
     critic = Critic(env.state().shape[0])
     actor.load_state_dict(checkpoint["actor"])
     critic.load_state_dict(checkpoint["critic"])
-    result = run_probes(actor, critic, teacher.probes, seed=config["seed"])
+    result = run_probes(actor, critic, teacher.probes, seed=config["seed"],
+                        context_rng=config.get("probe_context_rng", False))
     contexts = []
     for summary in result.summaries:
         record = {key: summary[key] for key in ("episodes", "joint_steps", "milestones")}

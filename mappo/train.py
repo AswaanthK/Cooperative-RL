@@ -192,7 +192,8 @@ def main(argv=None):
         checkpoint_saved = checkpoint_restored = False
         if has_probes:
             if steps >= next_probe:
-                result = run_probes(actor, critic, sampler.probes, seed=cfg["seed"])
+                probe_options = {"context_rng": True} if cfg.get("probe_context_rng", False) else {}
+                result = run_probes(actor, critic, sampler.probes, seed=cfg["seed"], **probe_options)
                 probe_details = {"probe_milestones": [
                     {"bin": repr(summary["bin"]), "episodes": summary.get("episodes"),
                      "milestones": summary.get("milestones", {})} for summary in result.summaries

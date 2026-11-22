@@ -51,7 +51,11 @@ checkpoint selection.
 
 The shorter probe interval and four-world validation contexts apply equally
 to all three conditions. They differ from the previous 10,000-step interval
-and eight-world contexts. Retention additionally probes infeasible tick-zero
+and eight-world contexts. All conditions enable `probe_context_rng`, which
+uses a stable random seed per context. Unlocking another stage therefore
+cannot change the sampled action noise of an existing retention probe.
+The legacy flattened probe stream remains the default for old configurations.
+Retention additionally probes infeasible tick-zero
 worlds, so its charged evaluation cost can leave fewer student-update steps.
 Report that cost alongside total steps. Stop after the final rollout and
 probe, so a run can slightly exceed its requested budget.
