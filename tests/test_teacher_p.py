@@ -56,3 +56,32 @@ def test_teacher_p_trains_and_charges_probes(tmp_path, monkeypatch):
     assert np.isfinite(last["teacher_return_s12_f6"])
     # Both timing bins are capped at 1/2 on the current hard configuration.
     assert last["teacher_p_s12_f6"] == last["teacher_p_s16_f6"] == 0.5
+
+
+def test_configured_cap_allows_return_progress_with_two_bins():
+    scenarios = yaml.safe_load(CONFIG.read_text())["scenarios"]
+    teacher = TeacherP(scenarios, pairs_per_bin=1, sampling_cap=0.8)
+    keys = list(teacher.probes)
+    teacher.update([{"bin": key, "return": 0.0} for key in keys])
+    assert list(teacher.priority.probabilities().values()) == [0.5, 0.5]
+    teacher.update([{"bin": key, "return": 30.0 if key == keys[0] else 0.0} for key in keys])
+    weights = teacher.priority.probabilities()
+    assert weights[keys[0]] > 0.5 > weights[keys[1]]
+    assert max(weights.values()) <= 0.8
+    assert teacher.state()["teacher_sampling_cap"] == 0.8
+    with pytest.raises(ValueError):
+        TeacherP(scenarios, sampling_cap=1.1)
+
+
+def test_sampler_options_are_used_by_training(tmp_path, monkeypatch):
+    cfg = yaml.safe_load(CONFIG.read_text())
+    cfg.update(episodes_per_iter=4, ppo_epochs=1, num_minibatches=1, probe_every=1)
+    cfg["sampler_options"] = {"teacher_p": {"sampling_cap": 0.8, "pairs_per_bin": 1}}
+    config = tmp_path / "configured.yaml"
+    config.write_text(yaml.safe_dump(cfg))
+    monkeypatch.chdir(tmp_path)
+    run = main(["--config", str(config), "--sampler", "teacher_p", "--iterations", "2", "--threads", "1"])
+    rows = [json.loads(line) for line in (run / "metrics.jsonl").read_text().splitlines()]
+    assert all(row["teacher_sampling_cap"] == 0.8 for row in rows)
+    saved = yaml.safe_load((run / "config.yaml").read_text())
+    assert saved["sampler_options"] == cfg["sampler_options"]

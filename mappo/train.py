@@ -142,7 +142,10 @@ def main(argv=None):
     name = args.sampler if args.sampler is not None else cfg.get("sampler", "uniform")
     if not isinstance(name, str) or name not in SAMPLERS:
         ap.error(f"unknown sampler {name!r}; choose from {', '.join(SAMPLERS)}")
-    sampler = SAMPLERS[name](cfg["scenarios"])
+    sampler_options = cfg.get("sampler_options", {})
+    if not isinstance(sampler_options, dict) or not isinstance(sampler_options.get(name, {}), dict):
+        ap.error("sampler_options must map sampler names to option mappings")
+    sampler = SAMPLERS[name](cfg["scenarios"], **sampler_options.get(name, {}))
     sample_start = getattr(sampler, "sample_start", sampler.sample)
     cfg["sampler"] = name
     run = Path("runs") / (args.run_name or time.strftime("mappo-%Y%m%d-%H%M%S"))
