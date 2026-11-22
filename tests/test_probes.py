@@ -121,3 +121,14 @@ def test_run_probes_rejects_empty_input():
         run_probes(actor, critic, {})
     with pytest.raises(ValueError, match="without probe scenarios"):
         run_probes(actor, critic, {("F", 12): ()})
+
+
+def test_context_rng_keeps_retained_probes_fixed_when_new_stages_unlock():
+    actor, critic = _networks()
+    probes = _probe_set(per_bin=2)
+    first_key = next(iter(probes))
+    isolated = run_probes(actor, critic, {first_key: probes[first_key]}, seed=9, context_rng=True)
+    expanded = run_probes(actor, critic, probes, seed=9, context_rng=True)
+    reordered = run_probes(actor, critic, dict(reversed(list(probes.items()))), seed=9, context_rng=True)
+    assert _same(isolated.summaries[0], expanded.summaries[0])
+    assert _same(isolated.summaries[0], reordered.summaries[-1])

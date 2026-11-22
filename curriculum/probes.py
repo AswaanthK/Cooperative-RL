@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from hashlib import sha256
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -78,6 +79,7 @@ def run_probes(
     probes: Mapping[Hashable, Sequence[ScenarioConfig | CheckpointStart]],
     seed: int = 0,
     greedy: bool = False,
+    context_rng: bool = False,
 ) -> ProbeResult:
     """Run fixed probes from their supplied scenarios or checkpoints.
 
@@ -93,6 +95,15 @@ def run_probes(
     if empty:
         raise ValueError(f"bins without probe scenarios: {empty}")
 
+    if context_rng:
+        # Adding a new stage must not change action noise in retained stages.
+        results = []
+        for key, scenarios in probes.items():
+            context_seed = int.from_bytes(sha256(f"{seed}:{key!r}".encode()).digest()[:4], "little")
+            results.append(run_probes(actor, critic, {key: scenarios}, seed=context_seed, greedy=greedy))
+        return ProbeResult([summary for result in results for summary in result.summaries],
+                           sum(result.joint_steps for result in results))
+
     flat = [scenario for scenarios in probes.values() for scenario in scenarios]
     trainer_rng = torch.get_rng_state()
     torch.manual_seed(seed)
@@ -104,12 +115,15 @@ def run_probes(
     summaries, start = [], 0
     for b, scenarios in probes.items():
         stop = start + len(scenarios)
+        progress = batch.milestones[start:stop] if batch.milestones is not None else []
+        counts = {name: sum(episode[name] for episode in progress) for name in progress[0]} if progress else {}
         summaries.append({
             "bin": b,
             "episodes": len(scenarios),
             "joint_steps": int(batch.valid[:, start:stop].sum().item()),
             **summarize(batch.summaries[start:stop]),
             "episode_summaries": batch.summaries[start:stop],  # evaluator-only, in probe order
+            "milestones": counts,
         })
         start = stop
     return ProbeResult(summaries, int(batch.valid.sum().item()))

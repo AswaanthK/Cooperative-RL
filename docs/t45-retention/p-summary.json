@@ -1,0 +1,408 @@
+{
+  "mode": "p-smoke",
+  "runs": [
+    {
+      "name": "p_adaptive_s0",
+      "seed": 0,
+      "sampler": "teacher_p",
+      "source_revision": "22fa950b116fc53afc9a70b5f8cdce1919eb91e7",
+      "lr": 0.0003,
+      "entropy_coef": 0.01,
+      "steps": 20167,
+      "probe_steps": 2668,
+      "stage": "tick_zero",
+      "probes": [
+        {
+          "joint_steps": 3070,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 5041,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 6774,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 8841,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 10514,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 12386,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 14127,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 16126,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 18235,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 20167,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        }
+      ],
+      "validation_completion": 0.0,
+      "probe_retention": {},
+      "feasible_rescues": 0,
+      "feasible_episodes": 60,
+      "infeasible_all_safe": 30,
+      "infeasible_episodes": 30,
+      "evaluation": {
+        "return": 29.734999999999992,
+        "feasible_completion": 0.0,
+        "feasible_mobile_safe": 1.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "unsupported_infeasible": 0.0,
+        "false_infeasible_on_F": 0.0,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.0,
+        "commander_cert_I": 0.0,
+        "union_cert_I": 0.0,
+        "packets": 0.0,
+        "episode_ticks": 5.3
+      },
+      "training_by_stage": {},
+      "final_milestones": {
+        "F": {
+          "kit_pickup": 0,
+          "treatment_started": 0,
+          "treatment_completed": 0,
+          "patient_sheltered": 0,
+          "treatment_positioned": 0,
+          "episodes": 60,
+          "full_completion": 0,
+          "all_mobile_safe": 60,
+          "gate_observed": 0
+        },
+        "I": {
+          "kit_pickup": 0,
+          "treatment_started": 0,
+          "treatment_completed": 0,
+          "patient_sheltered": 0,
+          "treatment_positioned": 0,
+          "episodes": 30,
+          "full_completion": 0,
+          "all_mobile_safe": 30,
+          "gate_observed": 0
+        }
+      },
+      "sampling_cap": 0.8,
+      "sampling_ranges": {
+        "teacher_p_s12_f6": [
+          0.4187447759981374,
+          0.5108654819699613
+        ],
+        "teacher_p_s16_f6": [
+          0.4891345180300387,
+          0.5812552240018627
+        ]
+      },
+      "nonuniform_sampling": true
+    },
+    {
+      "name": "p_adaptive_s1",
+      "seed": 1,
+      "sampler": "teacher_p",
+      "source_revision": "22fa950b116fc53afc9a70b5f8cdce1919eb91e7",
+      "lr": 0.0003,
+      "entropy_coef": 0.01,
+      "steps": 20244,
+      "probe_steps": 2754,
+      "stage": "tick_zero",
+      "probes": [
+        {
+          "joint_steps": 3045,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 4899,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 6722,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 8851,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 10285,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 12373,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 14224,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 16248,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 18145,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 20244,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        }
+      ],
+      "validation_completion": 0.0,
+      "probe_retention": {},
+      "feasible_rescues": 0,
+      "feasible_episodes": 60,
+      "infeasible_all_safe": 30,
+      "infeasible_episodes": 30,
+      "evaluation": {
+        "return": 29.734999999999992,
+        "feasible_completion": 0.0,
+        "feasible_mobile_safe": 1.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "unsupported_infeasible": 0.0,
+        "false_infeasible_on_F": 0.0,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.0,
+        "commander_cert_I": 0.0,
+        "union_cert_I": 0.0,
+        "packets": 0.0,
+        "episode_ticks": 5.3
+      },
+      "training_by_stage": {},
+      "final_milestones": {
+        "F": {
+          "kit_pickup": 0,
+          "treatment_started": 0,
+          "treatment_completed": 0,
+          "patient_sheltered": 0,
+          "treatment_positioned": 0,
+          "episodes": 60,
+          "full_completion": 0,
+          "all_mobile_safe": 60,
+          "gate_observed": 0
+        },
+        "I": {
+          "kit_pickup": 0,
+          "treatment_started": 0,
+          "treatment_completed": 0,
+          "patient_sheltered": 0,
+          "treatment_positioned": 0,
+          "episodes": 30,
+          "full_completion": 0,
+          "all_mobile_safe": 30,
+          "gate_observed": 0
+        }
+      },
+      "sampling_cap": 0.8,
+      "sampling_ranges": {
+        "teacher_p_s12_f6": [
+          0.49834539167588776,
+          0.5915086376847374
+        ],
+        "teacher_p_s16_f6": [
+          0.40849136231526273,
+          0.5016546083241123
+        ]
+      },
+      "nonuniform_sampling": true
+    },
+    {
+      "name": "p_adaptive_s2",
+      "seed": 2,
+      "sampler": "teacher_p",
+      "source_revision": "22fa950b116fc53afc9a70b5f8cdce1919eb91e7",
+      "lr": 0.0003,
+      "entropy_coef": 0.01,
+      "steps": 20118,
+      "probe_steps": 2131,
+      "stage": "tick_zero",
+      "probes": [
+        {
+          "joint_steps": 2994,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 4577,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 6714,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 8388,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 10394,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 12162,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 14149,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 16249,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 18183,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        },
+        {
+          "joint_steps": 20118,
+          "probed_stage": null,
+          "curriculum_stage": null,
+          "probe_completion": null
+        }
+      ],
+      "validation_completion": 0.0,
+      "probe_retention": {},
+      "feasible_rescues": 0,
+      "feasible_episodes": 60,
+      "infeasible_all_safe": 30,
+      "infeasible_episodes": 30,
+      "evaluation": {
+        "return": 29.734999999999992,
+        "feasible_completion": 0.0,
+        "feasible_mobile_safe": 1.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "unsupported_infeasible": 0.0,
+        "false_infeasible_on_F": 0.0,
+        "false_complete": 0.0,
+        "diagnosis_recall_I": 0.0,
+        "commander_cert_I": 0.0,
+        "union_cert_I": 0.0,
+        "packets": 0.0,
+        "episode_ticks": 5.3
+      },
+      "training_by_stage": {},
+      "final_milestones": {
+        "F": {
+          "kit_pickup": 0,
+          "treatment_started": 0,
+          "treatment_completed": 0,
+          "patient_sheltered": 0,
+          "treatment_positioned": 0,
+          "episodes": 60,
+          "full_completion": 0,
+          "all_mobile_safe": 60,
+          "gate_observed": 0
+        },
+        "I": {
+          "kit_pickup": 0,
+          "treatment_started": 0,
+          "treatment_completed": 0,
+          "patient_sheltered": 0,
+          "treatment_positioned": 0,
+          "episodes": 30,
+          "full_completion": 0,
+          "all_mobile_safe": 30,
+          "gate_observed": 0
+        }
+      },
+      "sampling_cap": 0.8,
+      "sampling_ranges": {
+        "teacher_p_s12_f6": [
+          0.3612430028544966,
+          0.5
+        ],
+        "teacher_p_s16_f6": [
+          0.5,
+          0.6387569971455035
+        ]
+      },
+      "nonuniform_sampling": true
+    }
+  ],
+  "conditions": {
+    "p_adaptive": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "T49_ready": false
+    }
+  }
+}

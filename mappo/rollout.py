@@ -13,7 +13,7 @@ import numpy as np
 import torch
 
 from coop_rescue import ACTION_NAMES, AGENT_IDS, NUM_ACTIONS, STATUSES, RescueParallelEnv, ScenarioConfig
-from coop_rescue.env import REPORT_EVERY, TREATMENT_TICKS
+from coop_rescue.env import REPORT_EVERY, TREATMENT_TICKS, _adjacent
 
 if TYPE_CHECKING:
     from curriculum.checkpoints import CheckpointStart
@@ -49,6 +49,13 @@ def make_report(env: RescueParallelEnv, status_idx: int) -> dict:
     return {"status": status, "evidence_ids": ids, "next_goal": goal}
 
 
+def treatment_positioned(env: RescueParallelEnv) -> bool:
+    """Whether two active agents, including a kit holder, can treat now."""
+    adjacent = [state for state in env.st.values() if state.active and _adjacent(state.pos, env.patient_pos)]
+    return (env.patient_state == "waiting" and len({state.pos for state in adjacent}) >= 2
+            and any(state.has_kit for state in adjacent))
+
+
 @torch.no_grad()
 def collect(
     actor,
@@ -63,7 +70,8 @@ def collect(
     obs_list = []
     prefix = {}
     milestones = [{"kit_pickup": False, "treatment_started": False,
-                   "treatment_completed": False, "patient_sheltered": False} for _ in scenarios]
+                   "treatment_completed": False, "patient_sheltered": False,
+                   "treatment_positioned": False, "initial_treatment_positioned": False} for _ in scenarios]
     for i, (env, start) in enumerate(zip(envs, scenarios)):
         if isinstance(start, ScenarioConfig):
             obs, _ = env.reset(seed=seed + i, options={"scenario": start})
@@ -71,6 +79,7 @@ def collect(
             obs, _ = start.restore(env)
             prefix[i] = (env.ep_return, env.ticks_charged, env.n_packets)
         obs_list.append(obs)
+        milestones[i]["initial_treatment_positioned"] = treatment_positioned(env)
     T = max(env.cfg.horizon - env.t for env in envs)
     D = envs[0].obs_dim
     Sd = envs[0].state().shape[0]
@@ -133,11 +142,13 @@ def collect(
             ci = AGENT_IDS.index(e.commander)
             rep = make_report(e, int(probs[b, ci].argmax())) if e.t % REPORT_EVERY == 0 else None
             kit_present, treatment, patient_state = e.kit_pos is not None, e.treatment, e.patient_state
+            positioned = treatment_positioned(e)
             obs_list[b], rew, *_ = e.step(acts, report=rep)
             milestones[b]["kit_pickup"] |= kit_present and e.kit_pos is None
             milestones[b]["treatment_started"] |= treatment == 0 < e.treatment
             milestones[b]["treatment_completed"] |= treatment < TREATMENT_TICKS <= e.treatment
             milestones[b]["patient_sheltered"] |= patient_state != "sheltered" and e.patient_state == "sheltered"
+            milestones[b]["treatment_positioned"] |= not positioned and treatment_positioned(e)
             buf["rewards"][t, b] = rew[AGENT_IDS[0]]
             if e.done:
                 ci_alive = e.st[e.commander].alive

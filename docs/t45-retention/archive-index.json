@@ -1,0 +1,124 @@
+{
+  "source_revision": "22fa950b116fc53afc9a70b5f8cdce1919eb91e7",
+  "arrays": {
+    "36152786": {
+      "path": "/projects/depa9289/Cooperative-RL/pilots/t45-retention/archives/36152786",
+      "sha256": {
+        "runs.tar.gz": "cefeae92a077909cf71d996a5a8d27492bb9ff7974aec29128fe1acbe6fc9707",
+        "source.tar.gz": "4e24bc14f4c966427460e3e509815d1bc6122ba779f937fcb7c47eee4e80e7e2",
+        "summary.json": "1ff0207fc8c04320467d2989b0a80a34f37d50021904429c330faf06e8001047",
+        "learning-history.json": "fa92680b4c82cfce6bb5c969b71c7a40a431bee377510b5af4503791b023d41e"
+      },
+      "checkpoint_files": 67,
+      "jobs": [
+        [
+          "36152786_0",
+          "COMPLETED",
+          "0:0",
+          "00:06:00",
+          "4",
+          ""
+        ],
+        [
+          "36152786_1",
+          "COMPLETED",
+          "0:0",
+          "00:06:58",
+          "4",
+          ""
+        ],
+        [
+          "36152786_2",
+          "COMPLETED",
+          "0:0",
+          "00:06:03",
+          "4",
+          ""
+        ],
+        [
+          "36152786_3",
+          "COMPLETED",
+          "0:0",
+          "00:10:58",
+          "4",
+          ""
+        ],
+        [
+          "36152786_4",
+          "COMPLETED",
+          "0:0",
+          "00:05:44",
+          "4",
+          ""
+        ],
+        [
+          "36152786_5",
+          "COMPLETED",
+          "0:0",
+          "00:05:52",
+          "4",
+          ""
+        ],
+        [
+          "36152786_6",
+          "COMPLETED",
+          "0:0",
+          "00:09:04",
+          "4",
+          ""
+        ],
+        [
+          "36152786_7",
+          "COMPLETED",
+          "0:0",
+          "00:05:38",
+          "4",
+          ""
+        ],
+        [
+          "36152786_8",
+          "COMPLETED",
+          "0:0",
+          "00:07:54",
+          "4",
+          ""
+        ]
+      ]
+    },
+    "36152787": {
+      "path": "/projects/depa9289/Cooperative-RL/pilots/t45-retention/archives/36152787",
+      "sha256": {
+        "runs.tar.gz": "63fdd89e5b67ac5135879a4714b8a0d717006a9793f205ee05d440036be7d400",
+        "source.tar.gz": "4e24bc14f4c966427460e3e509815d1bc6122ba779f937fcb7c47eee4e80e7e2",
+        "summary.json": "dd23105276f3dbd9c7f60505bdf03f99c90a76c9a894fcf797e00489df43bf9f"
+      },
+      "checkpoint_files": 6,
+      "jobs": [
+        [
+          "36152787_0",
+          "COMPLETED",
+          "0:0",
+          "00:01:16",
+          "4",
+          ""
+        ],
+        [
+          "36152787_1",
+          "COMPLETED",
+          "0:0",
+          "00:01:19",
+          "4",
+          ""
+        ],
+        [
+          "36152787_2",
+          "COMPLETED",
+          "0:0",
+          "00:01:12",
+          "4",
+          ""
+        ]
+      ]
+    }
+  }
+}

@@ -8,17 +8,13 @@ Use normal episode reset for evaluation.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Literal
 
 from coop_rescue import RescueParallelEnv, ScenarioConfig
 from coop_rescue.env import TREATMENT_TICKS, EnvSnapshot
 from coop_rescue.scripted import run_fixture
 from eval.policy import Policy, run_episode
 
-Stage = Literal[
-    "kit_pickup", "kit_departure", "patient_approach_far", "patient_approach_near",
-    "joint_treatment", "treatment_two_remaining", "treatment_finish", "patient_carry",
-]
+Stage = str  # Includes named milestones and numbered decisions before treatment.
 
 
 class UnsuccessfulRescue(ValueError):
@@ -129,3 +125,24 @@ def checkpoints_from_policy(
     finished = run_episode(recorder, scenario, seed)
     return _starts(recorder.frames, finished, seed, include_treatment_finish=include_treatment_finish,
                    include_intermediate=include_intermediate)
+
+
+def decision_path_from_policy(policy: Policy, scenario: ScenarioConfig, seed: int) -> dict[str, CheckpointStart]:
+    """Return treatment milestones and every earlier witnessed decision state."""
+    recorder = _RecordingPolicy(policy)
+    finished = run_episode(recorder, scenario, seed)
+    starts = _starts(recorder.frames, finished, seed, include_treatment_finish=True)
+    path = {start.stage: start for start in starts if start.stage in (
+        "joint_treatment", "treatment_two_remaining", "treatment_finish",
+    )}
+    treatment_tick = path["joint_treatment"].tick
+    frames = {frame.tick: frame for frame in recorder.frames}
+    two_remaining = frames[treatment_tick + 1]
+    path["treatment_two_remaining"] = CheckpointStart(
+        scenario, seed, two_remaining.tick, "treatment_two_remaining", two_remaining.snapshot,
+    )
+    for tick in range(treatment_tick):
+        stage = f"before_treatment_{treatment_tick - tick}"
+        path[stage] = CheckpointStart(scenario, seed, tick, stage, frames[tick].snapshot)
+    path["tick_zero"] = CheckpointStart(scenario, seed, 0, "tick_zero", frames[0].snapshot)
+    return path
