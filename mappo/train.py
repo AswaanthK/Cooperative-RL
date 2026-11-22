@@ -19,7 +19,7 @@ import yaml
 from coop_rescue import NUM_ACTIONS, RescueParallelEnv
 from curriculum.probes import run_probes
 from curriculum.samplers import SAMPLERS
-from curriculum.staged import TeacherStagedFBC, summarize_starts
+from curriculum.staged import TeacherRetainedFBC, TeacherStagedFBC, summarize_starts
 
 from .model import Actor, Critic
 from .rollout import NA, Batch, action_usage, collect, summarize
@@ -102,12 +102,23 @@ def budget_reached(it: int, steps: int, cfg: dict) -> bool:
     return it >= cfg["iterations"]
 
 
-def save_checkpoint(run: Path, actor, critic, opt, cfg: dict, it: int, steps: int) -> Path:
+def save_checkpoint(
+    run: Path, actor, critic, opt, cfg: dict, it: int, steps: int, *,
+    filename: str | None = None, sampler_state: dict | None = None,
+) -> Path:
     """T18: keep every periodic checkpoint as checkpoint_<steps>.pt (for learning-
     progress and failure analysis) and mirror the latest to checkpoint.pt, which
     eval.run and MappoPolicy.from_checkpoint load by default."""
     state = {"actor": actor.state_dict(), "critic": critic.state_dict(), "optimizer": opt.state_dict(),
              "cfg": cfg, "iter": it, "joint_steps": steps}
+    if sampler_state is not None:
+        state["sampler_state"] = sampler_state
+    if filename is not None:
+        path = run / filename
+        temporary = path.with_name(path.name + ".tmp")
+        torch.save(state, temporary)
+        temporary.replace(path)
+        return path
     path = run / f"checkpoint_{steps:09d}.pt"
     torch.save(state, path)
     torch.save(state, run / "checkpoint.pt")
@@ -177,18 +188,37 @@ def main(argv=None):
         t1 = time.time()
         upd = ppo_update(actor, critic, opt, batch, cfg)
         teacher = {}
+        probe_details = {}
+        checkpoint_saved = checkpoint_restored = False
         if has_probes:
             if steps >= next_probe:
                 result = run_probes(actor, critic, sampler.probes, seed=cfg["seed"])
+                probe_details = {"probe_milestones": [
+                    {"bin": repr(summary["bin"]), "episodes": summary.get("episodes"),
+                     "milestones": summary.get("milestones", {})} for summary in result.summaries
+                ]}
                 sampler.update(result.summaries)
                 steps += result.joint_steps
                 probe_steps += result.joint_steps
                 next_probe += probe_every
+                if isinstance(sampler, TeacherRetainedFBC):
+                    if sampler.checkpoint_action == "save":
+                        save_checkpoint(run, actor, critic, opt, cfg, it, steps,
+                                        filename="best_checkpoint.pt", sampler_state=sampler.state())
+                        checkpoint_saved = True
+                    elif sampler.checkpoint_action == "restore":
+                        best = torch.load(run / "best_checkpoint.pt", map_location="cpu", weights_only=False)
+                        actor.load_state_dict(best["actor"])
+                        critic.load_state_dict(best["critic"])
+                        opt.load_state_dict(best["optimizer"])
+                        checkpoint_restored = True
             teacher = {"probe_steps": probe_steps, **sampler.state()}
-        row = {"iter": it, "joint_steps": steps, **summarize(batch.summaries), **action_usage(batch), **upd, **teacher,
+        row = {"iter": it, "joint_steps": steps, **summarize(batch.summaries), **action_usage(batch), **upd, **teacher, **probe_details,
                "collect_s": round(t1 - t0, 2), "update_s": round(time.time() - t1, 2)}
         if isinstance(sampler, TeacherStagedFBC):
             row["by_start_stage"] = summarize_starts(scenarios, batch.summaries, batch.milestones)
+        if isinstance(sampler, TeacherRetainedFBC):
+            row.update(checkpoint_saved=checkpoint_saved, checkpoint_restored=checkpoint_restored)
         log.write(json.dumps(row) + "\n")
         log.flush()
         done = budget_reached(it, steps, cfg)
@@ -198,7 +228,8 @@ def main(argv=None):
                   f"unsup-INF {row['unsupported_infeasible']:.2f} diag-recall {row['diagnosis_recall_I']:.2f} "
                   f"ent {row['entropy']:.2f} ({row['collect_s']}s+{row['update_s']}s)", flush=True)
         if it % cfg["save_every"] == 0 or done:
-            save_checkpoint(run, actor, critic, opt, cfg, it, steps)
+            state = sampler.state() if isinstance(sampler, TeacherStagedFBC) else None
+            save_checkpoint(run, actor, critic, opt, cfg, it, steps, sampler_state=state)
     log.close()
     print(f"done: {run} ({it} iterations, {steps} joint steps)")
     return run

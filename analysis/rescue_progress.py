@@ -14,13 +14,21 @@ from analysis.failures import classify_episode, summarize_failures
 from baselines.always_rescue import AlwaysRescuePolicy
 from baselines.evacuate import AlwaysEvacuatePolicy
 from coop_rescue import RescueParallelEnv
-from coop_rescue.env import TREATMENT_TICKS
+from coop_rescue.env import TREATMENT_TICKS, _adjacent
 from curriculum.checkpoints import checkpoints_from_policy
 from eval.policy import MappoPolicy
 from eval.run import default_worlds
 from eval.trajectory import _state, record_episode, replay_episode
 
-MILESTONES = ("kit_pickup", "treatment_started", "treatment_completed", "patient_sheltered")
+MILESTONES = ("kit_pickup", "treatment_started", "treatment_completed", "patient_sheltered", "treatment_positioned")
+
+
+def treatment_positioned(state: dict) -> bool:
+    agents = [agent for agent in state["agents"].values()
+              if agent["alive"] and not agent["sheltered"]
+              and _adjacent(agent["pos"], state["patient"]["pos"])]
+    return (state["patient"]["state"] == "waiting" and len({tuple(agent["pos"]) for agent in agents}) >= 2
+            and any(agent["has_kit"] for agent in agents))
 
 
 def milestones(before: dict, after: dict) -> set[str]:
@@ -31,6 +39,7 @@ def milestones(before: dict, after: dict) -> set[str]:
         patient["treatment"] == 0 < next_patient["treatment"],
         patient["treatment"] < TREATMENT_TICKS <= next_patient["treatment"],
         patient["state"] != "sheltered" and next_patient["state"] == "sheltered",
+        not treatment_positioned(before) and treatment_positioned(after),
     )) if reached}
 
 

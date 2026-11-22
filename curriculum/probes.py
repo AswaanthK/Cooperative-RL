@@ -104,12 +104,15 @@ def run_probes(
     summaries, start = [], 0
     for b, scenarios in probes.items():
         stop = start + len(scenarios)
+        progress = batch.milestones[start:stop] if batch.milestones is not None else []
+        counts = {name: sum(episode[name] for episode in progress) for name in progress[0]} if progress else {}
         summaries.append({
             "bin": b,
             "episodes": len(scenarios),
             "joint_steps": int(batch.valid[:, start:stop].sum().item()),
             **summarize(batch.summaries[start:stop]),
             "episode_summaries": batch.summaries[start:stop],  # evaluator-only, in probe order
+            "milestones": counts,
         })
         start = stop
     return ProbeResult(summaries, int(batch.valid.sum().item()))

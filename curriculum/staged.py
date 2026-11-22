@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
 
 from coop_rescue import ScenarioConfig, sample_training_scenario
+from baselines.always_rescue import AlwaysRescuePolicy
 from eval.worlds import load_suite
 
-from .checkpoints import CheckpointStart
+from .checkpoints import CheckpointStart, decision_path_from_policy
 from .teachers import TrainingStart, _scenario_options, _timing_bins, rescue_witnesses
 
 STAGES = ("treatment_finish", "joint_treatment", "kit_pickup", "tick_zero")
@@ -183,6 +185,131 @@ class TeacherRefinedFBC(TeacherStagedFBC):
         return {**super().state(), "probe_retention": self._retention, "stage_confirmations": self._confirmed}
 
 
+class TeacherStepFBC(TeacherRefinedFBC):
+    """Replay the same witness bank with one earlier decision at every stage."""
+
+    def __init__(self, scenarios: Mapping[str, Any], **kwargs):
+        super().__init__(scenarios, **kwargs)
+        initial_probes = self._probes["tick_zero"]
+        bank_paths = [decision_path_from_policy(AlwaysRescuePolicy(), start.scenario, start.seed)
+                      for start in self._checkpoints["joint_treatment"]]
+        probe_paths = {
+            timing: [decision_path_from_policy(AlwaysRescuePolicy(), start.scenario, start.seed)
+                     for start in starts]
+            for timing, starts in self._probes["joint_treatment"].items()
+        }
+        paths = bank_paths + [path for group in probe_paths.values() for path in group]
+        latest_treatment = max(path["joint_treatment"].tick for path in paths)
+        self.stages = ("treatment_finish", "treatment_two_remaining", "joint_treatment") + tuple(
+            f"before_treatment_{offset}" for offset in range(1, latest_treatment)
+        ) + ("tick_zero",)
+        self._checkpoints = {}
+        self._probes = {"tick_zero": initial_probes}
+        for stage in self.stages[:-1]:
+            self._checkpoints[stage] = [path.get(stage) or replace(path["tick_zero"], stage=stage)
+                                        for path in bank_paths]
+            self._probes[stage] = {
+                timing: tuple(path.get(stage) or replace(path["tick_zero"], stage=stage) for path in group)
+                for timing, group in probe_paths.items()
+            }
+
+
+class TeacherRetainedFBC(TeacherStepFBC):
+    """Protect validated rescue skills with stage revisits and checkpoint recovery.
+
+    Best-policy ranking uses the number of consecutive solved stages,
+    progress at the first unsolved stage, the weakest retained success rate,
+    and infeasible mobile salvage. Probes choose the action.
+    The trainer saves or restores policy, critic, and optimizer state.
+    """
+
+    def __init__(self, scenarios: Mapping[str, Any], **kwargs):
+        super().__init__(scenarios, **kwargs)
+        self._furthest_index = 0
+        self._mastered_prefix = 0
+        self._best_quality: tuple | None = None
+        self._best_stage: str | None = None
+        self._validation_salvage = float("nan")
+        self._revisits = 0
+        self._recoveries = 0
+        self.checkpoint_action: str | None = None
+        self._infeasible_probes = {
+            timing: tuple(replace(scenario, seals=tuple(scenario.gate_map), stratum="I") for scenario in starts)
+            for timing, starts in self._probes["tick_zero"].items()
+        }
+
+    @property
+    def probes(self) -> dict[tuple[str, int, int], tuple[TrainingStart, ...]]:
+        probes = {(stage, *timing): starts
+                  for stage in self.stages[:self._furthest_index + 1]
+                  for timing, starts in self._probes[stage].items()}
+        probes.update({("infeasible", *timing): starts for timing, starts in self._infeasible_probes.items()})
+        return probes
+
+    def sample_start(self, rng: np.random.Generator) -> TrainingStart:
+        start = TeacherStagedFBC.sample_start(self, rng)
+        feasible = start.scenario.stratum == "F" if isinstance(start, CheckpointStart) else start.stratum == "F"
+        earlier = [stage for stage in self.stages[:self._mastered_prefix] if stage != self.stage]
+        eligible = isinstance(start, CheckpointStart) or self.stage == "tick_zero"
+        if feasible and eligible and earlier and rng.random() < self.rehearsal_fraction:
+            bank = self._checkpoints[earlier[int(rng.integers(len(earlier)))]]
+            return bank[int(rng.integers(len(bank)))]
+        return start
+
+    def update(self, probe_summaries: list[dict]) -> None:
+        observations = {summary["bin"]: summary for summary in probe_summaries}
+        if observations.keys() != self.probes.keys() or len(observations) != len(probe_summaries):
+            raise ValueError("retention control requires every unlocked probe context")
+        scores = {key: float(summary["feasible_completion"]) for key, summary in observations.items()
+                  if key[0] != "infeasible"}
+        salvage = min(float(summary["infeasible_salvage"]) for key, summary in observations.items()
+                      if key[0] == "infeasible")
+        if not all(np.isfinite(rate) and 0 <= rate <= 1 for rate in [*scores.values(), salvage]):
+            raise ValueError("retention probe rates must be finite values in [0, 1]")
+
+        rates = [[scores[(stage, *timing)] for timing in self._probes[stage]]
+                 for stage in self.stages[:self._furthest_index + 1]]
+        passed = [min(values) >= self.advance_completion for values in rates]
+        prefix = next((index for index, success in enumerate(passed) if not success), len(passed))
+        progress = float(np.mean(rates[prefix])) if prefix < len(rates) else 0.0
+        retained = min(min(values) for values in rates[:prefix]) if prefix else 0.0
+        quality = (prefix, progress, retained, salvage)
+
+        self._last_stage = self.stage
+        self._last_completion = {timing: scores[(self.stage, *timing)] for timing in self._probes[self.stage]}
+        self._retention = {f"{stage}_s{seal}_f{fire}": rate for (stage, seal, fire), rate in scores.items()}
+        self._validation_salvage = salvage
+        self.checkpoint_action = None
+        if self._best_quality is None or quality > self._best_quality:
+            self._best_quality, self._best_stage = quality, self.stage
+            self.checkpoint_action = "save"
+        elif quality < self._best_quality and any(value > 0 for value in self._best_quality):
+            self.checkpoint_action = "restore"
+            self._recoveries += 1
+
+        failed = next((index for index in range(self._mastered_prefix) if not passed[index]), None)
+        if failed is not None and failed != self._stage_index:
+            self._stage_index = failed
+            self._revisits += 1
+        if failed is not None or self.checkpoint_action == "restore":
+            self._confirmed = 0
+            return
+
+        self._confirmed = self._confirmed + 1 if all(passed[:self._stage_index + 1]) else 0
+        if self.stage != "tick_zero" and self._confirmed >= self.advance_confirmations:
+            self._mastered_prefix = max(self._mastered_prefix, self._stage_index + 1)
+            self._stage_index += 1
+            self._furthest_index = max(self._furthest_index, self._stage_index)
+            self._confirmed = 0
+
+    def state(self) -> dict:
+        return {**super().state(), "furthest_stage": self.stages[self._furthest_index],
+                "mastered_stage_count": self._mastered_prefix, "best_probed_stage": self._best_stage,
+                "best_validation_score": self._best_quality, "validation_infeasible_salvage": self._validation_salvage,
+                "stage_revisits": self._revisits, "checkpoint_recoveries": self._recoveries,
+                "last_checkpoint_action": self.checkpoint_action}
+
+
 def summarize_starts(
     starts: Sequence[TrainingStart], episodes: Sequence[dict], milestones: Sequence[dict] | None = None,
 ) -> dict[str, dict[str, int]]:
@@ -196,11 +323,13 @@ def summarize_starts(
             label = "tick_zero_feasible" if episode["feasible"] else "tick_zero_infeasible"
         group = counts.setdefault(label, {"episodes": 0, "full_completion": 0, "patient_sheltered": 0,
                                            "all_mobile_safe": 0, "kit_pickup": 0,
-                                           "treatment_started": 0, "treatment_completed": 0})
+                                           "treatment_started": 0, "treatment_completed": 0,
+                                           "treatment_positioned": 0, "initial_treatment_positioned": 0})
         group["episodes"] += 1
         group["full_completion"] += int(episode["full_completion"])
         group["patient_sheltered"] += int(episode["patient_safe"])
         group["all_mobile_safe"] += int(episode["mobile_safe"] == 3)
-        for milestone in ("kit_pickup", "treatment_started", "treatment_completed"):
+        for milestone in ("kit_pickup", "treatment_started", "treatment_completed",
+                          "treatment_positioned", "initial_treatment_positioned"):
             group[milestone] += int(events.get(milestone, False))
     return counts
