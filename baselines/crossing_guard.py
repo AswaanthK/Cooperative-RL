@@ -49,3 +49,35 @@ class GateCrossingGuard(Policy):
 
     def final_report(self, env, obs):
         return self.policy.final_report(env, obs)
+
+
+class FireRetreatGuard(GateCrossingGuard):
+    """Retreat when a shelter-side action would linger next to observed fire."""
+
+    def __init__(self, policy: Policy):
+        super().__init__(policy, retreat_on_cut=True)
+
+    def reset(self, env):
+        super().reset(env)
+        self.fire_seen = {agent: set() for agent in AGENT_IDS}
+        self.retreating = set()
+
+    def act(self, env, obs):
+        actions, report = super().act(env, obs)
+        for agent in AGENT_IDS:
+            view = LocalView(env.cfg, obs[agent])
+            fire = self.fire_seen[agent]
+            fire.update(view.fire)
+            if not view.active or view.carrying or view.pos not in self.shelter_side:
+                continue
+            row, col = view.pos
+            dr, dc = DELTAS.get(actions.get(agent, WAIT), (0, 0))
+            if any(abs(row + dr - r) + abs(col + dc - c) <= 1 for r, c in fire):
+                self.retreating.add(agent)
+            if agent in self.retreating:
+                blocked = fire.union(self.gates.values())
+                frontier = {(r + dr, c + dc) for r, c in fire for dr, dc in DELTAS.values()}
+                frontier.discard(env.cfg.shelter)
+                action = move_toward(env.cfg, view, env.cfg.shelter, blocked | frontier)
+                actions[agent] = action if action != WAIT else move_toward(env.cfg, view, env.cfg.shelter, blocked)
+        return actions, report

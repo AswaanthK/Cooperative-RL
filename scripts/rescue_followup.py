@@ -96,7 +96,7 @@ def rules(out: Path, suite: str) -> None:
     write_results(out / f"rules_{suite}.json.gz", {"suite": suite, "conditions": scores})
 
 
-def fit(protocol: Path, condition: str, seed: int, out: Path) -> None:
+def train_fit(protocol: Path, condition: str, seed: int, out: Path) -> Path:
     plan = json.loads(protocol.read_text(encoding="utf-8"))
     if plan["source_revision"] != source_revision():
         raise ValueError("follow-up fit requires the source revision pinned in the protocol")
@@ -144,7 +144,11 @@ def fit(protocol: Path, condition: str, seed: int, out: Path) -> None:
             stream.flush()
     checkpoint = run / "checkpoint.pt"
     torch.save({"actor": actor.state_dict(), "cfg": config, "epoch": FIT["epochs"]}, checkpoint)
-    del demos
+    return checkpoint
+
+
+def fit(protocol: Path, condition: str, seed: int, out: Path) -> None:
+    checkpoint = train_fit(protocol, condition, seed, out)
     evaluate_fit(protocol, checkpoint, out / "scores")
 
 
