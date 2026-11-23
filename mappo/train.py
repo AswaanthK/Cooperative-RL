@@ -7,6 +7,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -102,6 +103,23 @@ def budget_reached(it: int, steps: int, cfg: dict) -> bool:
     return it >= cfg["iterations"]
 
 
+def load_initial_actor(actor: Actor, setup: dict) -> tuple[int, int]:
+    """Initialize policy weights and preserve the provenance of their data."""
+    path = Path(setup["checkpoint"])
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != setup["sha256"]:
+            raise ValueError("initial actor checkpoint does not match its planned hash")
+        stream.seek(0)
+        checkpoint = torch.load(stream, map_location="cpu", weights_only=True)
+    costs = setup["expert_steps"], setup["validation_steps"]
+    if any(type(cost) is not int or cost < 0 for cost in costs):
+        raise ValueError("initial actor costs must be nonnegative integer steps")
+    if checkpoint["cfg"].get("demonstration_steps") != costs[0]:
+        raise ValueError("expert steps differ from the initial actor checkpoint")
+    actor.load_state_dict(checkpoint["actor"])
+    return costs
+
+
 def save_checkpoint(
     run: Path, actor, critic, opt, cfg: dict, it: int, steps: int, *,
     filename: str | None = None, sampler_state: dict | None = None,
@@ -169,13 +187,25 @@ def main(argv=None):
     probe.reset()
     actor = Actor(probe.obs_dim, NUM_ACTIONS)
     critic = Critic(probe.state().shape[0])
+    initialization = cfg.get("actor_initialization")
+    expert_steps = initial_validation_steps = initialization_charge = 0
+    if initialization is not None:
+        try:
+            expert_steps, initial_validation_steps = load_initial_actor(actor, initialization)
+            if initialization.get("charge_to_budget", True):
+                initialization_charge = expert_steps + initial_validation_steps
+            if cfg.get("total_joint_steps") is not None and initialization_charge >= cfg["total_joint_steps"]:
+                raise ValueError("the budget must leave room for student rollouts after initialization")
+        except (OSError, KeyError, TypeError, ValueError, RuntimeError) as error:
+            ap.error(f"cannot initialize actor: {error}")
     opt = torch.optim.Adam(list(actor.parameters()) + list(critic.parameters()), lr=cfg["lr"], eps=1e-5)
-    steps = 0
+    steps = initialization_charge
+    rollout_steps = 0
     # Adaptive samplers carry fixed probe episodes. Probing costs joint steps,
     # which are charged to the budget, and never updates the student.
     has_probes = bool(getattr(sampler, "probes", None))
     probe_every = int(cfg.get("probe_every", 50_000))
-    next_probe, probe_steps = probe_every, 0
+    next_probe, probe_steps = steps + probe_every, 0
     log = open(run / "metrics.jsonl", "a")
     it = 0
     done = False
@@ -184,7 +214,9 @@ def main(argv=None):
         t0 = time.time()
         scenarios = [sample_start(rng) for _ in range(cfg["episodes_per_iter"])]
         batch = collect(actor, critic, scenarios, seed=int(rng.integers(1 << 30)))
-        steps += int(batch.valid.sum().item())
+        collected_steps = int(batch.valid.sum().item())
+        rollout_steps += collected_steps
+        steps += collected_steps
         t1 = time.time()
         upd = ppo_update(actor, critic, opt, batch, cfg)
         teacher = {}
@@ -216,6 +248,9 @@ def main(argv=None):
             teacher = {"probe_steps": probe_steps, **sampler.state()}
         row = {"iter": it, "joint_steps": steps, **summarize(batch.summaries), **action_usage(batch), **upd, **teacher, **probe_details,
                "collect_s": round(t1 - t0, 2), "update_s": round(time.time() - t1, 2)}
+        if initialization is not None:
+            row.update(rollout_steps=rollout_steps, expert_steps=expert_steps,
+                       initial_validation_steps=initial_validation_steps, initialization_charge=initialization_charge)
         if isinstance(sampler, TeacherStagedFBC):
             row["by_start_stage"] = summarize_starts(scenarios, batch.summaries, batch.milestones)
         if isinstance(sampler, TeacherRetainedFBC):
