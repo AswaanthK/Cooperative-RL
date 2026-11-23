@@ -1,2 +1,4 @@
 # Keep the frozen world's recorded byte hash stable across Git checkouts.
 eval/worlds_hard.json text eol=lf
+docs/publication-study/manifest.json text eol=lf
+docs/publication-study/publication-results.* text eol=lf

@@ -44,8 +44,8 @@ MILESTONES = {
     "treatment_positions": "Treatment\npositions",
     "treatment_start": "Treatment\nstarts",
     "carry": "Carry\nstarts",
-    "safe_carry": "Carry within\nsafe window",
-    "patient_shelter": "Patient reaches\nshelter",
+    "safe_carry": "Safe carry\nwindow",
+    "patient_shelter": "Patient at\nshelter",
     "full_completion": "Full\ncompletion",
 }
 Slot = tuple[str, str, int | None]
@@ -460,9 +460,11 @@ def plot_figures(report: dict, out: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(10, 5), sharex=True, sharey=True)
     minimum = 95
     for suite, ax in zip(SUITES, axes, strict=True):
+        evacuation_points = 0
         for phase, condition, label, data in _condition_rows(report, suite):
             x, y = [data["statistics"][name] for name in ("infeasible_salvage", "feasible_completion")]
             a, b = 100 * x["mean"], 100 * y["mean"]
+            evacuation_points += int(a == 100 and b == 0)
             lo_x, hi_x = x["ci95"] or (x["mean"], x["mean"])
             lo_y, hi_y = y["ci95"] or (y["mean"], y["mean"])
             minimum = min(minimum, 100 * lo_x)
@@ -471,6 +473,10 @@ def plot_figures(report: dict, out: Path) -> None:
                         yerr=[[max(0, b - 100 * lo_y)], [max(0, 100 * hi_y - b)]],
                         fmt=marker, color=colors[condition], capsize=3, ms=7, label=label)
         ax.axvline(95, color="0.5", linewidth=1, linestyle="--")
+        if evacuation_points > 1:
+            ax.annotate(f"{evacuation_points} policies overlap", xy=(100, 0), xytext=(-17, 20),
+                        textcoords="offset points", ha="right", fontsize=8, color="0.3",
+                        arrowprops={"arrowstyle": "-", "color": "0.4"})
         ax.set(ylim=(-2, 102), title=f"{suite.capitalize()} test suite",
                xlabel="Infeasible mobile salvage (%)")
         ax.grid(alpha=0.25)
