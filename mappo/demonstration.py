@@ -17,7 +17,7 @@ from baselines.scout_rule import ScoutRulePolicy
 from coop_rescue import AGENT_IDS, NUM_ACTIONS, STATUSES, RescueParallelEnv, ScenarioConfig
 from coop_rescue.config import start_cells
 from coop_rescue.env import INTENT, RESCUE, WAIT
-from eval.policy import MappoPolicy
+from eval.policy import MappoPolicy, Policy
 from eval.run import evaluate
 from eval.worlds import EvalWorld, load_suite
 from mappo.model import Actor
@@ -68,7 +68,7 @@ class Demonstrations:
     joint_steps: int
 
 
-def record_demonstrations(worlds: list[EvalWorld]) -> Demonstrations:
+def record_demonstrations(worlds: list[EvalWorld], teacher: Policy | None = None) -> Demonstrations:
     """Store only actor observations, action masks, and supervision targets."""
     env = RescueParallelEnv()
     env.reset()
@@ -80,7 +80,8 @@ def record_demonstrations(worlds: list[EvalWorld]) -> Demonstrations:
     status = np.zeros(shape, dtype=np.int64)
     active = np.zeros(shape, dtype=bool)
     steps = 0
-    teacher = ScoutRulePolicy()
+    if teacher is None:
+        teacher = ScoutRulePolicy()
     for job, world in enumerate(worlds):
         obs, _ = env.reset(seed=world.seed, options={"scenario": world.scenario})
         teacher.reset(env)
@@ -153,6 +154,9 @@ def main(argv=None) -> None:
     parser.add_argument("--rescue-weight", type=float, default=4.0,
                         help="Use zero to remove direct RESCUE action supervision")
     parser.add_argument("--threads", type=int, default=1)
+    parser.add_argument("--study-manifest", type=Path,
+                        help="use the publication splits and export the fixed final epoch")
+    parser.add_argument("--teacher", choices=("scout", "faster_scout"), default="scout")
     args = parser.parse_args(argv)
     if min(args.epochs, args.validate_every, args.batch_size, args.threads) < 1:
         parser.error("epochs, validation interval, batch size, and threads must be positive")
@@ -163,8 +167,30 @@ def main(argv=None) -> None:
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
     generator = torch.Generator().manual_seed(args.seed)
-    train_worlds, validation_worlds = split_worlds()
-    demonstrations = record_demonstrations(train_worlds)
+    if args.study_manifest:
+        from eval.publication_worlds import fingerprint, start_groups, suite_worlds
+
+        manifest = json.loads(args.study_manifest.read_text(encoding="utf-8"))
+        groups = manifest["start_groups"]
+        if groups != start_groups():
+            raise ValueError("study start groups differ from the frozen split")
+        train_worlds = list(suite_worlds(groups, "training"))
+        validation_worlds = list(suite_worlds(groups, "validation"))
+        for suite, worlds in (("training", train_worlds), ("validation", validation_worlds)):
+            if fingerprint(tuple(worlds)) != manifest["worlds_sha256"][suite]:
+                raise ValueError(f"{suite} world fingerprint differs from the study manifest")
+        if manifest["smoke"]:
+            train_worlds = train_worlds[:12]
+            validation_worlds = validation_worlds[:6]
+    else:
+        train_worlds, validation_worlds = split_worlds()
+    if args.teacher == "faster_scout":
+        from baselines.faster_scout import FasterScoutRulePolicy
+
+        teacher = FasterScoutRulePolicy()
+    else:
+        teacher = ScoutRulePolicy()
+    demonstrations = record_demonstrations(train_worlds, teacher)
     actor = Actor(demonstrations.obs.shape[-1], NUM_ACTIONS)
     policy = MappoPolicy(actor)
     optimizer = torch.optim.Adam(actor.parameters(), lr=args.lr)
@@ -172,6 +198,11 @@ def main(argv=None) -> None:
               "rescue_weight": args.rescue_weight, "validate_every": args.validate_every,
               "layout_seed": LAYOUT_SEED, "training_worlds": len(train_worlds),
               "validation_worlds": len(validation_worlds), "demonstration_steps": demonstrations.joint_steps}
+    if args.study_manifest:
+        from scripts.comparison import digest
+
+        params.update(study_manifest_sha256=digest(args.study_manifest), teacher=args.teacher,
+                      checkpoint_selection="final_epoch")
     (args.out / "config.json").write_text(json.dumps(params, indent=2) + "\n", encoding="utf-8")
     best = None
     validation_steps = 0
@@ -187,7 +218,8 @@ def main(argv=None) -> None:
                 metrics = val["overall"]
                 quality = validation_rank(metrics)
                 row.update(validation=metrics, validation_steps=validation_steps)
-                if best is None or quality > best:
+                select_checkpoint = epoch == args.epochs if args.study_manifest else best is None or quality > best
+                if select_checkpoint:
                     best = quality
                     torch.save({"actor": actor.state_dict(), "cfg": params, "epoch": epoch,
                                 "validation": metrics}, args.out / "checkpoint.pt")

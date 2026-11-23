@@ -55,10 +55,13 @@ def _scenario_options(scenarios: Mapping[str, Any]) -> dict[str, Any]:
         "randomize_starts": scenarios["randomize_starts"],
         "hide_gates_at_start": scenarios.get("hide_gates_at_start", False),
     }
+    excluded = {tuple(map(tuple, layout)) for layout in scenarios.get("excluded_layouts", ())}
     if scenarios.get("holdout_hard_layouts", False):
         from eval.worlds import load_suite
 
-        options["excluded_layouts"] = {world.scenario.agent_starts for world in load_suite("hard")}
+        excluded.update(world.scenario.agent_starts for world in load_suite("hard"))
+    if excluded:
+        options["excluded_layouts"] = excluded
     return options
 
 
