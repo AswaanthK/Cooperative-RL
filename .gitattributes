@@ -1,0 +1,2 @@
+# Keep the frozen world's recorded byte hash stable across Git checkouts.
+eval/worlds_hard.json text eol=lf
