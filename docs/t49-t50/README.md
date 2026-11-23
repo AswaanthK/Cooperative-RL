@@ -4,6 +4,11 @@ The [equal-weight scout demonstration policies](../t45-demonstration/README.md)
 passed the three-seed rescue and salvage screen. Subsequent PPO fine-tuning
 erased almost all of those rescues. T49 therefore compares the qualified
 standalone policy and its treatment supervision ablation against U and P.
+All 20 CURC runs finished. The method rescued 94/300 feasible patients,
+compared with zero in each comparator. Mean infeasible mobile salvage was
+98.67% for the method and 100% for U and P. All five method seeds cleared
+95% salvage. The [full T50 tables](comparison-results.md) report the
+matched seed estimates and guardrail.
 
 | Task | Work required | Completion evidence | Status |
 |---|---|---|---|
@@ -11,11 +16,11 @@ standalone policy and its treatment supervision ablation against U and P.
 | T49.2 | Test the final candidate on three matched seeds. | At least two seeds rescue from tick zero and every seed reaches at least 95% infeasible salvage. | Standalone imitation passed. Warm-start PPO failed. |
 | T49.3 | Freeze U, adaptive P, the method, and its ablation. | The plan records the training recipes, budgets, seeds, source, and world hash. | Plan frozen before submission. |
 | T49.4 | Smoke test launch, evaluation, and reporting. | Each training path produces readable and verified artifacts. | Twenty sampler smoke slots and two new imitation slots passed locally. |
-| T49.5 | Run the 20-slot CPU array. | All conditions finish on five matched seeds. | Submitted as CURC array `36159316`. |
-| T49.6 | Evaluate final checkpoints on all hard worlds and archive training and evaluation data. | All 1,800 tick-zero episodes match their replays. The persistent archive includes plan, source, checkpoints, metrics, logs, and verified checksums. | Replay and file checks exercised in smoke runs. |
-| T50.1 | Aggregate per-seed metrics and bootstrap uncertainty. | Tables include condition estimates, paired contrasts, and completion by gate. | Report generator ready. |
-| T50.2 | Check the feasible-completion tolerance and report survival and rescue outcomes. | State the 5 percentage point guardrail, the paired interval relative to that margin, the number of rescue seeds, and salvage in every method seed. | Checks implemented. Final verdict awaits T49 data. |
-| T50.3 | Publish the results and limitations in the repository. | Include the per-seed table, dataset and archive references, and interpretation of any ceiling or unresolved bottleneck. | Awaits the full comparison. |
+| T49.5 | Run the 20-slot CPU array. | All conditions finish on five matched seeds. | CURC array `36159316` completed all 20 tasks. |
+| T49.6 | Evaluate and archive final checkpoints. | All 1,800 tick-zero episodes match their replays and the project archive verifies. | Complete. The archive contains 100 checkpoint files. |
+| T50.1 | Aggregate per-seed metrics and bootstrap uncertainty. | Tables include condition estimates, paired contrasts, and completion by gate. | Complete. |
+| T50.2 | Check rescue and survival. | Report the 5-point completion margin, paired intervals, and per-seed salvage. | Rescue guardrail passed. Every method seed exceeded 95% salvage. |
+| T50.3 | Publish results and limitations. | Include per-seed tables, archive references, and the remaining bottleneck. | See results and the gate timing audit below. |
 
 ## Treatment decision diagnostic
 
@@ -130,6 +135,58 @@ bootstrapping contrasts. The feasible-completion guardrail allows a mean loss of
 up to 5 percentage points against U. Report whether the lower paired 95% bound
 also clears that margin. List rescue gains and the absolute 95% salvage target
 separately, since U already averages zero rescues and full salvage in T17.
+
+## Results and gate timing
+
+| Condition | Tick-zero rescues, seeds 0–4 | Mean feasible completion | Mean infeasible salvage |
+|---|---|---:|---:|
+| Uniform MAPPO | 0, 0, 0, 0, 0 | 0.00% | 100.00% |
+| Adaptive Teacher P | 0, 0, 0, 0, 0 | 0.00% | 100.00% |
+| Scout imitation | 18, 16, 24, 19, 17 | 31.33% | 98.67% |
+| Imitation without treatment labels | 0, 0, 0, 0, 0 | 0.00% | 98.67% |
+
+The method's feasible completion gain over U was **31.33 percentage points**
+with a paired 95% interval of **28.00 to 36.00 points**. The lower bound
+clears the −5 point rescue guardrail. The primary salvage outcome was
+**1.33 points lower** than U and P, with a paired interval of **−2.44 to
+−0.22 points**. Each of the five method seeds exceeded 95% infeasible
+salvage. The two imitation conditions had equal mean salvage, and
+removing direct treatment-action supervision eliminated all full rescues.
+P's probabilities varied in all five seeds, reaching 33.74%–66.26%
+across the two timing bins. Its final outcomes matched U.
+
+All 94 method rescues came in the Gate B sealed worlds, where Gate A
+remained open. That is **62.67% completion** in that group, with a
+95% seed-bootstrap interval of **56.00% to 72.00%**. Gate A sealed worlds
+had zero full rescues. The method entered carry in 96 of 150 such trials.
+An evaluator-only time-aware search found no safe carry route from any of
+those 96 states. At the actual treatment positions, the last safe
+post-seal decision was **6–12 ticks earlier**, with a median of **seven**.
+A follow-up can test earlier approach or treatment in separate validation
+worlds and measure whether the carrier reaches a viable departure window
+while preserving infeasible salvage.
+
+These estimates cover five seeds on the fixed hard suite. Demonstration
+supervision and the different data mix matter when comparing imitation
+with PPO. The method passed the rescue guardrail and improved supported
+diagnosis while trading away some infeasible salvage and team return.
+The results support the selected imitation recipe and its treatment
+supervision on this benchmark. Further claims about novel layouts or
+training compute require separate experiments.
+
+All 1,800 trajectories replayed exactly and matched their saved episode
+evaluations. The [archive index](archive-index.json) records all 20 clean
+Slurm exits, the code revision, Linux CPU environment, and verified hashes.
+Runs took 2:11–8:32 per slot on Alpine. The persistent archive includes
+100 checkpoint files, training and evaluation data, Slurm logs, and the
+exact source and plan. The checked hash for `runs.tar.gz` is
+`aaa9a1be42d65b5b0b5f331ad424de535b37d028584739c9bf38f39717d6024b`.
+[CURC archive](https://ondemand.rc.colorado.edu/pun/sys/dashboard/files/fs/projects/depa9289/Cooperative-RL/pilots/t49-comparison/archives/36159316)
+
+The matching machine-readable [comparison](comparison-results.json) and
+[carry timing audit](carry-timing.json) include the estimates and individual
+carry deadlines. Reproduce the audit from the extracted run directory
+with `python -m analysis.carry_timing "$runs"/method_s{0,1,2,3,4} --out carry-timing.json`.
 
 ## Run preparation
 

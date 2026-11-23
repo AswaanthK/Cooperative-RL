@@ -1,0 +1,1274 @@
+{
+  "method_s0": {
+    "H-F-A": {
+      "episodes": 30,
+      "carries": [
+        {
+          "episode": 0,
+          "tick": 36,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 1,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 2,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 3,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 4,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 5,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 6,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 12,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 15,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 18,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 20,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 21,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 22,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 23,
+          "tick": 33,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 25,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 26,
+          "tick": 34,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 28,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        }
+      ],
+      "rescues": 0,
+      "safe_routes": 0,
+      "median_ticks_late": 7
+    },
+    "H-F-B": {
+      "episodes": 30,
+      "carries": [
+        {
+          "episode": 30,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 31,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 34,
+          "tick": 33,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 35,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 36,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 38,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 39,
+          "tick": 37,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 40,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 41,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 42,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 43,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 46,
+          "tick": 37,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 48,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 50,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 52,
+          "tick": 33,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 53,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 54,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 58,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        }
+      ],
+      "rescues": 18,
+      "safe_routes": 18,
+      "median_ticks_late": null
+    }
+  },
+  "method_s1": {
+    "H-F-A": {
+      "episodes": 30,
+      "carries": [
+        {
+          "episode": 0,
+          "tick": 33,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 2,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 3,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 4,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 5,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 6,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 8,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 11,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 12,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 20,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 25,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 26,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 27,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        }
+      ],
+      "rescues": 0,
+      "safe_routes": 0,
+      "median_ticks_late": 7
+    },
+    "H-F-B": {
+      "episodes": 30,
+      "carries": [
+        {
+          "episode": 30,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 31,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 32,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 33,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 34,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 35,
+          "tick": 36,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 36,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 38,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 40,
+          "tick": 36,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 42,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 43,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 45,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 48,
+          "tick": 39,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 50,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 51,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 55,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 56,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        }
+      ],
+      "rescues": 16,
+      "safe_routes": 17,
+      "median_ticks_late": null
+    }
+  },
+  "method_s2": {
+    "H-F-A": {
+      "episodes": 30,
+      "carries": [
+        {
+          "episode": 0,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 2,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 3,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 4,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 5,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 6,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 8,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 9,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 10,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 11,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 12,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 13,
+          "tick": 33,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 15,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 16,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 18,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 19,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 20,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 21,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 22,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 25,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 26,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 28,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 29,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        }
+      ],
+      "rescues": 0,
+      "safe_routes": 0,
+      "median_ticks_late": 6
+    },
+    "H-F-B": {
+      "episodes": 30,
+      "carries": [
+        {
+          "episode": 31,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 33,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 34,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 35,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 36,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 37,
+          "tick": 31,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 38,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 39,
+          "tick": 36,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 40,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 41,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 42,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 44,
+          "tick": 31,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 45,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 46,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 48,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 49,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 50,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 51,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 52,
+          "tick": 36,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 53,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 54,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 55,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 56,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 58,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        }
+      ],
+      "rescues": 24,
+      "safe_routes": 24,
+      "median_ticks_late": null
+    }
+  },
+  "method_s3": {
+    "H-F-A": {
+      "episodes": 30,
+      "carries": [
+        {
+          "episode": 1,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 2,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 4,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 6,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 8,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 9,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 10,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 11,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 12,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 14,
+          "tick": 34,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 15,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 16,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 17,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 18,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 20,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 21,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 22,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 23,
+          "tick": 33,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 24,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 25,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 26,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 29,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        }
+      ],
+      "rescues": 0,
+      "safe_routes": 0,
+      "median_ticks_late": 7.0
+    },
+    "H-F-B": {
+      "episodes": 30,
+      "carries": [
+        {
+          "episode": 30,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 31,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 32,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 33,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 34,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 35,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 36,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 38,
+          "tick": 36,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 40,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 41,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 42,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 44,
+          "tick": 43,
+          "deadline": 40,
+          "safe_route": false
+        },
+        {
+          "episode": 45,
+          "tick": 33,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 46,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 47,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 48,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 49,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 50,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 52,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 53,
+          "tick": 31,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 56,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        }
+      ],
+      "rescues": 19,
+      "safe_routes": 20,
+      "median_ticks_late": 3
+    }
+  },
+  "method_s4": {
+    "H-F-A": {
+      "episodes": 30,
+      "carries": [
+        {
+          "episode": 0,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 2,
+          "tick": 34,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 3,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 4,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 5,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 8,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 9,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 11,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 12,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 14,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 15,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 16,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 17,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 18,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 21,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 22,
+          "tick": 30,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 23,
+          "tick": 34,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 24,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 25,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 28,
+          "tick": 31,
+          "deadline": 24,
+          "safe_route": false
+        },
+        {
+          "episode": 29,
+          "tick": 32,
+          "deadline": 24,
+          "safe_route": false
+        }
+      ],
+      "rescues": 0,
+      "safe_routes": 0,
+      "median_ticks_late": 7
+    },
+    "H-F-B": {
+      "episodes": 30,
+      "carries": [
+        {
+          "episode": 31,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 32,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 33,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 34,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 35,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 36,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 38,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 40,
+          "tick": 42,
+          "deadline": 40,
+          "safe_route": false
+        },
+        {
+          "episode": 41,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 42,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 44,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 46,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 48,
+          "tick": 36,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 49,
+          "tick": 40,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 50,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 52,
+          "tick": 37,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 53,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 54,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 55,
+          "tick": 34,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 56,
+          "tick": 35,
+          "deadline": 40,
+          "safe_route": true
+        },
+        {
+          "episode": 58,
+          "tick": 32,
+          "deadline": 40,
+          "safe_route": true
+        }
+      ],
+      "rescues": 17,
+      "safe_routes": 20,
+      "median_ticks_late": 2
+    }
+  }
+}
