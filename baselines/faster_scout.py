@@ -89,3 +89,19 @@ class FasterScoutRulePolicy(ScoutRulePolicy):
         if agent not in self._targets:
             return self._move(cfg, agent, view, cfg.shelter, sealed)
         return self._rescue_action(cfg, agent, view, sealed, self._targets[agent])
+
+
+class SharedStagingScoutPolicy(FasterScoutRulePolicy):
+    """Use the nearer observation post for the gate with the longer trip home."""
+
+    def _staging_posts(self, cfg: ScenarioConfig) -> dict[str, Pos]:
+        posts = super()._staging_posts(cfg)
+        if not posts:
+            return posts
+        to_shelter = bfs(cfg, [cfg.shelter])
+        far_gate = max(self._gate_cells.values(), key=to_shelter.__getitem__)
+        to_gate = bfs(cfg, [far_gate])
+        # Staging can share a cell. The existing treatment planner still
+        # sends the carrier and helper to distinct cells at the patient.
+        post = min(posts.values(), key=to_gate.__getitem__)
+        return dict.fromkeys(posts, post)

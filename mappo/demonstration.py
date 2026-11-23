@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable, Sequence
 import json
 import random
 from dataclasses import dataclass, replace
@@ -68,12 +69,16 @@ class Demonstrations:
     joint_steps: int
 
 
-def record_demonstrations(worlds: list[EvalWorld], teacher: Policy | None = None) -> Demonstrations:
+def record_demonstrations(
+    worlds: Sequence[EvalWorld], teacher: Policy | None = None, *,
+    context: Callable[[ScenarioConfig], np.ndarray] | None = None,
+) -> Demonstrations:
     """Store only actor observations, action masks, and supervision targets."""
     env = RescueParallelEnv()
     env.reset()
     shape = (max(world.scenario.horizon for world in worlds), len(worlds), len(AGENT_IDS))
-    observations = np.zeros((*shape, env.obs_dim), dtype=np.float32)
+    context_size = context(env.cfg).size if context is not None else 0
+    observations = np.zeros((*shape, env.obs_dim + context_size), dtype=np.float32)
     masks = np.zeros((*shape, NUM_ACTIONS), dtype=bool)
     masks[..., WAIT] = True
     actions = np.full(shape, WAIT, dtype=np.int64)
@@ -84,6 +89,7 @@ def record_demonstrations(worlds: list[EvalWorld], teacher: Policy | None = None
         teacher = ScoutRulePolicy()
     for job, world in enumerate(worlds):
         obs, _ = env.reset(seed=world.seed, options={"scenario": world.scenario})
+        extra = context(world.scenario) if context is not None else ()
         teacher.reset(env)
         while not env.done:
             tick = env.t
@@ -94,7 +100,8 @@ def record_demonstrations(worlds: list[EvalWorld], teacher: Policy | None = None
                 mask = observation["action_mask"]
                 if not mask[action]:
                     raise ValueError(f"scout chose an illegal action for {agent} at tick {tick}")
-                observations[tick, job, index] = observation["obs"]
+                observations[tick, job, index, :env.obs_dim] = observation["obs"]
+                observations[tick, job, index, env.obs_dim:] = extra
                 masks[tick, job, index] = mask
                 actions[tick, job, index] = action
                 status[tick, job, index] = STATUSES.index(env.evidence_target(agent))
