@@ -2,15 +2,17 @@
 
 import json
 
+import numpy as np
 import pytest
 
 from analysis.final_comparison import METRICS, guardrail, paired_differences
-from scripts.comparison import pilot_screen, require_pilot_screen
+from curriculum.samplers import UniformSampler
+from curriculum.teachers import TeacherP
+from eval.worlds import load_suite
+from scripts.comparison import REPO, demonstration_config, pilot_screen, prepare_plan, require_pilot_screen
 
 
 def test_current_retention_pilot_cannot_authorize_a_final_comparison():
-    from scripts.comparison import REPO
-
     with pytest.raises(ValueError, match="0/3 seeds rescued from tick zero and 3/3 met 95% salvage"):
         pilot_screen(REPO / "docs" / "t45-retention" / "retention-summary.json", "retained")
 
@@ -46,3 +48,21 @@ def test_paired_interval_aligns_by_seed_before_resampling():
     assert not check["feasible_completion_improved_over_uniform"]
     with pytest.raises(ValueError, match="matching training seed"):
         paired_differences(method[:-1], baseline, samples=400, seed=0)
+
+
+def test_demonstration_plan_holds_out_frozen_start_assignments():
+    screen = pilot_screen(REPO / "docs/t45-demonstration/unweighted-summary.json", "unweighted")
+    plan = prepare_plan(REPO / "configs/mappo_8x8.yaml", steps=120_000, probe_every=2_500,
+                        threads=1, ablation="teacher_fbc_onestep", screen=screen, recipe="imitation")
+    method = demonstration_config(plan, "method", 2)
+    ablation = demonstration_config(plan, "ablation", 2)
+    assert method["rescue_weight"] == 1.0
+    assert ablation == {**method, "rescue_weight": 0.0}
+
+    held_out = {world.scenario.agent_starts for world in load_suite("hard")}
+    rng = np.random.default_rng(42)
+    options = plan["config"]["scenarios"]
+    uniform, adaptive = UniformSampler(options), TeacherP(options, sampling_cap=0.8)
+    assert all(sample.agent_starts not in held_out for group in adaptive.probes.values() for sample in group)
+    for sampler in (uniform, adaptive):
+        assert all(sampler.sample(rng).agent_starts not in held_out for _ in range(120))

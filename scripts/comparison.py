@@ -8,6 +8,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -22,6 +23,7 @@ SEEDS = (0, 1, 2, 3, 4)
 WORLD_SUITE = "hard"
 EVAL_SEED = 0
 DEFAULT_BUDGET = 2_000_000
+IMITATION_BUDGET = 120_000
 DEFAULT_PROBE_INTERVAL = 2_500
 P_CAP = 0.8
 
@@ -51,6 +53,8 @@ def require_pilot_screen(condition: str, rows: list[dict]) -> None:
 def pilot_screen(path: Path, condition: str) -> dict:
     """Use the verified pilot's final tick-zero evaluation, with training seed as the unit."""
     report = json.loads(path.read_text(encoding="utf-8"))
+    if "worlds_sha256" in report and report["worlds_sha256"] != digest(HARD_WORLDS_PATH):
+        raise ValueError("pilot report evaluated a different hard suite")
     runs = [run for run in report["runs"] if run["name"].rsplit("_s", 1)[0] == condition]
     samplers = {run["sampler"] for run in runs}
     if len(samplers) != 1:
@@ -73,16 +77,26 @@ def pilot_screen(path: Path, condition: str) -> dict:
                      "infeasible_salvage": salvage, "source_revision": run["source_revision"]})
 
     require_pilot_screen(condition, rows)
-    return {"condition": condition, "summary_sha256": digest(path), "sampler": next(iter(samplers)),
-            "seeds": rows}
+    screen = {"condition": condition, "summary_sha256": digest(path), "sampler": next(iter(samplers)),
+              "seeds": rows}
+    if screen["sampler"] == "scout_demonstration":
+        weights = {run["configuration"]["rescue_weight"] for run in runs}
+        if len(weights) != 1:
+            raise ValueError("demonstration pilot must use matching action weights")
+        screen["rescue_weight"] = next(iter(weights))
+    return screen
 
 
 def prepare_plan(config_path: Path, *, steps: int, probe_every: int, threads: int,
-                 ablation: str, screen: dict | None) -> dict:
+                 ablation: str, screen: dict | None, recipe: str = "samplers") -> dict:
     if min(steps, probe_every, threads) < 1:
         raise ValueError("steps, probe interval, and threads must be positive")
     method = screen["sampler"] if screen else "teacher_fbc_retained"
-    if method not in SAMPLERS or ablation not in SAMPLERS:
+    if recipe == "imitation":
+        if screen and (method != "scout_demonstration" or screen["rescue_weight"] != 1.0):
+            raise ValueError("the imitation comparison requires the qualified equal-weight pilot")
+        method, ablation = "scout_demonstration", "scout_without_treatment_labels"
+    elif method not in SAMPLERS or ablation not in SAMPLERS:
         raise ValueError("method and ablation must be registered samplers")
     if len({"uniform", "teacher_p", method, ablation}) != len(CONDITIONS):
         raise ValueError("the comparison needs four distinct sampler conditions")
@@ -90,13 +104,14 @@ def prepare_plan(config_path: Path, *, steps: int, probe_every: int, threads: in
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     config.pop("seed", None)
     config.pop("sampler", None)
+    config.pop("actor_initialization", None)
     config.update(total_joint_steps=steps, probe_every=probe_every, probe_context_rng=True)
     options = config.setdefault("sampler_options", {})
     options.setdefault("teacher_p", {}).setdefault("sampling_cap", P_CAP)
     for name in (method, ablation):
         if name in ("teacher_fbc_refined", "teacher_fbc_onestep", "teacher_fbc_retained"):
             options.setdefault(name, {}).setdefault("probes_per_context", 4)
-    return {
+    plan = {
         "mode": "final" if screen else "smoke",
         "source_revision": source_revision(),
         "seeds": list(SEEDS),
@@ -107,6 +122,11 @@ def prepare_plan(config_path: Path, *, steps: int, probe_every: int, threads: in
                        "seed": EVAL_SEED, "greedy": False, "reporter": "own"},
         "pilot_screen": screen,
     }
+    if recipe == "imitation":
+        config["scenarios"]["holdout_hard_layouts"] = True
+        plan["demonstrations"] = {"epochs": 36 if screen else 1, "validate_every": 4 if screen else 1,
+                                  "batch_size": 32, "lr": 0.001}
+    return plan
 
 
 def load_plan(path: Path) -> dict:
@@ -134,6 +154,12 @@ def run_config(plan: dict, condition: str, seed: int) -> dict:
     return {**plan["config"], "sampler": plan["conditions"][condition], "seed": seed}
 
 
+def demonstration_config(plan: dict, condition: str, seed: int) -> dict | None:
+    if "demonstrations" not in plan or condition not in ("method", "ablation"):
+        return None
+    return {**plan["demonstrations"], "rescue_weight": 1.0 if condition == "method" else 0.0, "seed": seed}
+
+
 def run_task(plan_path: Path, output: Path, task: int) -> Path:
     plan = load_plan(plan_path)
     if plan["source_revision"] != source_revision():
@@ -149,9 +175,6 @@ def run_task(plan_path: Path, output: Path, task: int) -> Path:
     output = output.resolve()
     run = output / "runs" / name
     run.mkdir(parents=True, exist_ok=False)
-    config_path = run / "planned-config.yaml"
-    config_path.write_text(yaml.safe_dump(run_config(plan, condition, seed)), encoding="utf-8")
-
     threads = str(plan["threads"])
     env = {**os.environ, "PYTHONHASHSEED": "0", "PYTHONPATH": str(REPO), "OMP_NUM_THREADS": threads,
            "MKL_NUM_THREADS": threads, "OPENBLAS_NUM_THREADS": threads}
@@ -166,8 +189,19 @@ def run_task(plan_path: Path, output: Path, task: int) -> Path:
         except subprocess.CalledProcessError as error:
             raise ValueError(f"{module} exited with status {error.returncode}. See {log_path}") from error
 
-    execute("mappo.train", ["--config", str(config_path), "--run-name", name, "--threads", threads], "training.log")
     checkpoint = run / "checkpoint.pt"
+    demo = demonstration_config(plan, condition, seed)
+    if demo is None:
+        config_path = run / "planned-config.yaml"
+        config_path.write_text(yaml.safe_dump(run_config(plan, condition, seed)), encoding="utf-8")
+        execute("mappo.train", ["--config", str(config_path), "--run-name", name, "--threads", threads], "training.log")
+        training_files = ["config.yaml", "metrics.jsonl"]
+    else:
+        demo_dir = run / "demonstration"
+        flags = [arg for key, value in demo.items() for arg in (f"--{key.replace('_', '-')}", str(value))]
+        execute("mappo.demonstration", [*flags, "--out", str(demo_dir), "--threads", threads], "training.log")
+        shutil.copyfile(demo_dir / "checkpoint.pt", checkpoint)
+        training_files = ["demonstration/config.json", "demonstration/metrics.jsonl"]
     eval_args = ["--policy", "mappo", "--ckpt", str(checkpoint), "--worlds", WORLD_SUITE, "--seed", str(EVAL_SEED)]
     evaluate_path = run / "eval.json"
     trace_path = run / "final.jsonl"
@@ -175,7 +209,8 @@ def run_task(plan_path: Path, output: Path, task: int) -> Path:
     execute("eval.trajectory", [*eval_args, "--label", name, "--out", str(trace_path)], "trajectory.log")
     execute("analysis.final_comparison", ["verify-trajectory", str(run)], "replay.log")
     receipt = {"plan_sha256": digest(plan_path),
-               "files": {file.name: digest(file) for file in (checkpoint, evaluate_path, trace_path)}}
+               "files": {name: digest(run / name) for name in
+                         ["checkpoint.pt", "eval.json", "final.jsonl", *training_files]}}
     temporary = run / "complete.json.tmp"
     with temporary.open("x", encoding="utf-8") as stream:
         json.dump(receipt, stream, indent=2, allow_nan=False)
@@ -192,6 +227,7 @@ def main(argv=None) -> None:
     mode.add_argument("--pilot-summary", type=Path)
     prepare.add_argument("--pilot-condition")
     prepare.add_argument("--ablation", choices=tuple(SAMPLERS))
+    prepare.add_argument("--recipe", choices=("samplers", "imitation"), default="samplers")
     prepare.add_argument("--config", type=Path, default=REPO / "configs" / "mappo_8x8.yaml")
     prepare.add_argument("--steps", type=int)
     prepare.add_argument("--probe-every", type=int)
@@ -206,13 +242,16 @@ def main(argv=None) -> None:
         if args.command == "run":
             print(f"Completed {run_task(args.plan, args.output, args.task)}")
             return
-        if args.pilot_summary and (args.pilot_condition is None or args.ablation is None):
-            parser.error("a final plan requires --pilot-condition and --ablation")
+        if args.pilot_summary and args.pilot_condition is None:
+            parser.error("a final plan requires --pilot-condition")
+        if args.pilot_summary and args.recipe == "samplers" and args.ablation is None:
+            parser.error("a sampler comparison requires --ablation")
         screen = pilot_screen(args.pilot_summary, args.pilot_condition) if args.pilot_summary else None
-        steps = args.steps if args.steps is not None else (2_000 if args.smoke else DEFAULT_BUDGET)
+        default_steps = IMITATION_BUDGET if args.recipe == "imitation" else (2_000 if args.smoke else DEFAULT_BUDGET)
+        steps = args.steps if args.steps is not None else default_steps
         probe_every = args.probe_every if args.probe_every is not None else (500 if args.smoke else DEFAULT_PROBE_INTERVAL)
         plan = prepare_plan(args.config, steps=steps, probe_every=probe_every, threads=args.threads,
-                            ablation=args.ablation or "teacher_fbc_onestep", screen=screen)
+                            ablation=args.ablation or "teacher_fbc_onestep", screen=screen, recipe=args.recipe)
         with args.out.open("x", encoding="utf-8") as stream:
             json.dump(plan, stream, indent=2, allow_nan=False)
             stream.write("\n")

@@ -22,12 +22,9 @@ class UniformSampler:
 
     def __init__(self, scenarios: Mapping[str, Any]):
         self._options = {
-            "p_infeasible": scenarios["p_infeasible"],
+            **_scenario_options(scenarios),
             "seal_ticks": tuple(scenarios["seal_ticks"]),
             "fire_intervals": tuple(scenarios["fire_intervals"]),
-            "randomize_commander": scenarios["randomize_commander"],
-            "randomize_starts": scenarios["randomize_starts"],
-            "hide_gates_at_start": scenarios.get("hide_gates_at_start", False),
         }
 
     def sample(self, rng: np.random.Generator) -> ScenarioConfig:
@@ -37,7 +34,7 @@ class UniformSampler:
         """Uniform draws do not adapt to the probe results."""
 
 
-from .teachers import TeacherD, TeacherFBC, TeacherP  # noqa: E402  (teachers do not import this module)
+from .teachers import TeacherD, TeacherFBC, TeacherP, _scenario_options  # noqa: E402
 from .staged import TeacherRefinedFBC, TeacherRetainedFBC, TeacherStagedFBC, TeacherStepFBC  # noqa: E402
 
 # A sampler with a `probes` attribute is adaptive: the trainer runs those probe

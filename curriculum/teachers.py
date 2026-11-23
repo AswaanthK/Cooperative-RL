@@ -49,12 +49,17 @@ def _timing_bins(scenarios: Mapping[str, Any]) -> tuple[tuple[int, int], ...]:
 
 
 def _scenario_options(scenarios: Mapping[str, Any]) -> dict[str, Any]:
-    return {
+    options = {
         "p_infeasible": scenarios["p_infeasible"],
         "randomize_commander": scenarios["randomize_commander"],
         "randomize_starts": scenarios["randomize_starts"],
         "hide_gates_at_start": scenarios.get("hide_gates_at_start", False),
     }
+    if scenarios.get("holdout_hard_layouts", False):
+        from eval.worlds import load_suite
+
+        options["excluded_layouts"] = {world.scenario.agent_starts for world in load_suite("hard")}
+    return options
 
 
 def diagnostic_salvage_loss(

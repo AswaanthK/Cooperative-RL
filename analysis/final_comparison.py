@@ -14,7 +14,9 @@ import yaml
 from analysis.aggregate import BOOTSTRAP_SAMPLES, _stats, aggregate_runs
 from analysis.curriculum_pilot import trajectory_counts
 from eval.worlds import load_suite
-from scripts.comparison import CONDITIONS, EVAL_SEED, WORLD_SUITE, assignments, digest, load_plan, run_config
+from scripts.comparison import (
+    CONDITIONS, EVAL_SEED, WORLD_SUITE, assignments, demonstration_config, digest, load_plan, run_config,
+)
 
 GUARDRAIL = -0.05
 METRICS = {
@@ -26,6 +28,7 @@ METRICS = {
     "return": ("Team return", False),
 }
 LABELS = {"uniform": "U", "p": "P", "method": "Method", "ablation": "Ablation"}
+GATES = {"H-F-A": "Gate A sealed", "H-F-B": "Gate B sealed"}
 
 
 def read_json(path: Path) -> dict:
@@ -44,22 +47,49 @@ def verify_trajectory(run: Path) -> int:
     return sum(group["episodes"] for group in counts.values())
 
 
+def training_cost(run: Path, plan: dict, condition: str, seed: int) -> dict:
+    budget = plan["config"]["total_joint_steps"]
+    expected_demo = demonstration_config(plan, condition, seed)
+    if expected_demo is not None:
+        root = run / "demonstration"
+        config = read_json(root / "config.json")
+        if any(config[key] != value for key, value in expected_demo.items()):
+            raise ValueError(f"{run.name}: demonstration configuration differs from plan")
+        rows = [json.loads(line) for line in (root / "metrics.jsonl").read_text(encoding="utf-8").splitlines()]
+        if [row["epoch"] for row in rows] != list(range(1, config["epochs"] + 1)):
+            raise ValueError(f"{run.name}: demonstration training did not finish")
+        expert, probes = config["demonstration_steps"], rows[-1]["validation_steps"]
+        if not 0 < expert + probes <= budget:
+            raise ValueError(f"{run.name}: demonstration decisions and validation exceeded the budget")
+        return {"expert_steps": expert, "probe_steps": probes, "rollout_steps": 0,
+                "joint_steps": expert + probes, "demonstration_epochs": config["epochs"]}
+    config = yaml.safe_load((run / "config.yaml").read_text(encoding="utf-8"))
+    if config != run_config(plan, condition, seed):
+        raise ValueError(f"{run.name}: actual training configuration differs from plan")
+    rows = [json.loads(line) for line in (run / "metrics.jsonl").read_text(encoding="utf-8").splitlines()]
+    if not rows or rows[-1]["joint_steps"] < budget or any(row["joint_steps"] >= budget for row in rows[:-1]):
+        raise ValueError(f"{run.name}: training did not stop at the planned step budget")
+    last = rows[-1]
+    probes = last.get("probe_steps", 0)
+    cost = {"expert_steps": 0, "probe_steps": probes,
+            "rollout_steps": last["joint_steps"] - probes, "joint_steps": last["joint_steps"]}
+    if condition == "p":
+        cost["sampling_cap"] = last["teacher_sampling_cap"]
+        cost["sampling_ranges"] = {
+            key: [min(row[key] for row in rows), max(row[key] for row in rows)]
+            for key in last if key.startswith("teacher_p_")
+        }
+    return cost
+
+
 def load_run(run: Path, plan: dict, plan_sha256: str, condition: str, seed: int) -> dict:
     receipt = read_json(run / "complete.json")
     if receipt["plan_sha256"] != plan_sha256:
         raise ValueError(f"{run.name}: run belongs to a different plan")
-    for name in ("checkpoint.pt", "eval.json", "final.jsonl"):
-        if digest(run / name) != receipt["files"][name]:
+    for name, expected in receipt["files"].items():
+        if digest(run / name) != expected:
             raise ValueError(f"{run.name}: {name} differs from the verified result")
-    config = yaml.safe_load((run / "config.yaml").read_text(encoding="utf-8"))
-    if config != run_config(plan, condition, seed):
-        raise ValueError(f"{run.name}: actual training configuration differs from plan")
-    with (run / "metrics.jsonl").open(encoding="utf-8") as stream:
-        rows = [json.loads(line) for line in stream]
-    budget = config["total_joint_steps"]
-    if not rows or rows[-1]["joint_steps"] < budget or any(row["joint_steps"] >= budget for row in rows[:-1]):
-        raise ValueError(f"{run.name}: training did not stop at the planned step budget")
-    last = rows[-1]
+    costs = training_cost(run, plan, condition, seed)
 
     evaluation = read_json(run / "eval.json")
     episodes = evaluation["episodes"]
@@ -74,15 +104,10 @@ def load_run(run: Path, plan: dict, plan_sha256: str, condition: str, seed: int)
             not all(math.isfinite(metrics[key]) for key in METRICS)):
         raise ValueError(f"{run.name}: incomplete or inconsistent evaluation metrics")
 
-    record = {"seed": seed, "sampler": config["sampler"], "joint_steps": last["joint_steps"],
-              "probe_steps": last.get("probe_steps", 0), "rescues": rescues, "metrics": metrics}
-    if condition == "p":
-        record["sampling_cap"] = last["teacher_sampling_cap"]
-        record["sampling_ranges"] = {
-            key: [min(row[key] for row in rows), max(row[key] for row in rows)]
-            for key in last if key.startswith("teacher_p_")
-        }
-    return record
+    gate_rescues = {gate: sum(ep["full_completion"] for ep in feasible if ep["scenario"] == gate)
+                    for gate in GATES}
+    return {"seed": seed, "sampler": plan["conditions"][condition], **costs, "rescues": rescues,
+            "gate_rescues": gate_rescues, "metrics": metrics}
 
 
 def paired_differences(method: list[dict], comparison: list[dict], *, samples: int, seed: int) -> dict:
@@ -138,8 +163,17 @@ def build_report(plan_path: Path, runs_root: Path, *, samples: int, seed: int) -
         other: paired_differences(method_runs, results[other]["runs"], samples=samples, seed=seed)
         for other in ("uniform", "p", "ablation")
     }
+    gate_deltas = {
+        gate: {
+            other: asdict(_stats([(
+                method["gate_rescues"][gate] - baseline["gate_rescues"][gate]
+            ) / 30 for method, baseline in zip(method_runs, results[other]["runs"], strict=True)],
+                np.random.default_rng(seed), samples))
+            for other in ("uniform", "p", "ablation")
+        } for gate in GATES
+    }
     return {"plan": plan, "plan_sha256": plan_sha256, "bootstrap": {"samples": samples, "seed": seed},
-            "conditions": results, "method_minus": comparisons,
+            "conditions": results, "method_minus": comparisons, "method_minus_by_gate": gate_deltas,
             "guardrail": guardrail(method_runs, comparisons["uniform"]["feasible_completion"])}
 
 
@@ -150,10 +184,23 @@ def markdown(report: dict) -> str:
     lines = [f"# {title}", ""]
     if plan["mode"] == "smoke":
         lines += ["These short runs exercise the comparison and reporting pipeline.", ""]
+    planned_steps = plan["config"]["total_joint_steps"]
+    if "demonstrations" in plan:
+        lines += [
+            f"The common interaction ceiling was {planned_steps:,} steps per seed. U and P ran PPO to the ceiling, "
+            "with the final rollout and any due probe finishing in full. Method and Ablation finished their fixed "
+            "demonstration schedule within the ceiling. Repeated supervised epochs reused the same expert data.",
+            "",
+            "The method used equal action weights. The ablation removed the direct loss on demonstrated RESCUE "
+            "actions while retaining all trajectories and the other action and status supervision.",
+            "",
+        ]
+    else:
+        lines += [f"The requested budget was {planned_steps:,} charged joint steps per run.", ""]
     lines += [
-        f"Five matched training seeds per condition used {plan['config']['total_joint_steps']:,} requested charged "
-        f"joint steps each and 90 frozen hard worlds at tick zero. Each table cell reports the mean, sample SD, "
-        f"and 95% percentile interval from {report['bootstrap']['samples']:,} seed bootstrap draws.",
+        "Each condition used five matched seeds and the same 90 hard worlds at tick zero. "
+        f"The tables report sample SD and 95% percentile intervals from {report['bootstrap']['samples']:,} "
+        "bootstrap draws of training seeds.",
         "",
         "| Metric | U | P | Method | Ablation |",
         "|---|---:|---:|---:|---:|",
@@ -166,6 +213,16 @@ def markdown(report: dict) -> str:
             lower, upper = stats["ci95"]
             cells.append(f"{scale * stats['mean']:.2f}{unit} ± {scale * stats['std']:.2f} "
                          f"[{scale * lower:.2f}, {scale * upper:.2f}]")
+        lines.append("| " + " | ".join([label, *cells]) + " |")
+
+    lines += ["", "| Feasible rescue completion by gate | U | P | Method | Ablation |",
+              "|---|---:|---:|---:|---:|"]
+    for gate, label in GATES.items():
+        cells = []
+        for condition in CONDITIONS:
+            stats = results[condition]["by_scenario"][gate]["feasible_completion"]
+            lower, upper = stats["ci95"]
+            cells.append(f"{stats['mean']:.2%} [{lower:.2%}, {upper:.2%}]")
         lines.append("| " + " | ".join([label, *cells]) + " |")
 
     lines += ["", "| Paired difference | Δ infeasible salvage (pp), 95% CI | Δ feasible completion (pp), 95% CI |",
@@ -188,13 +245,15 @@ def markdown(report: dict) -> str:
         f"{check['method_rescue_seeds']} of 5 method seeds rescued at least one patient. "
         f"The method {salvage_verdict} the 95% infeasible salvage target across all seeds.",
         "",
-        "| Condition | Seed | Feasible rescues | Infeasible salvage | Charged steps | Probe steps |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Condition | Seed | A sealed | B sealed | Infeasible salvage | Expert steps | Student steps | Probe steps | Charged steps |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for condition in CONDITIONS:
         for run in results[condition]["runs"]:
-            lines.append(f"| {LABELS[condition]} | {run['seed']} | {run['rescues']}/60 | "
-                         f"{run['metrics']['infeasible_salvage']:.2%} | {run['joint_steps']:,} | {run['probe_steps']:,} |")
+            lines.append(f"| {LABELS[condition]} | {run['seed']} | {run['gate_rescues']['H-F-A']}/30 | "
+                         f"{run['gate_rescues']['H-F-B']}/30 | {run['metrics']['infeasible_salvage']:.2%} | "
+                         f"{run['expert_steps']:,} | {run['rollout_steps']:,} | "
+                         f"{run['probe_steps']:,} | {run['joint_steps']:,} |")
     lines += [
         "",
         "The intervals quantify variation between training seeds on the fixed suite. "
