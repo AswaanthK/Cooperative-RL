@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from analysis.publication_report import build_report, expected_jobs, main
+from analysis.publication_report import _verify_receipt, build_report, expected_jobs, main
 
 
 def _write(path, data):
@@ -77,6 +77,30 @@ def _study(root):
         result_digest = _write(job / "result.json", data)
         _write(job / "receipt.json", {"sha256": {"result.json": result_digest}})
     return manifest
+
+
+def test_final_checkpoint_package_still_verifies_the_final_weights(tmp_path):
+    result = tmp_path / "result.json"
+    policy = tmp_path / "runs" / "policy"
+    policy.mkdir(parents=True)
+    checkpoint = policy / "checkpoint.pt"
+    checkpoint.write_bytes(b"final actor")
+    periodic = policy / "checkpoint_000023130.pt"
+    _write(tmp_path / "receipt.json", {"sha256": {
+        "result.json": _write(result, {}),
+        "runs/policy/checkpoint.pt": hashlib.sha256(b"final actor").hexdigest(),
+        "runs/policy/checkpoint_000023130.pt": hashlib.sha256(b"intermediate actor").hexdigest(),
+    }})
+    with pytest.raises(FileNotFoundError):
+        _verify_receipt(result)
+    _verify_receipt(result, final_checkpoints_only=True)
+    periodic.write_bytes(b"incorrect actor")
+    with pytest.raises(ValueError, match="checkpoint_000023130"):
+        _verify_receipt(result, final_checkpoints_only=True)
+    periodic.write_bytes(b"intermediate actor")
+    checkpoint.write_bytes(b"incorrect actor")
+    with pytest.raises(ValueError, match="checkpoint.pt"):
+        _verify_receipt(result, final_checkpoints_only=True)
 
 
 def test_matched_intervals_and_improvement_gate(tmp_path):

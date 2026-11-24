@@ -2,3 +2,5 @@
 eval/worlds_hard.json text eol=lf
 docs/publication-study/manifest.json text eol=lf
 docs/publication-study/publication-results.* text eol=lf
+artifacts/paper/**/*.pt binary
+artifacts/paper/**/*.tar.gz binary

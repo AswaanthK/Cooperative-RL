@@ -274,4 +274,3 @@ The T50 rescue guardrail allows a 5-point feasible rescue drop relative to unifo
 | Faster scout imitation | 100 | 52/144 | 120/144 | 95.83% | 36,360 | 0 | 52,159 | 88,519 |
 | Faster scout imitation | 101 | 59/144 | 129/144 | 98.84% | 36,360 | 0 | 50,449 | 86,809 |
 | Faster scout imitation | 102 | 62/144 | 132/144 | 98.61% | 36,360 | 0 | 49,183 | 85,543 |
-

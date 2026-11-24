@@ -1,5 +1,7 @@
 # Learning to Fail Safely Together: 8x8 rescue + MAPPO baseline
 
+[Paper results, figures, and evaluated checkpoints](docs/paper/README.md)
+
 ```
 coop_rescue/        simulator (no RL code in here)
   config.py         ScenarioConfig, 8x8 fixture map, training-scenario sampler

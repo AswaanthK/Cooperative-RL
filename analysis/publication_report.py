@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from collections import defaultdict
 from dataclasses import asdict
 from pathlib import Path
@@ -69,14 +70,19 @@ def expected_jobs(manifest: dict) -> set[Slot]:
     )
 
 
-def _verify_receipt(path: Path) -> None:
+def _verify_receipt(path: Path, *, final_checkpoints_only: bool = False) -> None:
     files = _read_json(path.with_name("receipt.json"))["sha256"]
     if path.name not in files:
         raise ValueError(f"{path}: receipt must hash the result")
     directory = path.parent.resolve()
     for name, digest in files.items():
         artifact = (directory / name).resolve()
-        if not artifact.is_relative_to(directory) or _digest(artifact) != digest:
+        if not artifact.is_relative_to(directory):
+            raise ValueError(f"{path}: artifact is outside its job directory: {name}")
+        if (final_checkpoints_only and re.fullmatch(r"runs/policy/checkpoint_\d{9}\.pt", name)
+                and not artifact.exists()):
+            continue
+        if _digest(artifact) != digest:
             raise ValueError(f"{path}: artifact does not match receipt: {name}")
 
 
@@ -128,14 +134,15 @@ def _verify_episodes(path: Path, result: dict, manifest: dict, pair_metadata: di
                 raise ValueError(f"{path}: seal time or environment seed differs within a matched case: {key}")
 
 
-def load_results(root: Path, manifest: dict, digest: str, *, allow_partial: bool) -> dict[Slot, dict]:
+def load_results(root: Path, manifest: dict, digest: str, *, allow_partial: bool,
+                 final_checkpoints_only: bool = False) -> dict[Slot, dict]:
     expected = expected_jobs(manifest)
     runs = {}
     pair_metadata = {}
     for path in sorted((root / "jobs").rglob("result.json")):
         if allow_partial and not path.with_name("receipt.json").is_file():
             continue
-        _verify_receipt(path)
+        _verify_receipt(path, final_checkpoints_only=final_checkpoints_only)
         result = _read_json(path)
         slot = (result["phase"], result["condition"], result["seed"])
         if slot not in expected or slot in runs:
@@ -250,13 +257,15 @@ def _criterion(group: dict, comparison: dict, complete: bool) -> dict:
     return {"passes": all(checks.values()), "minimum_infeasible_salvage": min_salvage, "checks": checks}
 
 
-def build_report(root: Path, *, allow_partial: bool = False, samples: int = BOOTSTRAP_SAMPLES) -> dict:
+def build_report(root: Path, *, allow_partial: bool = False, samples: int = BOOTSTRAP_SAMPLES,
+                 final_checkpoints_only: bool = False) -> dict:
     if samples < 1:
         raise ValueError("bootstrap sample count must be positive")
     path = root / "manifest.json"
     digest = _digest(path)
     manifest = _read_json(path)
-    runs = load_results(root, manifest, digest, allow_partial=allow_partial)
+    runs = load_results(root, manifest, digest, allow_partial=allow_partial,
+                        final_checkpoints_only=final_checkpoints_only)
     rng = np.random.default_rng(0)
     grouped = _group_results(runs, rng, samples)
     final = grouped.get("confirmation", {})
@@ -445,7 +454,7 @@ def markdown(report: dict) -> str:
                 lines += [f"| {label} | {seed} | " + " | ".join(
                     [*rescues, _fmt(run["metrics"]["infeasible_salvage"]), *cost]) + " |"]
         lines.append("")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines).rstrip("\n") + "\n"
 
 
 def plot_figures(report: dict, out: Path) -> None:
@@ -521,11 +530,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("study_root", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--allow-partial", action="store_true", help="report finished jobs while the study runs")
+    parser.add_argument("--final-checkpoints-only", action="store_true",
+                        help="allow missing numbered PPO weights in the publication package")
     parser.add_argument("--tables-only", action="store_true", help="skip figure export on compute nodes")
     parser.add_argument("--bootstrap-samples", type=int, default=BOOTSTRAP_SAMPLES)
     args = parser.parse_args(argv)
     try:
-        report = build_report(args.study_root, allow_partial=args.allow_partial, samples=args.bootstrap_samples)
+        report = build_report(args.study_root, allow_partial=args.allow_partial, samples=args.bootstrap_samples,
+                              final_checkpoints_only=args.final_checkpoints_only)
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "publication-results.json").write_text(
             json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8",
