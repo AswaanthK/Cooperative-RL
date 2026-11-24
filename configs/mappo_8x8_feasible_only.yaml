@@ -1,0 +1,27 @@
+# Exp 1 (proposal condition F): identical to mappo_8x8.yaml except training uses feasible worlds only.
+seed: 0
+total_joint_steps: null   # joint-step budget (e.g. 2000000); when set it replaces `iterations`
+iterations: 2000          # x episodes_per_iter episodes (<=60 joint steps each); used if total_joint_steps is null
+episodes_per_iter: 32     # parallel episodes per rollout (proposal: 32 envs)
+lr: 0.0003
+gamma: 0.99
+gae_lambda: 0.95
+clip: 0.2
+entropy_coef: 0.01
+value_coef: 0.5
+max_grad_norm: 0.5
+ppo_epochs: 4
+num_minibatches: 4
+reward_scale: 0.1         # rewards are ~[-30, 50]; scaled for the critic
+status_coef: 0.10         # auxiliary evidence-relative status CE
+status_loss_on: commander # "commander" (report ticks only, as proposed) or "all"
+print_every: 10
+save_every: 100
+probe_every: 50000        # adaptive samplers only (e.g. --sampler teacher_d): charged joint steps between teacher probes
+scenarios:
+  p_infeasible: 0.0       # Exp 1 (proposal condition F): feasible worlds only; everything else matches the U baseline
+  seal_ticks: [12, 16]    # T28: hidden event time; both < timing bound 18 for every hidden-gate start
+  fire_intervals: [6]     # T29/T56: fast enough that waiting for gate evidence loses feasible rescues
+  randomize_commander: true
+  randomize_starts: true         # T27/T55: random starts, so MAPPO can't memorize 3 fixed worlds
+  hide_gates_at_start: true      # no gate visible at t=0: gate states must be scouted (matches eval "random" suite)

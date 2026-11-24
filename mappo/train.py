@@ -40,7 +40,40 @@ def compute_gae(b: Batch, gamma: float, lam: float, scale: float):
     return adv, adv + b.values
 
 
-def ppo_update(actor, critic, opt, b: Batch, cfg: dict):
+def file_sha256(stream) -> str:
+    """SHA-256 of an open binary file (hashlib.file_digest needs Python 3.11+)."""
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: stream.read(1 << 20), b""):
+        digest.update(chunk)
+    return digest.hexdigest()
+
+
+def demonstration_loss(actor, demos, generator: torch.Generator, episodes: int) -> torch.Tensor:
+    """Exp 2: cross-entropy to the scripted teacher's actions on a random batch of
+    recorded demonstration episodes (the same loss the imitation actor was fit with,
+    equal action weights plus 0.1 x evidence-status CE). The demonstrations are the
+    teacher's own trajectories, recorded once before training; no new expert queries."""
+    idx = torch.randint(demos.obs.shape[1], (episodes,), generator=generator)
+    obs = demos.obs[:, idx].flatten(1, 2)
+    mask = demos.mask[:, idx].flatten(1, 2)
+    actions = demos.action[:, idx].flatten(1, 2)
+    status = demos.status[:, idx].flatten(1, 2)
+    active = demos.active[:, idx].flatten(1, 2)
+    previous = torch.zeros((*obs.shape[:2], 4))
+    previous[..., 0] = 1  # UNCERTAIN, as at the start of every episode
+    hidden = actor.initial_state(obs.shape[1])
+    with torch.no_grad():  # approximate the autoregressive status feature, as in imitation
+        _, status_logits, _ = actor(obs, previous, mask, hidden)
+        previous[1:] = status_logits[:-1].softmax(-1)
+    logits, status_logits, _ = actor(obs, previous, mask, hidden)
+    return F.cross_entropy(logits[active], actions[active]) + 0.1 * F.cross_entropy(status_logits[active], status[active])
+
+
+def ppo_update(actor, critic, opt, b: Batch, cfg: dict, *, actor_frozen: bool = False,
+               demos=None, demo_coef: float = 0.0, demo_generator: torch.Generator | None = None):
+    """One PPO update. Exp 2 options (both off by default):
+    - actor_frozen: critic warm-up; only the value loss is optimized, the actor is untouched.
+    - demos/demo_coef: add demo_coef x demonstration_loss to every minibatch."""
     adv, ret = compute_gae(b, cfg["gamma"], cfg["gae_lambda"], cfg["reward_scale"])
     T, B = b.rewards.shape
     D = b.obs.shape[-1]
@@ -57,6 +90,19 @@ def ppo_update(actor, critic, opt, b: Batch, cfg: dict):
         perm = torch.randperm(B)
         for mb in perm.chunk(cfg["num_minibatches"]):
             n = len(mb) * NA
+            if actor_frozen:
+                # Critic warm-up: fit the value function to the starting policy's returns
+                # without changing the policy (actor parameters get no gradient).
+                v = critic(st_in[:, mb].reshape(T, n, -1))
+                vw = b.valid[:, mb, None].expand(T, len(mb), NA).reshape(T, n)
+                v_loss = (((v - ret[:, mb].reshape(T, n)) ** 2) * vw).sum() / vw.sum().clamp(min=1)
+                opt.zero_grad()
+                (cfg["value_coef"] * v_loss).backward()
+                torch.nn.utils.clip_grad_norm_(critic.parameters(), cfg["max_grad_norm"])
+                opt.step()
+                stats.append(dict(pg_loss=0.0, v_loss=v_loss.item(), entropy=0.0, status_ce=0.0,
+                                  approx_kl=0.0, demo_loss=0.0))
+                continue
             obs = b.obs[:, mb].reshape(T, n, D)
             ps = b.prev_status[:, mb].reshape(T, n, 4)
             mk = b.mask[:, mb].reshape(T, n, NUM_ACTIONS)
@@ -81,14 +127,41 @@ def ppo_update(actor, critic, opt, b: Batch, cfg: dict):
             aux = (ce * aw.reshape(-1)).sum() / aw.sum().clamp(min=1)
 
             loss = pg_loss + cfg["value_coef"] * v_loss - cfg["entropy_coef"] * ent + cfg["status_coef"] * aux
+            demo_loss = torch.zeros(())
+            if demos is not None and demo_coef > 0:
+                demo_loss = demonstration_loss(actor, demos, demo_generator, cfg["demonstrations"]["episodes_per_minibatch"])
+                loss = loss + demo_coef * demo_loss
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(list(actor.parameters()) + list(critic.parameters()), cfg["max_grad_norm"])
             opt.step()
             with torch.no_grad():
                 kl = (((ratio - 1) - torch.log(ratio)) * w).sum() / denom
-            stats.append(dict(pg_loss=pg_loss.item(), v_loss=v_loss.item(), entropy=ent.item(), status_ce=aux.item(), approx_kl=kl.item()))
+            stats.append(dict(pg_loss=pg_loss.item(), v_loss=v_loss.item(), entropy=ent.item(), status_ce=aux.item(),
+                              approx_kl=kl.item(), demo_loss=demo_loss.item()))
     return {k: float(np.mean([s[k] for s in stats])) for k in stats[0]}
+
+
+def demonstration_coef(demo_cfg: dict, steps_since_warmup: int) -> float:
+    """Linear decay from coef_start to coef_end over decay_steps rollout steps after warm-up."""
+    frac = min(1.0, max(0, steps_since_warmup) / max(1, int(demo_cfg["decay_steps"])))
+    return float(demo_cfg["coef_start"] + (demo_cfg["coef_end"] - demo_cfg["coef_start"]) * frac)
+
+
+def load_demonstrations(demo_cfg: dict):
+    """Record the scripted teacher on the publication study's training worlds.
+
+    These are the same worlds and teacher the starting imitation actor was fit on,
+    so the demonstration loss adds no new expert data."""
+    from baselines.faster_scout import FasterScoutRulePolicy
+    from baselines.scout_rule import ScoutRulePolicy
+    from eval.publication_worlds import suite_worlds
+    from mappo.demonstration import record_demonstrations
+
+    manifest = json.loads(Path(demo_cfg["manifest"]).read_text(encoding="utf-8"))
+    worlds = list(suite_worlds(manifest["start_groups"], "training"))
+    teacher = {"faster_scout": FasterScoutRulePolicy, "scout": ScoutRulePolicy}[demo_cfg["teacher"]]()
+    return record_demonstrations(worlds, teacher)
 
 
 def budget_reached(it: int, steps: int, cfg: dict) -> bool:
@@ -107,7 +180,7 @@ def load_initial_actor(actor: Actor, setup: dict) -> tuple[int, int]:
     """Initialize policy weights and preserve the provenance of their data."""
     path = Path(setup["checkpoint"])
     with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != setup["sha256"]:
+        if file_sha256(stream) != setup["sha256"]:
             raise ValueError("initial actor checkpoint does not match its planned hash")
         stream.seek(0)
         checkpoint = torch.load(stream, map_location="cpu", weights_only=True)
@@ -199,6 +272,14 @@ def main(argv=None):
         except (OSError, KeyError, TypeError, ValueError, RuntimeError) as error:
             ap.error(f"cannot initialize actor: {error}")
     opt = torch.optim.Adam(list(actor.parameters()) + list(critic.parameters()), lr=cfg["lr"], eps=1e-5)
+    # Exp 2 (both off unless configured): critic warm-up and a decaying demonstration loss.
+    critic_warmup_steps = int(cfg.get("critic_warmup_steps", 0))
+    demos = demo_generator = None
+    demo_cfg = cfg.get("demonstrations")
+    if demo_cfg is not None:
+        demos = load_demonstrations(demo_cfg)
+        demo_generator = torch.Generator().manual_seed(int(cfg["seed"]))
+        print(f"recorded {demos.obs.shape[1]} demonstration episodes ({demos.joint_steps} joint steps)", flush=True)
     steps = initialization_charge
     rollout_steps = 0
     # Adaptive samplers carry fixed probe episodes. Probing costs joint steps,
@@ -218,7 +299,12 @@ def main(argv=None):
         rollout_steps += collected_steps
         steps += collected_steps
         t1 = time.time()
-        upd = ppo_update(actor, critic, opt, batch, cfg)
+        actor_frozen = rollout_steps <= critic_warmup_steps
+        demo_coef = demonstration_coef(demo_cfg, rollout_steps - critic_warmup_steps) if demos is not None else 0.0
+        upd = ppo_update(actor, critic, opt, batch, cfg, actor_frozen=actor_frozen,
+                         demos=demos, demo_coef=demo_coef, demo_generator=demo_generator)
+        if critic_warmup_steps or demos is not None:
+            upd.update(actor_frozen=actor_frozen, demo_coef=demo_coef)
         teacher = {}
         probe_details = {}
         checkpoint_saved = checkpoint_restored = False

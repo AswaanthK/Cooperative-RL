@@ -1,0 +1,222 @@
+{
+  "F (feasible only)": [
+    {
+      "seed": 0,
+      "run": "exp1_fonly_s0",
+      "checkpoint": "checkpoint_000494646.pt",
+      "eval_hard": {
+        "feasible_completion": 0.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "return": 29.734999999999992,
+        "unsupported_infeasible": 0.0,
+        "diagnosis_recall_I": 0.0
+      },
+      "training": {
+        "iterations": 2900,
+        "final_steps": 494646,
+        "max_train_feasible_completion": 0.0,
+        "train_rescues_any": 0,
+        "lock_in_steps": 8244,
+        "pickup_rescue_action_share_first10": 0.004777443215314978,
+        "pickup_rescue_action_share_last10": 0.0,
+        "episode_ticks_last10": 5.1875,
+        "return_last10": 29.740625
+      },
+      "final_policy_milestones_F": {
+        "feasible_worlds": 60,
+        "kit_pickup": 0,
+        "treatment_started": 0,
+        "patient_carried": 0,
+        "patient_sheltered": 0
+      }
+    },
+    {
+      "seed": 1,
+      "run": "exp1_fonly_s1",
+      "checkpoint": "checkpoint_000493901.pt",
+      "eval_hard": {
+        "feasible_completion": 0.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "return": 29.734999999999992,
+        "unsupported_infeasible": 0.0,
+        "diagnosis_recall_I": 0.0
+      },
+      "training": {
+        "iterations": 2900,
+        "final_steps": 493901,
+        "max_train_feasible_completion": 0.0,
+        "train_rescues_any": 0,
+        "lock_in_steps": 9239,
+        "pickup_rescue_action_share_first10": 0.004389902307896952,
+        "pickup_rescue_action_share_last10": 0.0,
+        "episode_ticks_last10": 5.215625,
+        "return_last10": 29.73921875
+      },
+      "final_policy_milestones_F": {
+        "feasible_worlds": 60,
+        "kit_pickup": 0,
+        "treatment_started": 0,
+        "patient_carried": 0,
+        "patient_sheltered": 0
+      }
+    },
+    {
+      "seed": 2,
+      "run": "exp1_fonly_s2",
+      "checkpoint": "checkpoint_000495457.pt",
+      "eval_hard": {
+        "feasible_completion": 0.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "return": 29.734999999999992,
+        "unsupported_infeasible": 0.0,
+        "diagnosis_recall_I": 0.0
+      },
+      "training": {
+        "iterations": 2900,
+        "final_steps": 495457,
+        "max_train_feasible_completion": 0.0,
+        "train_rescues_any": 0,
+        "lock_in_steps": 387054,
+        "pickup_rescue_action_share_first10": 0.005888012655486588,
+        "pickup_rescue_action_share_last10": 0.0,
+        "episode_ticks_last10": 5.271875,
+        "return_last10": 29.736406249999998
+      },
+      "final_policy_milestones_F": {
+        "feasible_worlds": 60,
+        "kit_pickup": 0,
+        "treatment_started": 0,
+        "patient_carried": 0,
+        "patient_sheltered": 0
+      }
+    }
+  ],
+  "U (50/50 mix)": [
+    {
+      "seed": 0,
+      "run": "exp1_uniform_s0",
+      "checkpoint": "checkpoint_000025322.pt",
+      "eval_hard": {
+        "feasible_completion": 0.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "return": 29.734999999999992,
+        "unsupported_infeasible": 0.0,
+        "diagnosis_recall_I": 0.0
+      },
+      "training": {
+        "iterations": 100,
+        "final_steps": 25322,
+        "max_train_feasible_completion": 0.0,
+        "train_rescues_any": 0,
+        "lock_in_steps": 10762,
+        "pickup_rescue_action_share_first10": 0.004465266275742113,
+        "pickup_rescue_action_share_last10": 0.0,
+        "episode_ticks_last10": 5.26875,
+        "return_last10": 29.736562499999998
+      },
+      "final_policy_milestones_F": {
+        "feasible_worlds": 60,
+        "kit_pickup": 0,
+        "treatment_started": 0,
+        "patient_carried": 0,
+        "patient_sheltered": 0
+      }
+    },
+    {
+      "seed": 1,
+      "run": "exp1_uniform_s1",
+      "checkpoint": "checkpoint_000023756.pt",
+      "eval_hard": {
+        "feasible_completion": 0.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "return": 29.734999999999992,
+        "unsupported_infeasible": 0.0,
+        "diagnosis_recall_I": 0.0
+      },
+      "training": {
+        "iterations": 100,
+        "final_steps": 23756,
+        "max_train_feasible_completion": 0.0,
+        "train_rescues_any": 0,
+        "lock_in_steps": 9219,
+        "pickup_rescue_action_share_first10": 0.003999663273422611,
+        "pickup_rescue_action_share_last10": 0.0,
+        "episode_ticks_last10": 5.25,
+        "return_last10": 29.737468749999994
+      },
+      "final_policy_milestones_F": {
+        "feasible_worlds": 60,
+        "kit_pickup": 0,
+        "treatment_started": 0,
+        "patient_carried": 0,
+        "patient_sheltered": 0
+      }
+    },
+    {
+      "seed": 2,
+      "run": "exp1_uniform_s2",
+      "checkpoint": "checkpoint_000023947.pt",
+      "eval_hard": {
+        "feasible_completion": 0.0,
+        "infeasible_salvage": 1.0,
+        "mobile_deaths": 0.0,
+        "return": 29.734999999999992,
+        "unsupported_infeasible": 0.0,
+        "diagnosis_recall_I": 0.0
+      },
+      "training": {
+        "iterations": 100,
+        "final_steps": 23947,
+        "max_train_feasible_completion": 0.0,
+        "train_rescues_any": 0,
+        "lock_in_steps": 9193,
+        "pickup_rescue_action_share_first10": 0.004742390245522315,
+        "pickup_rescue_action_share_last10": 0.0,
+        "episode_ticks_last10": 5.19375,
+        "return_last10": 29.740312499999995
+      },
+      "final_policy_milestones_F": {
+        "feasible_worlds": 60,
+        "kit_pickup": 0,
+        "treatment_started": 0,
+        "patient_carried": 0,
+        "patient_sheltered": 0
+      }
+    }
+  ],
+  "exploration_baseline": {
+    "untrained_s0": {
+      "feasible_worlds": 600,
+      "kit_pickup": 229,
+      "treatment_started": 0,
+      "patient_carried": 0,
+      "patient_sheltered": 0
+    },
+    "untrained_s1": {
+      "feasible_worlds": 600,
+      "kit_pickup": 229,
+      "treatment_started": 0,
+      "patient_carried": 0,
+      "patient_sheltered": 0
+    },
+    "untrained_s2": {
+      "feasible_worlds": 600,
+      "kit_pickup": 230,
+      "treatment_started": 0,
+      "patient_carried": 0,
+      "patient_sheltered": 0
+    },
+    "uniform_random": {
+      "feasible_worlds": 600,
+      "kit_pickup": 242,
+      "treatment_started": 0,
+      "patient_carried": 0,
+      "patient_sheltered": 0
+    }
+  }
+}
