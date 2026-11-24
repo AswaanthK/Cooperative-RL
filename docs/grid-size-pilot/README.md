@@ -28,7 +28,7 @@ For seed 500 and the matched late Gate A case `start-08-0-s16-c0`, the 8×8 acto
 
 ## Reproduce
 
-The archive includes the six completed checkpoints, scores, training metrics, and the exact protocol. Its Git bundle starts from paper-package commit `8626ccb`. Set `PYTHONHASHSEED=0`. Use the source revision named in the protocol for the fits. Use `RUN` for a new results directory and `PROTOCOL` for the frozen JSON path.
+The [results archive](../../artifacts/grid-size-pilot/grid-size-pilot-results.tar.gz) includes the six completed checkpoints, scores, training metrics, and the exact protocol. The [archive checksum](../../artifacts/grid-size-pilot/grid-size-pilot-results.tar.gz.sha256) verifies the download. Its Git bundle starts from paper-package commit `8626ccb`. Set `PYTHONHASHSEED=0`. Use the source revision named in the protocol for the fits. Use `RUN` for a new results directory and `PROTOCOL` for the frozen JSON path.
 
 ```sh
 export PYTHONHASHSEED=0
