@@ -392,7 +392,7 @@ sampler_options:
   teacher_p:
     sampling_cap: 0.8
 demonstrations:
-  manifest: docs\publication-study\manifest.json
+  manifest: docs/publication-study/manifest.json
   teacher: faster_scout
   coef_start: 1.0
   coef_end: 0.1

@@ -1,0 +1,74 @@
+{
+  "checkpoint": "runs/exp4_demo_varied_long_s204/checkpoint.pt",
+  "publication": {
+    "nominal": {
+      "feasible_rescue": 0.27314814814814814,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.5462962962962963,
+      "infeasible_salvage": 0.9953703703703703,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 32.231172839506165,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.03935185185185185,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.0787037037037037,
+      "infeasible_salvage": 0.7669753086419753,
+      "mobile_deaths_per_episode": 0.06481481481481481,
+      "return": 21.475679012345687,
+      "episodes": 648
+    }
+  },
+  "layouts": {
+    "nominal": {
+      "feasible_rescue": 0.27314814814814814,
+      "infeasible_salvage": 0.9953703703703703,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 32.231172839506165,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.03935185185185185,
+      "infeasible_salvage": 0.7669753086419753,
+      "mobile_deaths_per_episode": 0.06481481481481481,
+      "return": 21.475679012345687,
+      "episodes": 648
+    },
+    "lower_kit": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 0.9737654320987654,
+      "mobile_deaths_per_episode": 0.07407407407407407,
+      "return": 25.172515432098777,
+      "episodes": 648
+    },
+    "upper_kit": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.71574074074101,
+      "episodes": 648
+    },
+    "upper_kit_far_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.715740740740998,
+      "episodes": 648
+    },
+    "lower_kit_north_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.715740740740998,
+      "episodes": 648
+    },
+    "center_kit_south_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.715277777778034,
+      "episodes": 648
+    }
+  }
+}

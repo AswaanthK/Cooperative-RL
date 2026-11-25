@@ -43,20 +43,20 @@ CONDITIONS = {
     "ours": {
         "lr": 0.0001,
         "critic_warmup_steps": 50_000,
-        "demonstrations": {"manifest": str(MANIFEST), "teacher": "faster_scout", "coef_start": 1.0,
+        "demonstrations": {"manifest": MANIFEST.as_posix(), "teacher": "faster_scout", "coef_start": 1.0,
                            "coef_end": 0.1, "decay_steps": 150_000, "episodes_per_minibatch": 8},
     },
     # Ablations: each keeps one of the two ingredients of "ours".
     "warmup_only": {"lr": 0.0001, "critic_warmup_steps": 50_000},
     "demo_only": {
         "lr": 0.0001,
-        "demonstrations": {"manifest": str(MANIFEST), "teacher": "faster_scout", "coef_start": 1.0,
+        "demonstrations": {"manifest": MANIFEST.as_posix(), "teacher": "faster_scout", "coef_start": 1.0,
                            "coef_end": 0.1, "decay_steps": 150_000, "episodes_per_minibatch": 8},
     },
     # Longer run of the most stable condition: does RL eventually improve on imitation?
     "demo_only_long": {
         "lr": 0.0001, "total_joint_steps": 1_000_000, "save_every": 50,
-        "demonstrations": {"manifest": str(MANIFEST), "teacher": "faster_scout", "coef_start": 1.0,
+        "demonstrations": {"manifest": MANIFEST.as_posix(), "teacher": "faster_scout", "coef_start": 1.0,
                            "coef_end": 0.1, "decay_steps": 150_000, "episodes_per_minibatch": 8},
     },
 }

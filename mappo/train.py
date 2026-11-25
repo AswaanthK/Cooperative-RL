@@ -70,10 +70,13 @@ def demonstration_loss(actor, demos, generator: torch.Generator, episodes: int) 
 
 
 def ppo_update(actor, critic, opt, b: Batch, cfg: dict, *, actor_frozen: bool = False,
-               demos=None, demo_coef: float = 0.0, demo_generator: torch.Generator | None = None):
-    """One PPO update. Exp 2 options (both off by default):
+               demos=None, demo_coef: float = 0.0, demo_generator: torch.Generator | None = None,
+               coach_coef: float = 0.0):
+    """One PPO update. Exp 2/3 options (all off by default):
     - actor_frozen: critic warm-up; only the value loss is optimized, the actor is untouched.
-    - demos/demo_coef: add demo_coef x demonstration_loss to every minibatch."""
+    - demos/demo_coef: add demo_coef x demonstration_loss to every minibatch.
+    - coach_coef: add coach_coef x cross-entropy to the online coach's labels on the
+      student's own states (needs a batch collected with a coach; DAgger-style)."""
     adv, ret = compute_gae(b, cfg["gamma"], cfg["gae_lambda"], cfg["reward_scale"])
     T, B = b.rewards.shape
     D = b.obs.shape[-1]
@@ -101,7 +104,7 @@ def ppo_update(actor, critic, opt, b: Batch, cfg: dict, *, actor_frozen: bool = 
                 torch.nn.utils.clip_grad_norm_(critic.parameters(), cfg["max_grad_norm"])
                 opt.step()
                 stats.append(dict(pg_loss=0.0, v_loss=v_loss.item(), entropy=0.0, status_ce=0.0,
-                                  approx_kl=0.0, demo_loss=0.0))
+                                  approx_kl=0.0, demo_loss=0.0, coach_loss=0.0, coach_agreement=float("nan")))
                 continue
             obs = b.obs[:, mb].reshape(T, n, D)
             ps = b.prev_status[:, mb].reshape(T, n, 4)
@@ -131,6 +134,17 @@ def ppo_update(actor, critic, opt, b: Batch, cfg: dict, *, actor_frozen: bool = 
             if demos is not None and demo_coef > 0:
                 demo_loss = demonstration_loss(actor, demos, demo_generator, cfg["demonstrations"]["episodes_per_minibatch"])
                 loss = loss + demo_coef * demo_loss
+            coach_loss, agreement = torch.zeros(()), float("nan")
+            if b.coach_actions is not None:
+                cw = w * b.coach_valid[:, mb].reshape(T, n)  # acting agents with a legal coach label
+                labels = b.coach_actions[:, mb].reshape(T, n)
+                ce_coach = F.cross_entropy(logits.reshape(T * n, -1), labels.reshape(-1), reduction="none").reshape(T, n)
+                ce_coach = ce_coach.masked_fill(cw == 0, 0.0)  # padded rows can have masked (-1e9) labels
+                coach_loss = ce_coach.sum() / cw.sum().clamp(min=1)
+                if coach_coef > 0:
+                    loss = loss + coach_coef * coach_loss
+                with torch.no_grad():  # how often the sampled student action matched the coach
+                    agreement = (((act == labels).float() * cw).sum() / cw.sum().clamp(min=1)).item()
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(list(actor.parameters()) + list(critic.parameters()), cfg["max_grad_norm"])
@@ -138,8 +152,77 @@ def ppo_update(actor, critic, opt, b: Batch, cfg: dict, *, actor_frozen: bool = 
             with torch.no_grad():
                 kl = (((ratio - 1) - torch.log(ratio)) * w).sum() / denom
             stats.append(dict(pg_loss=pg_loss.item(), v_loss=v_loss.item(), entropy=ent.item(), status_ce=aux.item(),
-                              approx_kl=kl.item(), demo_loss=demo_loss.item()))
-    return {k: float(np.mean([s[k] for s in stats])) for k in stats[0]}
+                              approx_kl=kl.item(), demo_loss=demo_loss.item(), coach_loss=coach_loss.item(),
+                              coach_agreement=agreement))
+    means = {k: float(np.mean([s[k] for s in stats])) for k in stats[0]}
+    # coach_agreement is undefined without a coach: omit it rather than report NaN.
+    return {k: v for k, v in means.items() if not (k == "coach_agreement" and np.isnan(v))}
+
+
+class SelfImitationBuffer:
+    """Exp 4 (off unless configured): self-imitation learning (Oh et al., 2018).
+
+    Keeps the student's most recent episodes with each step's discounted
+    return-to-go (in the critic's scaled reward units). The update imitates past
+    actions only where that return beat the current value estimate, (G - V)+, so
+    it reinforces the student's own better-than-expected behaviour."""
+
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.episodes: list[dict[str, torch.Tensor]] = []
+
+    def add(self, b: Batch, gamma: float, scale: float) -> None:
+        for e in range(b.rewards.shape[1]):
+            length = int(b.valid[:, e].sum().item())
+            if length == 0:
+                continue
+            rewards = b.rewards[:length, e] * scale
+            returns = torch.zeros(length)
+            running = 0.0
+            for t in reversed(range(length)):
+                running = float(rewards[t]) + gamma * running
+                returns[t] = running
+            self.episodes.append({
+                "obs": b.obs[:length, e], "prev_status": b.prev_status[:length, e], "mask": b.mask[:length, e],
+                "actions": b.actions[:length, e], "active": b.active[:length, e], "state": b.state[:length, e],
+                "returns": returns,
+            })
+        del self.episodes[:max(0, len(self.episodes) - self.capacity)]
+
+    def sample(self, k: int, generator: torch.Generator) -> dict[str, torch.Tensor]:
+        """k random episodes, zero-padded to a common length (padding has active = 0)."""
+        picks = [self.episodes[i] for i in torch.randint(len(self.episodes), (k,), generator=generator).tolist()]
+        length = max(ep["returns"].shape[0] for ep in picks)
+        out = {}
+        for key in picks[0]:
+            first = picks[0][key]
+            padded = torch.zeros((length, k, *first.shape[1:]), dtype=first.dtype)
+            for j, ep in enumerate(picks):
+                padded[:ep[key].shape[0], j] = ep[key]
+            out[key] = padded
+        out["mask"][..., 0] |= out["active"] == 0  # padded rows keep one legal action
+        return out
+
+
+def self_imitation_loss(actor, critic, sample: dict[str, torch.Tensor], beta_value: float):
+    """L = E[-log pi(a|s) (G - V)+] + beta * 1/2 E[((G - V)+)^2] over acting agents."""
+    L, k, na, d = sample["obs"].shape
+    n = k * na
+    logits, _, _ = actor(sample["obs"].reshape(L, n, d), sample["prev_status"].reshape(L, n, 4),
+                         sample["mask"].reshape(L, n, -1), actor.initial_state(n))
+    eye = torch.eye(na)
+    st_in = torch.cat([sample["state"][:, :, None].expand(L, k, na, -1), eye.expand(L, k, na, na)], -1)
+    values = critic(st_in.reshape(L, n, -1))
+    returns = sample["returns"][:, :, None].expand(L, k, na).reshape(L, n)
+    w = sample["active"].reshape(L, n)
+    gap = (returns - values).clamp(min=0) * w
+    ce = F.cross_entropy(logits.reshape(L * n, -1), sample["actions"].reshape(-1), reduction="none").reshape(L, n)
+    ce = ce.masked_fill(w == 0, 0.0)
+    denom = w.sum().clamp(min=1)
+    policy_loss = (ce * gap.detach()).sum() / denom
+    value_loss = 0.5 * (gap ** 2).sum() / denom
+    positive = ((gap > 0).float().sum() / denom).item()
+    return policy_loss + beta_value * value_loss, policy_loss.item(), positive
 
 
 def demonstration_coef(demo_cfg: dict, steps_since_warmup: int) -> float:
@@ -160,6 +243,12 @@ def load_demonstrations(demo_cfg: dict):
 
     manifest = json.loads(Path(demo_cfg["manifest"]).read_text(encoding="utf-8"))
     worlds = list(suite_worlds(manifest["start_groups"], "training"))
+    if demo_cfg.get("varied_layouts", False):
+        # Same training worlds, rotated through the rescue follow-up's four training
+        # (kit, patient) placements; held-out test placements are never used.
+        from eval.rescue_followup import training_worlds
+
+        worlds = list(training_worlds(varied=True))
     teacher = {"faster_scout": FasterScoutRulePolicy, "scout": ScoutRulePolicy}[demo_cfg["teacher"]]()
     return record_demonstrations(worlds, teacher)
 
@@ -280,6 +369,20 @@ def main(argv=None):
         demos = load_demonstrations(demo_cfg)
         demo_generator = torch.Generator().manual_seed(int(cfg["seed"]))
         print(f"recorded {demos.obs.shape[1]} demonstration episodes ({demos.joint_steps} joint steps)", flush=True)
+    # Exp 3 (off unless configured): an online coach labels the student's own states.
+    coach_cfg = cfg.get("coach")
+    coach_factory = None
+    if coach_cfg is not None:
+        from baselines.faster_scout import FasterScoutRulePolicy
+        from baselines.scout_rule import ScoutRulePolicy
+
+        coach_factory = {"faster_scout": FasterScoutRulePolicy, "scout": ScoutRulePolicy}[coach_cfg["teacher"]]
+    # Exp 4 (off unless configured): self-imitation of the student's own better-than-expected steps.
+    sil_cfg = cfg.get("self_imitation")
+    sil_buffer = sil_generator = None
+    if sil_cfg is not None:
+        sil_buffer = SelfImitationBuffer(int(sil_cfg["buffer_episodes"]))
+        sil_generator = torch.Generator().manual_seed(int(cfg["seed"]) + 1)
     steps = initialization_charge
     rollout_steps = 0
     # Adaptive samplers carry fixed probe episodes. Probing costs joint steps,
@@ -294,17 +397,34 @@ def main(argv=None):
         it += 1
         t0 = time.time()
         scenarios = [sample_start(rng) for _ in range(cfg["episodes_per_iter"])]
-        batch = collect(actor, critic, scenarios, seed=int(rng.integers(1 << 30)))
+        batch = collect(actor, critic, scenarios, seed=int(rng.integers(1 << 30)), coach_factory=coach_factory)
         collected_steps = int(batch.valid.sum().item())
         rollout_steps += collected_steps
         steps += collected_steps
         t1 = time.time()
         actor_frozen = rollout_steps <= critic_warmup_steps
         demo_coef = demonstration_coef(demo_cfg, rollout_steps - critic_warmup_steps) if demos is not None else 0.0
+        coach_coef = demonstration_coef(coach_cfg, rollout_steps - critic_warmup_steps) if coach_cfg is not None else 0.0
         upd = ppo_update(actor, critic, opt, batch, cfg, actor_frozen=actor_frozen,
-                         demos=demos, demo_coef=demo_coef, demo_generator=demo_generator)
-        if critic_warmup_steps or demos is not None:
-            upd.update(actor_frozen=actor_frozen, demo_coef=demo_coef)
+                         demos=demos, demo_coef=demo_coef, demo_generator=demo_generator, coach_coef=coach_coef)
+        if critic_warmup_steps or demos is not None or coach_cfg is not None:
+            upd.update(actor_frozen=actor_frozen, demo_coef=demo_coef, coach_coef=coach_coef)
+        if sil_buffer is not None:
+            sil_buffer.add(batch, cfg["gamma"], cfg["reward_scale"])
+            sil_stats = []
+            if not actor_frozen:
+                params = list(actor.parameters()) + list(critic.parameters())
+                for _ in range(int(sil_cfg["updates_per_iter"])):
+                    sample = sil_buffer.sample(int(sil_cfg["episodes_per_update"]), sil_generator)
+                    loss, policy_part, positive = self_imitation_loss(actor, critic, sample, float(sil_cfg["beta_value"]))
+                    opt.zero_grad()
+                    (float(sil_cfg["coef"]) * loss).backward()
+                    torch.nn.utils.clip_grad_norm_(params, cfg["max_grad_norm"])
+                    opt.step()
+                    sil_stats.append((policy_part, positive))
+            upd.update(sil_loss=float(np.mean([s[0] for s in sil_stats])) if sil_stats else 0.0,
+                       sil_positive_fraction=float(np.mean([s[1] for s in sil_stats])) if sil_stats else float("nan"),
+                       sil_buffer_episodes=len(sil_buffer.episodes))
         teacher = {}
         probe_details = {}
         checkpoint_saved = checkpoint_restored = False

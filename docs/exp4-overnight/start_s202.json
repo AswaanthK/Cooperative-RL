@@ -1,0 +1,23 @@
+{
+  "checkpoint": "artifacts/paper/checkpoints/publication-study/confirmation/faster_scout_imitation_s202/checkpoint.pt",
+  "publication": {
+    "nominal": {
+      "feasible_rescue": 0.6944444444444444,
+      "gate_A_rescue": 0.4583333333333333,
+      "gate_B_rescue": 0.9305555555555556,
+      "infeasible_salvage": 0.9891975308641975,
+      "mobile_deaths_per_episode": 0.19290123456790123,
+      "return": 33.18649691358031,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.018518518518518517,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.037037037037037035,
+      "infeasible_salvage": 0.7191358024691358,
+      "mobile_deaths_per_episode": 0.10802469135802469,
+      "return": 12.196080246913539,
+      "episodes": 648
+    }
+  }
+}

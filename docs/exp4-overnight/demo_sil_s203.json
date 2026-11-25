@@ -1,0 +1,23 @@
+{
+  "checkpoint": "runs/exp4_demo_sil_s203/checkpoint.pt",
+  "publication": {
+    "nominal": {
+      "feasible_rescue": 0.7268518518518519,
+      "gate_A_rescue": 0.47685185185185186,
+      "gate_B_rescue": 0.9768518518518519,
+      "infeasible_salvage": 0.9922839506172839,
+      "mobile_deaths_per_episode": 0.1728395061728395,
+      "return": 34.13287037037039,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.2916666666666667,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.5833333333333334,
+      "infeasible_salvage": 0.6990740740740741,
+      "mobile_deaths_per_episode": 0.12345679012345678,
+      "return": 19.37885802469131,
+      "episodes": 648
+    }
+  }
+}

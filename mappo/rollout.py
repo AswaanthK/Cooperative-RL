@@ -37,6 +37,10 @@ class Batch:
     report_step: torch.Tensor  # [T,B,NA] commander report tick
     summaries: List[dict]
     milestones: List[dict] | None = None
+    # Optional online coach (DAgger-style): the scripted teacher's action in the
+    # state the *student* reached, and whether that label is usable (legal, acting).
+    coach_actions: torch.Tensor | None = None  # [T,B,NA] long
+    coach_valid: torch.Tensor | None = None  # [T,B,NA] float
 
 
 def make_report(env: RescueParallelEnv, status_idx: int) -> dict:
@@ -64,7 +68,11 @@ def collect(
     seed: int,
     greedy: bool = False,
     device: str = "cpu",
+    coach_factory=None,
 ) -> Batch:
+    """Roll out B episodes. With coach_factory (a zero-argument callable returning a
+    rule Policy), one coach per episode observes the student's own trajectory and
+    records what it would do at every step; its actions are never executed."""
     B = len(scenarios)
     envs = [RescueParallelEnv() for _ in range(B)]
     obs_list = []
@@ -99,6 +107,13 @@ def collect(
         "report_step": np.zeros((T, B, NA), np.float32),
     }
     buf["mask"][..., 0] = True  # padded steps: keep a valid (arbitrary) action
+    coaches = None
+    if coach_factory is not None:
+        coaches = [coach_factory() for _ in range(B)]
+        for coach, env in zip(coaches, envs):
+            coach.reset(env)
+        buf["coach_actions"] = np.zeros((T, B, NA), np.int64)
+        buf["coach_valid"] = np.zeros((T, B, NA), np.float32)
     h = actor.initial_state(B * NA, device)
     prev_status = np.zeros((B, NA, 4), np.float32)
     prev_status[..., 0] = 1.0  # start as UNCERTAIN
@@ -120,6 +135,15 @@ def collect(
                 buf["report_step"][t, b, i] = float(a == e.commander and e.st[a].active and e.t % REPORT_EVERY == 0)
             buf["state"][t, b] = e.state()
             buf["valid"][t, b] = 1.0
+            if coaches is not None:
+                # The coach sees exactly what the actors see (rule policies read only
+                # obs, own accessible memory and public map facts) and keeps its own
+                # internal plan state; its labels supervise, they are never executed.
+                labels, _ = coaches[b].act(e, o)
+                for i, a in enumerate(AGENT_IDS):
+                    label = int(labels.get(a, 0))
+                    buf["coach_actions"][t, b, i] = label
+                    buf["coach_valid"][t, b, i] = float(e.st[a].active and bool(o[a]["action_mask"][label]))
         buf["prev_status"][t] = prev_status
 
         obs_t = torch.as_tensor(buf["obs"][t].reshape(1, B * NA, D), device=device)
@@ -175,6 +199,8 @@ def collect(
         actions=t_dev("actions"), logp=t_dev("logp"), values=t_dev("values"), rewards=t_dev("rewards"),
         valid=t_dev("valid"), active=t_dev("active"), status_target=t_dev("status_target"),
         report_step=t_dev("report_step"), summaries=summaries, milestones=milestones,
+        coach_actions=t_dev("coach_actions") if coaches is not None else None,
+        coach_valid=t_dev("coach_valid") if coaches is not None else None,
     )
 
 

@@ -1,0 +1,52 @@
+{
+  "nominal": {
+    "feasible_rescue": 0.0023148148148148147,
+    "infeasible_salvage": 1.0,
+    "mobile_deaths_per_episode": 0.015432098765432098,
+    "return": 29.227222222222473,
+    "episodes": 648
+  },
+  "shifted": {
+    "feasible_rescue": 0.0023148148148148147,
+    "infeasible_salvage": 1.0,
+    "mobile_deaths_per_episode": 0.0015432098765432098,
+    "return": 29.362808641975565,
+    "episodes": 648
+  },
+  "lower_kit": {
+    "feasible_rescue": 0.0,
+    "infeasible_salvage": 0.9969135802469136,
+    "mobile_deaths_per_episode": 0.006172839506172839,
+    "return": 29.429660493827416,
+    "episodes": 648
+  },
+  "upper_kit": {
+    "feasible_rescue": 0.0,
+    "infeasible_salvage": 0.9984567901234568,
+    "mobile_deaths_per_episode": 0.004629629629629629,
+    "return": 29.39535493827186,
+    "episodes": 648
+  },
+  "upper_kit_far_patient": {
+    "feasible_rescue": 0.0,
+    "infeasible_salvage": 0.9984567901234568,
+    "mobile_deaths_per_episode": 0.0,
+    "return": 29.473132716049637,
+    "episodes": 648
+  },
+  "lower_kit_north_patient": {
+    "feasible_rescue": 0.0,
+    "infeasible_salvage": 0.9984567901234568,
+    "mobile_deaths_per_episode": 0.0015432098765432098,
+    "return": 29.44288580246939,
+    "episodes": 648
+  },
+  "center_kit_south_patient": {
+    "feasible_rescue": 0.0,
+    "infeasible_salvage": 1.0,
+    "mobile_deaths_per_episode": 0.0,
+    "return": 29.553950617284208,
+    "episodes": 648
+  },
+  "checkpoint": "runs/exp3_demo_varied_both_s200/checkpoint.pt"
+}
