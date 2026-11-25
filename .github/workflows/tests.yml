@@ -42,3 +42,6 @@ jobs:
           .venv/bin/python -m pip install -r requirements.txt
           .venv/bin/python -c "import torch; assert torch.version.cuda is None and torch.version.hip is None"
           .venv/bin/pytest -q
+      - name: Reproduce paper tables from the archived evidence
+        if: runner.os == 'Linux'
+        run: .venv/bin/python -m scripts.verify_paper_artifacts

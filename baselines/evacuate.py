@@ -25,12 +25,14 @@ class LocalView:
         self.carrying = bool(carrying)
 
         grid = vector[:grid_size].reshape(len(channels), VIEW, VIEW)
-        hazards = (grid[channels.index("fire")] > 0) | (grid[channels.index("gate_sealed")] > 0)
         radius = VIEW // 2
-        self.hazards = {
-            (self.pos[0] + int(r) - radius, self.pos[1] + int(c) - radius)
-            for r, c in zip(*hazards.nonzero())
-        }
+
+        def visible_cells(channel: str) -> set[Pos]:
+            return {(self.pos[0] + int(r) - radius, self.pos[1] + int(c) - radius)
+                    for r, c in zip(*grid[channels.index(channel)].nonzero())}
+
+        self.fire = visible_cells("fire")
+        self.hazards = self.fire | visible_cells("gate_sealed")
 
 
 def move_toward(

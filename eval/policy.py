@@ -14,7 +14,7 @@ memory via `env.accessible(agent)`, and public map facts. Never `cfg.seals`,
 """
 from __future__ import annotations
 
-from typing import Dict, Optional, Tuple
+from typing import Callable, Dict, Optional, Tuple
 
 import numpy as np
 import torch
@@ -132,7 +132,10 @@ class MappoPolicy(Policy):
         return make_report(env, int(status_logits[0, 0].argmax()))
 
 
-def run_episode(policy: Policy, scenario: ScenarioConfig, seed: int) -> RescueParallelEnv:
+def run_episode(
+    policy: Policy, scenario: ScenarioConfig, seed: int, *,
+    observe_step: Callable[[RescueParallelEnv], None] | None = None,
+) -> RescueParallelEnv:
     """Play one full episode (reset → ticks → final report) and return the
     finished env; read outcomes with `env.episode_summary()`."""
     env = RescueParallelEnv()
@@ -141,6 +144,8 @@ def run_episode(policy: Policy, scenario: ScenarioConfig, seed: int) -> RescuePa
     while not env.done:
         actions, report = policy.act(env, obs)
         obs, *_ = env.step(actions, report=report)
+        if observe_step is not None:
+            observe_step(env)
     if env.st[env.commander].alive:
         rep = policy.final_report(env, obs)
         if rep is not None:

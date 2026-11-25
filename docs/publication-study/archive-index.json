@@ -1,0 +1,507 @@
+{
+  "source_revision": "00341d0155af69b92abadf364140ac039579ab35",
+  "manifest_sha256": "a9aa45b0cc8f27d8cbc13eb91878922db2ac8e4e756a4f9a5010108fb205ee2c",
+  "archive_path": "/projects/depa9289/Cooperative-RL/pilots/publication-study/study-00341d0/archive",
+  "slurm_arrays": {
+    "smoke": 36162579,
+    "core": 36162596,
+    "long": 36162597,
+    "rules": 36162598,
+    "pilot": 36162692,
+    "faster": 36162693
+  },
+  "archive_job": 36162737,
+  "jobs": [
+    {
+      "job_id": "36162579_0",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:01:01",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162579_1",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:01:02",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162579_2",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:59",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162579_3",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:59",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_0",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:08:26",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_1",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:11:35",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_2",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:07:54",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_3",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:11:58",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_4",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:11:23",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_5",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:10:32",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_6",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:17:22",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_7",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:08:59",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_8",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:11:08",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_9",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:10:57",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_10",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:08:03",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_11",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:12:19",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_12",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:08:44",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_13",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:11:01",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_14",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:14:27",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_15",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:07:44",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_16",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:11:52",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_17",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:11:46",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_18",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:10:33",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_19",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:07:52",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:37",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_21",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:57",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_22",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:03:02",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_23",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:43",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_24",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:03:08",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_25",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:53",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_26",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:34",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_27",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:49",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_28",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:40",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_29",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:03:03",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_30",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:40",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_31",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:59",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_32",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:03:01",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_33",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:01",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_34",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:37",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_35",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:03:04",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_36",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:40",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_37",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:03:31",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_38",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:46",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162596_39",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:32",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162597_0",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "02:22:45",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162597_1",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "01:48:02",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162597_2",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "01:59:10",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162598_0",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:16",
+      "cpus": "1"
+    },
+    {
+      "job_id": "36162598_1",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:22",
+      "cpus": "1"
+    },
+    {
+      "job_id": "36162598_2",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:22",
+      "cpus": "1"
+    },
+    {
+      "job_id": "36162598_3",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:22",
+      "cpus": "1"
+    },
+    {
+      "job_id": "36162598_4",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:28",
+      "cpus": "1"
+    },
+    {
+      "job_id": "36162692_0",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:06",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162692_1",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:00",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162692_2",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:03",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162692_3",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:03",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162692_4",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:17",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162692_5",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:57",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162693_0",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:32",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162693_1",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:26",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162693_2",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:29",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162693_3",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:29",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162693_4",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:53",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162693_5",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:03:04",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162693_6",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:50",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162693_7",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:03:27",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162693_8",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:29",
+      "cpus": "4"
+    },
+    {
+      "job_id": "36162693_9",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:02:50",
+      "cpus": "4"
+    }
+  ],
+  "training_jobs": 59,
+  "rule_jobs": 5,
+  "verified_episodes": 73440,
+  "verified_replay_examples": 366,
+  "checkpoint_files": 709,
+  "verified_slot_artifacts": 1037,
+  "sha256": {
+    "source-and-manifests.tar.gz": "60046a2471fc0e45b59a92e426ee98be469c9a34436001be6ebfa75e4d79d3b1",
+    "runs.tar.gz": "dc9c76a9c9d914ccb796a8fb91aa625e934086001ee03a7cfc390d351f180ee4",
+    "publication-review-00341d0.tar.gz": "92593a7eab2080ca565c01f5d4d38cb12342d98bf2be2981060d7c0b0a07cc28",
+    "report/publication-results.json": "96e2a9a4acd4058cd5dd4828738780d18ea9f6b4bb4d006226910270b5ffbfe4",
+    "report/publication-results.md": "66cc2b2c64ff7c943fcc9a09be9dd782956415d7de1de34c579b741c137e7df5",
+    "job-ids.txt": "124460fb2cf17d3a2d8986c1449cec01736799f8e727d49c9fe3ba5436c0ea97",
+    "slurm-accounting.psv": "260af3428446d06faa5a4f29e0194cabaa732a819a542f1e7b8b75388d485dd3"
+  }
+}
