@@ -159,7 +159,16 @@ Record with `PYTHONHASHSEED=0 python -m eval.trajectory --policy mappo --ckpt ru
 
 **Held-out publication study (2026-11-22).** The 59 training jobs and five rule evaluations cover two held-out suites, 73,440 episodes, and 366 verified replays. Faster-scout imitation reached 70.30% nominal rescue and 99.07% infeasible salvage. Its Gate A gain over original imitation was 45.28 points (paired 95% CI 44.07 to 46.30), all after a tick-12 seal. The shifted suite had zero Gate A rescues and 69.23% salvage for the faster student. Its rule teacher maintained 75% rescue and 100% salvage on both maps. The three 2M MAPPO controls reproduced zero rescues and full infeasible salvage. See the [publication study](docs/publication-study/README.md) for per-seed results, figures, and the 709-checkpoint archive.
 
-## Next steps (updated 2026-11-22)
+**Exp 1–4: why RL fails, and RL that improves on imitation (2026-11-25).** Feasible-only MAPPO (proposal condition F) collapses to evacuation at 8–10k steps, like the 50/50 mix, and random or untrained teams never start treatment. Over-abandonment is therefore an exploration failure. Fine-tuning the faster-scout imitation actors for 1M steps on 10 seeds:
+- plain PPO cut nominal rescue from 70.30% to 35.72% (Δ −34.58 [−53.03, −16.64]; 4 seeds reached 0%);
+- PPO plus a decaying demonstration loss kept 70.30% in every seed and improved salvage (+0.37 pp), deaths (−0.09 per episode) and return (+1.38), all with CIs excluding zero;
+- adding self-imitation (5 seeds) raised return a further +1.35 [+0.44, +2.52], the best nominal return (35.52).
+
+The online scout coach collapsed to 0% rescue. Layout randomization and Teacher D over layouts both converged to near-always-evacuate, and Teacher D was indistinguishable from uniform. See [bhargav.md](bhargav.md) §5–§8 and `docs/exp{1..4}-*/`.
+
+## Next steps (updated 2026-11-25)
+
+The handoff with concrete next steps is [bhargav.md §12](bhargav.md#12-handoff-for-devangs-coding-agent): bring the self-imitation condition to 10 seeds, make the paper figures, and optionally run one transfer test before the Sat Nov 28 freeze. The earlier notes below still apply to the write-up.
 
 The [full comparison](docs/t49-t50/README.md) and [paired T50 intervals](docs/t49-t50/comparison-results.md) are complete. Standalone imitation preserved the rescue gains in all five seeds, while PPO fine-tuning erased them in the short pilot.
 
