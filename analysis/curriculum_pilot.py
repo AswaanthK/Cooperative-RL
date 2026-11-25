@@ -11,17 +11,22 @@ import yaml
 
 from curriculum.staged import TeacherRefinedFBC
 from eval.worlds import load_suite
-from eval.trajectory import read_episodes, replay_episode
+from eval.trajectory import read_episodes, replay_episode, scenario_from_row
 from mappo.train import budget_reached
 from .rescue_progress import count_episode, milestones
 
 
-def trajectory_counts(path: Path, evaluation: dict) -> dict:
+def trajectory_counts(path: Path, evaluation: dict, *, worlds=None) -> dict:
     """Count policy-produced milestones and reproduce the saved evaluation."""
     groups = defaultdict(Counter)
     summaries = []
     with path.open(encoding="utf-8") as stream:
-        for rows in read_episodes(stream):
+        for index, rows in enumerate(read_episodes(stream)):
+            if worlds is not None:
+                if index >= len(worlds) or (scenario_from_row(rows[0]), rows[0]["world"]["seed"]) != (
+                    worlds[index].scenario, worlds[index].seed,
+                ):
+                    raise ValueError(f"{path}: trajectory {index} differs from the frozen evaluation world")
             summary = replay_episode(rows)
             events = set().union(*(milestones(row["before"], row["after"]) for row in rows))
             if any(row["gate_observations"] for row in rows):
@@ -30,6 +35,8 @@ def trajectory_counts(path: Path, evaluation: dict) -> dict:
             summaries.append({**summary, "eval_seed": rows[0]["world"]["seed"]})
     if summaries != evaluation["episodes"]:
         raise ValueError(f"{path}: trajectories do not match the saved evaluation")
+    if worlds is not None and len(summaries) != len(worlds):
+        raise ValueError(f"{path}: trajectories do not cover the entire frozen suite")
     return dict(groups)
 
 

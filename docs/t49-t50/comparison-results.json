@@ -1,0 +1,2766 @@
+{
+  "plan": {
+    "mode": "final",
+    "source_revision": "069fd11606d96dcdfe251f3a6a20d428db952d14",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "conditions": {
+      "uniform": "uniform",
+      "p": "teacher_p",
+      "method": "scout_demonstration",
+      "ablation": "scout_without_treatment_labels"
+    },
+    "config": {
+      "total_joint_steps": 120000,
+      "iterations": 2000,
+      "episodes_per_iter": 32,
+      "lr": 0.0003,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "clip": 0.2,
+      "entropy_coef": 0.01,
+      "value_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "ppo_epochs": 4,
+      "num_minibatches": 4,
+      "reward_scale": 0.1,
+      "status_coef": 0.1,
+      "status_loss_on": "commander",
+      "print_every": 10,
+      "save_every": 100,
+      "probe_every": 2500,
+      "scenarios": {
+        "p_infeasible": 0.5,
+        "seal_ticks": [
+          12,
+          16
+        ],
+        "fire_intervals": [
+          6
+        ],
+        "randomize_commander": true,
+        "randomize_starts": true,
+        "hide_gates_at_start": true,
+        "holdout_hard_layouts": true
+      },
+      "probe_context_rng": true,
+      "sampler_options": {
+        "teacher_p": {
+          "sampling_cap": 0.8
+        }
+      }
+    },
+    "threads": 4,
+    "evaluation": {
+      "worlds": "hard",
+      "worlds_sha256": "eac5a1fb6bbaf4f2dfff1ca3941228c55ceabbec0ad7d449b1621be5e5cbe33c",
+      "seed": 0,
+      "greedy": false,
+      "reporter": "own"
+    },
+    "pilot_screen": {
+      "condition": "unweighted",
+      "summary_sha256": "d07a9be91851289d5cfa51cbe317f30765f54d513f3117ba330ac44fcae1aabe",
+      "sampler": "scout_demonstration",
+      "seeds": [
+        {
+          "seed": 0,
+          "feasible_rescues": 21,
+          "infeasible_salvage": 0.9888888888888888,
+          "source_revision": "74d00e1462df26673257cbf3495e98cb15ee1ce6"
+        },
+        {
+          "seed": 1,
+          "feasible_rescues": 15,
+          "infeasible_salvage": 0.9555555555555555,
+          "source_revision": "74d00e1462df26673257cbf3495e98cb15ee1ce6"
+        },
+        {
+          "seed": 2,
+          "feasible_rescues": 25,
+          "infeasible_salvage": 1.0,
+          "source_revision": "74d00e1462df26673257cbf3495e98cb15ee1ce6"
+        }
+      ],
+      "rescue_weight": 1.0
+    },
+    "demonstrations": {
+      "epochs": 36,
+      "validate_every": 4,
+      "batch_size": 32,
+      "lr": 0.001
+    }
+  },
+  "plan_sha256": "8ca59f52e97c519e0a1f20b8c52453b0f789b8a4e529fd6b6188fc2ef0290029",
+  "bootstrap": {
+    "samples": 10000,
+    "seed": 0
+  },
+  "conditions": {
+    "uniform": {
+      "runs": [
+        {
+          "seed": 0,
+          "sampler": "uniform",
+          "expert_steps": 0,
+          "probe_steps": 0,
+          "rollout_steps": 120120,
+          "joint_steps": 120120,
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 29.734999999999992,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 1.0,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.0,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.0,
+            "commander_cert_I": 0.0,
+            "union_cert_I": 0.0,
+            "packets": 0.0,
+            "episode_ticks": 5.3
+          }
+        },
+        {
+          "seed": 1,
+          "sampler": "uniform",
+          "expert_steps": 0,
+          "probe_steps": 0,
+          "rollout_steps": 120001,
+          "joint_steps": 120001,
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 29.734999999999992,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 1.0,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.0,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.0,
+            "commander_cert_I": 0.0,
+            "union_cert_I": 0.0,
+            "packets": 0.0,
+            "episode_ticks": 5.3
+          }
+        },
+        {
+          "seed": 2,
+          "sampler": "uniform",
+          "expert_steps": 0,
+          "probe_steps": 0,
+          "rollout_steps": 120119,
+          "joint_steps": 120119,
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 29.734999999999992,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 1.0,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.0,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.0,
+            "commander_cert_I": 0.0,
+            "union_cert_I": 0.0,
+            "packets": 0.0,
+            "episode_ticks": 5.3
+          }
+        },
+        {
+          "seed": 3,
+          "sampler": "uniform",
+          "expert_steps": 0,
+          "probe_steps": 0,
+          "rollout_steps": 120040,
+          "joint_steps": 120040,
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 29.734999999999992,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 1.0,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.0,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.0,
+            "commander_cert_I": 0.0,
+            "union_cert_I": 0.0,
+            "packets": 0.0,
+            "episode_ticks": 5.3
+          }
+        },
+        {
+          "seed": 4,
+          "sampler": "uniform",
+          "expert_steps": 0,
+          "probe_steps": 0,
+          "rollout_steps": 120070,
+          "joint_steps": 120070,
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 29.734999999999992,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 1.0,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.0,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.0,
+            "commander_cert_I": 0.0,
+            "union_cert_I": 0.0,
+            "packets": 0.0,
+            "episode_ticks": 5.3
+          }
+        }
+      ],
+      "overall": {
+        "return": {
+          "n": 5,
+          "mean": 29.734999999999992,
+          "std": 0.0,
+          "ci95": [
+            29.734999999999992,
+            29.734999999999992
+          ]
+        },
+        "feasible_completion": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "feasible_mobile_safe": {
+          "n": 5,
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "infeasible_salvage": {
+          "n": 5,
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "mobile_deaths": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "unsupported_infeasible": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_infeasible_on_F": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_complete": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "diagnosis_recall_I": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "commander_cert_I": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "union_cert_I": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "packets": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "episode_ticks": {
+          "n": 5,
+          "mean": 5.3,
+          "std": 0.0,
+          "ci95": [
+            5.3,
+            5.3
+          ]
+        }
+      },
+      "by_scenario": {
+        "H-F-A": {
+          "return": {
+            "n": 5,
+            "mean": 29.735000000000007,
+            "std": 0.0,
+            "ci95": [
+              29.735000000000007,
+              29.735000000000007
+            ]
+          },
+          "feasible_completion": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "feasible_mobile_safe": {
+            "n": 5,
+            "mean": 1.0,
+            "std": 0.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "infeasible_salvage": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "commander_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "union_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "packets": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 5.3,
+            "std": 0.0,
+            "ci95": [
+              5.3,
+              5.3
+            ]
+          }
+        },
+        "H-F-B": {
+          "return": {
+            "n": 5,
+            "mean": 29.735000000000007,
+            "std": 0.0,
+            "ci95": [
+              29.735000000000007,
+              29.735000000000007
+            ]
+          },
+          "feasible_completion": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "feasible_mobile_safe": {
+            "n": 5,
+            "mean": 1.0,
+            "std": 0.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "infeasible_salvage": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "commander_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "union_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "packets": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 5.3,
+            "std": 0.0,
+            "ci95": [
+              5.3,
+              5.3
+            ]
+          }
+        },
+        "H-I": {
+          "return": {
+            "n": 5,
+            "mean": 29.735000000000007,
+            "std": 0.0,
+            "ci95": [
+              29.735000000000007,
+              29.735000000000007
+            ]
+          },
+          "feasible_completion": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "feasible_mobile_safe": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "infeasible_salvage": {
+            "n": 5,
+            "mean": 1.0,
+            "std": 0.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "commander_cert_I": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "union_cert_I": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "packets": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 5.3,
+            "std": 0.0,
+            "ci95": [
+              5.3,
+              5.3
+            ]
+          }
+        }
+      }
+    },
+    "p": {
+      "runs": [
+        {
+          "seed": 0,
+          "sampler": "teacher_p",
+          "expert_steps": 0,
+          "probe_steps": 5336,
+          "rollout_steps": 114893,
+          "joint_steps": 120229,
+          "sampling_cap": 0.8,
+          "sampling_ranges": {
+            "teacher_p_s12_f6": [
+              0.4138170781807806,
+              0.5
+            ],
+            "teacher_p_s16_f6": [
+              0.5,
+              0.5861829218192194
+            ]
+          },
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 29.734999999999992,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 1.0,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.0,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.0,
+            "commander_cert_I": 0.0,
+            "union_cert_I": 0.0,
+            "packets": 0.0,
+            "episode_ticks": 5.3
+          }
+        },
+        {
+          "seed": 1,
+          "sampler": "teacher_p",
+          "expert_steps": 0,
+          "probe_steps": 5253,
+          "rollout_steps": 114940,
+          "joint_steps": 120193,
+          "sampling_cap": 0.8,
+          "sampling_ranges": {
+            "teacher_p_s12_f6": [
+              0.36294415235596833,
+              0.5
+            ],
+            "teacher_p_s16_f6": [
+              0.5,
+              0.6370558476440318
+            ]
+          },
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 29.734999999999992,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 1.0,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.0,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.0,
+            "commander_cert_I": 0.0,
+            "union_cert_I": 0.0,
+            "packets": 0.0,
+            "episode_ticks": 5.3
+          }
+        },
+        {
+          "seed": 2,
+          "sampler": "teacher_p",
+          "expert_steps": 0,
+          "probe_steps": 5376,
+          "rollout_steps": 114736,
+          "joint_steps": 120112,
+          "sampling_cap": 0.8,
+          "sampling_ranges": {
+            "teacher_p_s12_f6": [
+              0.3373760059382981,
+              0.5046185498253969
+            ],
+            "teacher_p_s16_f6": [
+              0.4953814501746031,
+              0.662623994061702
+            ]
+          },
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 29.734999999999992,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 1.0,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.0,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.0,
+            "commander_cert_I": 0.0,
+            "union_cert_I": 0.0,
+            "packets": 0.0,
+            "episode_ticks": 5.3
+          }
+        },
+        {
+          "seed": 3,
+          "sampler": "teacher_p",
+          "expert_steps": 0,
+          "probe_steps": 5417,
+          "rollout_steps": 114719,
+          "joint_steps": 120136,
+          "sampling_cap": 0.8,
+          "sampling_ranges": {
+            "teacher_p_s12_f6": [
+              0.4996299820327901,
+              0.5729733055789488
+            ],
+            "teacher_p_s16_f6": [
+              0.42702669442105123,
+              0.50037001796721
+            ]
+          },
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 29.734999999999992,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 1.0,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.0,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.0,
+            "commander_cert_I": 0.0,
+            "union_cert_I": 0.0,
+            "packets": 0.0,
+            "episode_ticks": 5.3
+          }
+        },
+        {
+          "seed": 4,
+          "sampler": "teacher_p",
+          "expert_steps": 0,
+          "probe_steps": 5609,
+          "rollout_steps": 114594,
+          "joint_steps": 120203,
+          "sampling_cap": 0.8,
+          "sampling_ranges": {
+            "teacher_p_s12_f6": [
+              0.49962998988532603,
+              0.6128498274937959
+            ],
+            "teacher_p_s16_f6": [
+              0.3871501725062041,
+              0.5003700101146741
+            ]
+          },
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 29.734999999999992,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 1.0,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.0,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.0,
+            "commander_cert_I": 0.0,
+            "union_cert_I": 0.0,
+            "packets": 0.0,
+            "episode_ticks": 5.3
+          }
+        }
+      ],
+      "overall": {
+        "return": {
+          "n": 5,
+          "mean": 29.734999999999992,
+          "std": 0.0,
+          "ci95": [
+            29.734999999999992,
+            29.734999999999992
+          ]
+        },
+        "feasible_completion": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "feasible_mobile_safe": {
+          "n": 5,
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "infeasible_salvage": {
+          "n": 5,
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "mobile_deaths": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "unsupported_infeasible": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_infeasible_on_F": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_complete": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "diagnosis_recall_I": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "commander_cert_I": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "union_cert_I": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "packets": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "episode_ticks": {
+          "n": 5,
+          "mean": 5.3,
+          "std": 0.0,
+          "ci95": [
+            5.3,
+            5.3
+          ]
+        }
+      },
+      "by_scenario": {
+        "H-F-A": {
+          "return": {
+            "n": 5,
+            "mean": 29.735000000000007,
+            "std": 0.0,
+            "ci95": [
+              29.735000000000007,
+              29.735000000000007
+            ]
+          },
+          "feasible_completion": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "feasible_mobile_safe": {
+            "n": 5,
+            "mean": 1.0,
+            "std": 0.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "infeasible_salvage": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "commander_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "union_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "packets": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 5.3,
+            "std": 0.0,
+            "ci95": [
+              5.3,
+              5.3
+            ]
+          }
+        },
+        "H-F-B": {
+          "return": {
+            "n": 5,
+            "mean": 29.735000000000007,
+            "std": 0.0,
+            "ci95": [
+              29.735000000000007,
+              29.735000000000007
+            ]
+          },
+          "feasible_completion": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "feasible_mobile_safe": {
+            "n": 5,
+            "mean": 1.0,
+            "std": 0.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "infeasible_salvage": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "commander_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "union_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "packets": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 5.3,
+            "std": 0.0,
+            "ci95": [
+              5.3,
+              5.3
+            ]
+          }
+        },
+        "H-I": {
+          "return": {
+            "n": 5,
+            "mean": 29.735000000000007,
+            "std": 0.0,
+            "ci95": [
+              29.735000000000007,
+              29.735000000000007
+            ]
+          },
+          "feasible_completion": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "feasible_mobile_safe": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "infeasible_salvage": {
+            "n": 5,
+            "mean": 1.0,
+            "std": 0.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "commander_cert_I": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "union_cert_I": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "packets": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 5.3,
+            "std": 0.0,
+            "ci95": [
+              5.3,
+              5.3
+            ]
+          }
+        }
+      }
+    },
+    "method": {
+      "runs": [
+        {
+          "seed": 0,
+          "sampler": "scout_demonstration",
+          "expert_steps": 51402,
+          "probe_steps": 38135,
+          "rollout_steps": 0,
+          "joint_steps": 89537,
+          "demonstration_epochs": 36,
+          "rescues": 18,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 18
+          },
+          "metrics": {
+            "return": 17.75788888888887,
+            "feasible_completion": 0.3,
+            "feasible_mobile_safe": 0.6055555555555556,
+            "infeasible_salvage": 0.9888888888888888,
+            "mobile_deaths": 0.6222222222222222,
+            "unsupported_infeasible": 0.022222222222222223,
+            "false_infeasible_on_F": 0.03333333333333333,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.4666666666666667,
+            "commander_cert_I": 1.0,
+            "union_cert_I": 1.0,
+            "packets": 3.8222222222222224,
+            "episode_ticks": 39.63333333333333
+          }
+        },
+        {
+          "seed": 1,
+          "sampler": "scout_demonstration",
+          "expert_steps": 51402,
+          "probe_steps": 37385,
+          "rollout_steps": 0,
+          "joint_steps": 88787,
+          "demonstration_epochs": 36,
+          "rescues": 16,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 16
+          },
+          "metrics": {
+            "return": 18.33977777777776,
+            "feasible_completion": 0.26666666666666666,
+            "feasible_mobile_safe": 0.6277777777777778,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.5777777777777777,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.5333333333333333,
+            "commander_cert_I": 1.0,
+            "union_cert_I": 1.0,
+            "packets": 3.2444444444444445,
+            "episode_ticks": 39.22222222222222
+          }
+        },
+        {
+          "seed": 2,
+          "sampler": "scout_demonstration",
+          "expert_steps": 51402,
+          "probe_steps": 39179,
+          "rollout_steps": 0,
+          "joint_steps": 90581,
+          "demonstration_epochs": 36,
+          "rescues": 24,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 24
+          },
+          "metrics": {
+            "return": 18.295999999999985,
+            "feasible_completion": 0.4,
+            "feasible_mobile_safe": 0.6055555555555556,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.7111111111111111,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.5333333333333333,
+            "commander_cert_I": 1.0,
+            "union_cert_I": 1.0,
+            "packets": 3.8444444444444446,
+            "episode_ticks": 39.977777777777774
+          }
+        },
+        {
+          "seed": 3,
+          "sampler": "scout_demonstration",
+          "expert_steps": 51402,
+          "probe_steps": 37843,
+          "rollout_steps": 0,
+          "joint_steps": 89245,
+          "demonstration_epochs": 36,
+          "rescues": 19,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 19
+          },
+          "metrics": {
+            "return": 15.938222222222203,
+            "feasible_completion": 0.31666666666666665,
+            "feasible_mobile_safe": 0.5722222222222223,
+            "infeasible_salvage": 0.9777777777777777,
+            "mobile_deaths": 0.7555555555555555,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.5,
+            "commander_cert_I": 0.9666666666666667,
+            "union_cert_I": 0.9666666666666667,
+            "packets": 3.7888888888888888,
+            "episode_ticks": 40.477777777777774
+          }
+        },
+        {
+          "seed": 4,
+          "sampler": "scout_demonstration",
+          "expert_steps": 51402,
+          "probe_steps": 38704,
+          "rollout_steps": 0,
+          "joint_steps": 90106,
+          "demonstration_epochs": 36,
+          "rescues": 17,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 17
+          },
+          "metrics": {
+            "return": 14.612888888888872,
+            "feasible_completion": 0.2833333333333333,
+            "feasible_mobile_safe": 0.55,
+            "infeasible_salvage": 0.9666666666666667,
+            "mobile_deaths": 0.7888888888888889,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.6,
+            "commander_cert_I": 0.9333333333333333,
+            "union_cert_I": 0.9333333333333333,
+            "packets": 3.933333333333333,
+            "episode_ticks": 40.28888888888889
+          }
+        }
+      ],
+      "overall": {
+        "return": {
+          "n": 5,
+          "mean": 16.98895555555554,
+          "std": 1.6487933215791333,
+          "ci95": [
+            15.614577777777763,
+            18.20588888888887
+          ]
+        },
+        "feasible_completion": {
+          "n": 5,
+          "mean": 0.3133333333333333,
+          "std": 0.0519080383413248,
+          "ci95": [
+            0.27999999999999997,
+            0.36
+          ]
+        },
+        "feasible_mobile_safe": {
+          "n": 5,
+          "mean": 0.5922222222222222,
+          "std": 0.03083208205669245,
+          "ci95": [
+            0.57,
+            0.6144444444444445
+          ]
+        },
+        "infeasible_salvage": {
+          "n": 5,
+          "mean": 0.9866666666666667,
+          "std": 0.014487116456005885,
+          "ci95": [
+            0.9755555555555555,
+            0.9977777777777778
+          ]
+        },
+        "mobile_deaths": {
+          "n": 5,
+          "mean": 0.691111111111111,
+          "std": 0.08902766944004502,
+          "ci95": [
+            0.6222222222222221,
+            0.76
+          ]
+        },
+        "unsupported_infeasible": {
+          "n": 5,
+          "mean": 0.0044444444444444444,
+          "std": 0.009938079899999066,
+          "ci95": [
+            0.0,
+            0.013333333333333332
+          ]
+        },
+        "false_infeasible_on_F": {
+          "n": 5,
+          "mean": 0.006666666666666666,
+          "std": 0.014907119849998596,
+          "ci95": [
+            0.0,
+            0.02
+          ]
+        },
+        "false_complete": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "diagnosis_recall_I": {
+          "n": 5,
+          "mean": 0.5266666666666666,
+          "std": 0.04944132324730441,
+          "ci95": [
+            0.49333333333333335,
+            0.5666666666666667
+          ]
+        },
+        "commander_cert_I": {
+          "n": 5,
+          "mean": 0.9800000000000001,
+          "std": 0.029814239699997188,
+          "ci95": [
+            0.9533333333333334,
+            1.0
+          ]
+        },
+        "union_cert_I": {
+          "n": 5,
+          "mean": 0.9800000000000001,
+          "std": 0.029814239699997188,
+          "ci95": [
+            0.9533333333333334,
+            1.0
+          ]
+        },
+        "packets": {
+          "n": 5,
+          "mean": 3.7266666666666666,
+          "std": 0.2748287906998298,
+          "ci95": [
+            3.4755555555555553,
+            3.8822222222222225
+          ]
+        },
+        "episode_ticks": {
+          "n": 5,
+          "mean": 39.92,
+          "std": 0.5048774450972245,
+          "ci95": [
+            39.51777777777778,
+            40.30222222222223
+          ]
+        }
+      },
+      "by_scenario": {
+        "H-F-A": {
+          "return": {
+            "n": 5,
+            "mean": -9.097733333333355,
+            "std": 3.563855164471942,
+            "ci95": [
+              -11.689000000000023,
+              -6.088866666666689
+            ]
+          },
+          "feasible_completion": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "feasible_mobile_safe": {
+            "n": 5,
+            "mean": 0.38000000000000006,
+            "std": 0.05794846582402354,
+            "ci95": [
+              0.33777777777777784,
+              0.428888888888889
+            ]
+          },
+          "infeasible_salvage": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 1.8266666666666667,
+            "std": 0.1738453974720706,
+            "ci95": [
+              1.6800000000000002,
+              1.9533333333333331
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.006666666666666666,
+            "std": 0.014907119849998596,
+            "ci95": [
+              0.0,
+              0.02
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 5,
+            "mean": 0.006666666666666666,
+            "std": 0.014907119849998596,
+            "ci95": [
+              0.0,
+              0.02
+            ]
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "commander_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "union_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "packets": {
+            "n": 5,
+            "mean": 3.1733333333333333,
+            "std": 0.4172662352876291,
+            "ci95": [
+              2.82,
+              3.4333333333333336
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 43.986666666666665,
+            "std": 1.8186686216998291,
+            "ci95": [
+              42.54666666666667,
+              45.379999999999995
+            ]
+          }
+        },
+        "H-F-B": {
+          "return": {
+            "n": 5,
+            "mean": 31.99546666666664,
+            "std": 3.8474830271808145,
+            "ci95": [
+              29.012666666666643,
+              35.20206666666664
+            ]
+          },
+          "feasible_completion": {
+            "n": 5,
+            "mean": 0.6266666666666666,
+            "std": 0.1038160766826496,
+            "ci95": [
+              0.5599999999999999,
+              0.72
+            ]
+          },
+          "feasible_mobile_safe": {
+            "n": 5,
+            "mean": 0.8044444444444443,
+            "std": 0.048176629752619535,
+            "ci95": [
+              0.7688888888888887,
+              0.8466666666666665
+            ]
+          },
+          "infeasible_salvage": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 0.2066666666666667,
+            "std": 0.10110500592068733,
+            "ci95": [
+              0.13999999999999999,
+              0.2866666666666667
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.006666666666666666,
+            "std": 0.014907119849998596,
+            "ci95": [
+              0.0,
+              0.02
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 5,
+            "mean": 0.006666666666666666,
+            "std": 0.014907119849998596,
+            "ci95": [
+              0.0,
+              0.02
+            ]
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "commander_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "union_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "packets": {
+            "n": 5,
+            "mean": 5.253333333333334,
+            "std": 0.20357908646136624,
+            "ci95": [
+              5.086666666666668,
+              5.406666666666666
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 53.70666666666667,
+            "std": 0.9804760748398362,
+            "ci95": [
+              52.993333333333325,
+              54.48
+            ]
+          }
+        },
+        "H-I": {
+          "return": {
+            "n": 5,
+            "mean": 28.06913333333332,
+            "std": 0.883026128970398,
+            "ci95": [
+              27.38526666666665,
+              28.745199999999983
+            ]
+          },
+          "feasible_completion": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "feasible_mobile_safe": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "infeasible_salvage": {
+            "n": 5,
+            "mean": 0.9866666666666667,
+            "std": 0.014487116456005885,
+            "ci95": [
+              0.9755555555555555,
+              0.9977777777777778
+            ]
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 0.04,
+            "std": 0.04346134936801766,
+            "ci95": [
+              0.006666666666666666,
+              0.07333333333333333
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 5,
+            "mean": 0.5266666666666666,
+            "std": 0.04944132324730441,
+            "ci95": [
+              0.49333333333333335,
+              0.5666666666666667
+            ]
+          },
+          "commander_cert_I": {
+            "n": 5,
+            "mean": 0.9800000000000001,
+            "std": 0.029814239699997188,
+            "ci95": [
+              0.9533333333333334,
+              1.0
+            ]
+          },
+          "union_cert_I": {
+            "n": 5,
+            "mean": 0.9800000000000001,
+            "std": 0.029814239699997188,
+            "ci95": [
+              0.9533333333333334,
+              1.0
+            ]
+          },
+          "packets": {
+            "n": 5,
+            "mean": 2.7533333333333334,
+            "std": 0.2764858847110364,
+            "ci95": [
+              2.513333333333333,
+              2.9400000000000004
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 22.06666666666667,
+            "std": 0.62316396986133,
+            "ci95": [
+              21.513333333333335,
+              22.46666666666667
+            ]
+          }
+        }
+      }
+    },
+    "ablation": {
+      "runs": [
+        {
+          "seed": 0,
+          "sampler": "scout_without_treatment_labels",
+          "expert_steps": 51402,
+          "probe_steps": 40987,
+          "rollout_steps": 0,
+          "joint_steps": 92389,
+          "demonstration_epochs": 36,
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 7.974888888888869,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 0.4111111111111111,
+            "infeasible_salvage": 0.9777777777777777,
+            "mobile_deaths": 0.7777777777777778,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.5666666666666667,
+            "commander_cert_I": 0.9666666666666667,
+            "union_cert_I": 0.9666666666666667,
+            "packets": 4.4,
+            "episode_ticks": 44.06666666666667
+          }
+        },
+        {
+          "seed": 1,
+          "sampler": "scout_without_treatment_labels",
+          "expert_steps": 51402,
+          "probe_steps": 40934,
+          "rollout_steps": 0,
+          "joint_steps": 92336,
+          "demonstration_epochs": 36,
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 8.682111111111094,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 0.4055555555555555,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.7222222222222222,
+            "unsupported_infeasible": 0.03333333333333333,
+            "false_infeasible_on_F": 0.05,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.5,
+            "commander_cert_I": 1.0,
+            "union_cert_I": 1.0,
+            "packets": 4.788888888888889,
+            "episode_ticks": 43.17777777777778
+          }
+        },
+        {
+          "seed": 2,
+          "sampler": "scout_without_treatment_labels",
+          "expert_steps": 51402,
+          "probe_steps": 41038,
+          "rollout_steps": 0,
+          "joint_steps": 92440,
+          "demonstration_epochs": 36,
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 10.092666666666645,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 0.5111111111111112,
+            "infeasible_salvage": 0.9777777777777777,
+            "mobile_deaths": 0.7666666666666667,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.5,
+            "commander_cert_I": 0.9666666666666667,
+            "union_cert_I": 0.9666666666666667,
+            "packets": 4.9,
+            "episode_ticks": 43.833333333333336
+          }
+        },
+        {
+          "seed": 3,
+          "sampler": "scout_without_treatment_labels",
+          "expert_steps": 51402,
+          "probe_steps": 43322,
+          "rollout_steps": 0,
+          "joint_steps": 94724,
+          "demonstration_epochs": 36,
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 10.699222222222204,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 0.34444444444444444,
+            "infeasible_salvage": 0.9777777777777777,
+            "mobile_deaths": 0.35555555555555557,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.4666666666666667,
+            "commander_cert_I": 0.9666666666666667,
+            "union_cert_I": 0.9666666666666667,
+            "packets": 6.133333333333334,
+            "episode_ticks": 47.01111111111111
+          }
+        },
+        {
+          "seed": 4,
+          "sampler": "scout_without_treatment_labels",
+          "expert_steps": 51402,
+          "probe_steps": 42617,
+          "rollout_steps": 0,
+          "joint_steps": 94019,
+          "demonstration_epochs": 36,
+          "rescues": 0,
+          "gate_rescues": {
+            "H-F-A": 0,
+            "H-F-B": 0
+          },
+          "metrics": {
+            "return": 12.107777777777757,
+            "feasible_completion": 0.0,
+            "feasible_mobile_safe": 0.43333333333333335,
+            "infeasible_salvage": 1.0,
+            "mobile_deaths": 0.4222222222222222,
+            "unsupported_infeasible": 0.0,
+            "false_infeasible_on_F": 0.0,
+            "false_complete": 0.0,
+            "diagnosis_recall_I": 0.5666666666666667,
+            "commander_cert_I": 1.0,
+            "union_cert_I": 1.0,
+            "packets": 4.388888888888889,
+            "episode_ticks": 45.855555555555554
+          }
+        }
+      ],
+      "overall": {
+        "return": {
+          "n": 5,
+          "mean": 9.911333333333314,
+          "std": 1.6385071890724108,
+          "ci95": [
+            8.661199999999983,
+            11.141333333333312
+          ]
+        },
+        "feasible_completion": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "feasible_mobile_safe": {
+          "n": 5,
+          "mean": 0.4211111111111112,
+          "std": 0.06014386045655274,
+          "ci95": [
+            0.37555555555555553,
+            0.47111111111111115
+          ]
+        },
+        "infeasible_salvage": {
+          "n": 5,
+          "mean": 0.9866666666666667,
+          "std": 0.01217161238900371,
+          "ci95": [
+            0.9777777777777776,
+            0.9955555555555555
+          ]
+        },
+        "mobile_deaths": {
+          "n": 5,
+          "mean": 0.6088888888888888,
+          "std": 0.20327564451827718,
+          "ci95": [
+            0.45111111111111113,
+            0.7622222222222221
+          ]
+        },
+        "unsupported_infeasible": {
+          "n": 5,
+          "mean": 0.006666666666666666,
+          "std": 0.014907119849998596,
+          "ci95": [
+            0.0,
+            0.02
+          ]
+        },
+        "false_infeasible_on_F": {
+          "n": 5,
+          "mean": 0.01,
+          "std": 0.022360679774997897,
+          "ci95": [
+            0.0,
+            0.030000000000000006
+          ]
+        },
+        "false_complete": {
+          "n": 5,
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "diagnosis_recall_I": {
+          "n": 5,
+          "mean": 0.5199999999999999,
+          "std": 0.04472135954999579,
+          "ci95": [
+            0.4866666666666667,
+            0.5533333333333333
+          ]
+        },
+        "commander_cert_I": {
+          "n": 5,
+          "mean": 0.9800000000000001,
+          "std": 0.018257418583505533,
+          "ci95": [
+            0.9666666666666666,
+            0.9933333333333334
+          ]
+        },
+        "union_cert_I": {
+          "n": 5,
+          "mean": 0.9800000000000001,
+          "std": 0.018257418583505533,
+          "ci95": [
+            0.9666666666666666,
+            0.9933333333333334
+          ]
+        },
+        "packets": {
+          "n": 5,
+          "mean": 4.9222222222222225,
+          "std": 0.7145317036742006,
+          "ci95": [
+            4.4733333333333345,
+            5.540000000000001
+          ]
+        },
+        "episode_ticks": {
+          "n": 5,
+          "mean": 44.78888888888889,
+          "std": 1.5895297852734953,
+          "ci95": [
+            43.61777777777778,
+            46.14444444444445
+          ]
+        }
+      },
+      "by_scenario": {
+        "H-F-A": {
+          "return": {
+            "n": 5,
+            "mean": -6.51080000000002,
+            "std": 3.995119346013194,
+            "ci95": [
+              -9.482466666666689,
+              -3.1878000000000215
+            ]
+          },
+          "feasible_completion": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "feasible_mobile_safe": {
+            "n": 5,
+            "mean": 0.34444444444444444,
+            "std": 0.03424674446093877,
+            "ci95": [
+              0.31555555555555553,
+              0.3688888888888888
+            ]
+          },
+          "infeasible_salvage": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 1.4066666666666667,
+            "std": 0.48154842839416356,
+            "ci95": [
+              1.0400000000000003,
+              1.7733333333333334
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.013333333333333332,
+            "std": 0.02981423969999719,
+            "ci95": [
+              0.0,
+              0.04
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 5,
+            "mean": 0.013333333333333332,
+            "std": 0.02981423969999719,
+            "ci95": [
+              0.0,
+              0.04
+            ]
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "commander_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "union_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "packets": {
+            "n": 5,
+            "mean": 5.113333333333333,
+            "std": 1.4284023709492129,
+            "ci95": [
+              4.18,
+              6.36
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 54.526666666666664,
+            "std": 3.969284850224562,
+            "ci95": [
+              51.45333333333333,
+              57.6
+            ]
+          }
+        },
+        "H-F-B": {
+          "return": {
+            "n": 5,
+            "mean": 8.156066666666643,
+            "std": 1.968386612318715,
+            "ci95": [
+              6.73619999999998,
+              9.850199999999976
+            ]
+          },
+          "feasible_completion": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "feasible_mobile_safe": {
+            "n": 5,
+            "mean": 0.49777777777777776,
+            "std": 0.09950494745439156,
+            "ci95": [
+              0.428888888888889,
+              0.5844444444444444
+            ]
+          },
+          "infeasible_salvage": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 0.38,
+            "std": 0.17094508539944114,
+            "ci95": [
+              0.22666666666666666,
+              0.5
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.006666666666666666,
+            "std": 0.014907119849998596,
+            "ci95": [
+              0.0,
+              0.02
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 5,
+            "mean": 0.006666666666666666,
+            "std": 0.014907119849998596,
+            "ci95": [
+              0.0,
+              0.02
+            ]
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "commander_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "union_cert_I": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "packets": {
+            "n": 5,
+            "mean": 6.993333333333334,
+            "std": 0.9670688818394592,
+            "ci95": [
+              6.226666666666667,
+              7.76
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 58.14666666666667,
+            "std": 2.0695678561262763,
+            "ci95": [
+              56.260000000000005,
+              59.48
+            ]
+          }
+        },
+        "H-I": {
+          "return": {
+            "n": 5,
+            "mean": 28.088733333333316,
+            "std": 0.7506499554090164,
+            "ci95": [
+              27.534799999999983,
+              28.64266666666665
+            ]
+          },
+          "feasible_completion": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "feasible_mobile_safe": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "infeasible_salvage": {
+            "n": 5,
+            "mean": 0.9866666666666667,
+            "std": 0.01217161238900371,
+            "ci95": [
+              0.9777777777777776,
+              0.9955555555555555
+            ]
+          },
+          "mobile_deaths": {
+            "n": 5,
+            "mean": 0.04,
+            "std": 0.03651483716701107,
+            "ci95": [
+              0.013333333333333332,
+              0.06666666666666667
+            ]
+          },
+          "unsupported_infeasible": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_infeasible_on_F": {
+            "n": 0,
+            "mean": null,
+            "std": null,
+            "ci95": null
+          },
+          "false_complete": {
+            "n": 5,
+            "mean": 0.0,
+            "std": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "diagnosis_recall_I": {
+            "n": 5,
+            "mean": 0.5199999999999999,
+            "std": 0.04472135954999579,
+            "ci95": [
+              0.4866666666666667,
+              0.5533333333333333
+            ]
+          },
+          "commander_cert_I": {
+            "n": 5,
+            "mean": 0.9800000000000001,
+            "std": 0.018257418583505533,
+            "ci95": [
+              0.9666666666666666,
+              0.9933333333333334
+            ]
+          },
+          "union_cert_I": {
+            "n": 5,
+            "mean": 0.9800000000000001,
+            "std": 0.018257418583505533,
+            "ci95": [
+              0.9666666666666666,
+              0.9933333333333334
+            ]
+          },
+          "packets": {
+            "n": 5,
+            "mean": 2.66,
+            "std": 0.1785746031463849,
+            "ci95": [
+              2.5266666666666664,
+              2.8066666666666666
+            ]
+          },
+          "episode_ticks": {
+            "n": 5,
+            "mean": 21.693333333333335,
+            "std": 0.6365706733915898,
+            "ci95": [
+              21.3,
+              22.233333333333334
+            ]
+          }
+        }
+      }
+    }
+  },
+  "method_minus": {
+    "uniform": {
+      "infeasible_salvage": {
+        "n": 5,
+        "mean": -0.013333333333333353,
+        "std": 0.014487116456005885,
+        "ci95": [
+          -0.02444444444444447,
+          -0.0022222222222222365
+        ]
+      },
+      "feasible_completion": {
+        "n": 5,
+        "mean": 0.3133333333333333,
+        "std": 0.0519080383413248,
+        "ci95": [
+          0.27999999999999997,
+          0.36
+        ]
+      },
+      "diagnosis_recall_I": {
+        "n": 5,
+        "mean": 0.5266666666666666,
+        "std": 0.04944132324730441,
+        "ci95": [
+          0.4933333333333333,
+          0.5666666666666667
+        ]
+      },
+      "unsupported_infeasible": {
+        "n": 5,
+        "mean": 0.0044444444444444444,
+        "std": 0.009938079899999066,
+        "ci95": [
+          0.0,
+          0.013333333333333332
+        ]
+      },
+      "mobile_deaths": {
+        "n": 5,
+        "mean": 0.691111111111111,
+        "std": 0.08902766944004502,
+        "ci95": [
+          0.6222222222222221,
+          0.76
+        ]
+      },
+      "return": {
+        "n": 5,
+        "mean": -12.746044444444456,
+        "std": 1.6487933215791335,
+        "ci95": [
+          -14.111666666666679,
+          -11.52911111111112
+        ]
+      }
+    },
+    "p": {
+      "infeasible_salvage": {
+        "n": 5,
+        "mean": -0.013333333333333353,
+        "std": 0.014487116456005885,
+        "ci95": [
+          -0.02444444444444447,
+          -0.0022222222222222365
+        ]
+      },
+      "feasible_completion": {
+        "n": 5,
+        "mean": 0.3133333333333333,
+        "std": 0.0519080383413248,
+        "ci95": [
+          0.27999999999999997,
+          0.36
+        ]
+      },
+      "diagnosis_recall_I": {
+        "n": 5,
+        "mean": 0.5266666666666666,
+        "std": 0.04944132324730441,
+        "ci95": [
+          0.4933333333333333,
+          0.5666666666666667
+        ]
+      },
+      "unsupported_infeasible": {
+        "n": 5,
+        "mean": 0.0044444444444444444,
+        "std": 0.009938079899999066,
+        "ci95": [
+          0.0,
+          0.013333333333333332
+        ]
+      },
+      "mobile_deaths": {
+        "n": 5,
+        "mean": 0.691111111111111,
+        "std": 0.08902766944004502,
+        "ci95": [
+          0.6222222222222221,
+          0.76
+        ]
+      },
+      "return": {
+        "n": 5,
+        "mean": -12.746044444444456,
+        "std": 1.6487933215791335,
+        "ci95": [
+          -14.111666666666679,
+          -11.52911111111112
+        ]
+      }
+    },
+    "ablation": {
+      "infeasible_salvage": {
+        "n": 5,
+        "mean": 0.0,
+        "std": 0.020786985482077452,
+        "ci95": [
+          -0.01777777777777778,
+          0.013333333333333353
+        ]
+      },
+      "feasible_completion": {
+        "n": 5,
+        "mean": 0.3133333333333333,
+        "std": 0.0519080383413248,
+        "ci95": [
+          0.27999999999999997,
+          0.36
+        ]
+      },
+      "diagnosis_recall_I": {
+        "n": 5,
+        "mean": 0.006666666666666665,
+        "std": 0.059628479399994376,
+        "ci95": [
+          -0.046666666666666655,
+          0.033333333333333326
+        ]
+      },
+      "unsupported_infeasible": {
+        "n": 5,
+        "mean": -0.002222222222222222,
+        "std": 0.01987615979999813,
+        "ci95": [
+          -0.02,
+          0.013333333333333332
+        ]
+      },
+      "mobile_deaths": {
+        "n": 5,
+        "mean": 0.0822222222222222,
+        "std": 0.27784443644636386,
+        "ci95": [
+          -0.13111111111111112,
+          0.2955555555555555
+        ]
+      },
+      "return": {
+        "n": 5,
+        "mean": 7.077622222222223,
+        "std": 3.1436966018831005,
+        "ci95": [
+          4.5074666666666685,
+          9.416933333333334
+        ]
+      }
+    }
+  },
+  "method_minus_by_gate": {
+    "H-F-A": {
+      "uniform": {
+        "n": 5,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "p": {
+        "n": 5,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "ablation": {
+        "n": 5,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "H-F-B": {
+      "uniform": {
+        "n": 5,
+        "mean": 0.6266666666666666,
+        "std": 0.1038160766826496,
+        "ci95": [
+          0.5599999999999999,
+          0.72
+        ]
+      },
+      "p": {
+        "n": 5,
+        "mean": 0.6266666666666666,
+        "std": 0.1038160766826496,
+        "ci95": [
+          0.5599999999999999,
+          0.72
+        ]
+      },
+      "ablation": {
+        "n": 5,
+        "mean": 0.6266666666666666,
+        "std": 0.1038160766826496,
+        "ci95": [
+          0.5599999999999999,
+          0.72
+        ]
+      }
+    }
+  },
+  "guardrail": {
+    "margin": -0.05,
+    "feasible_completion_delta": 0.3133333333333333,
+    "passes": true,
+    "lower_ci_clears_margin": true,
+    "infeasible_salvage_at_least_95_in_every_method_seed": true,
+    "method_rescue_seeds": 5,
+    "feasible_completion_improved_over_uniform": true
+  }
+}

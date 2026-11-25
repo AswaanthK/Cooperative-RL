@@ -5,6 +5,7 @@ Coordinates are (row, col) with (0, 0) in the top-left, matching the report figu
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from collections.abc import Collection
 from typing import Dict, FrozenSet, Optional, Tuple
 
 import numpy as np
@@ -73,6 +74,7 @@ def sample_training_scenario(
     randomize_starts: bool = False,
     hide_gates_at_start: bool = False,
     max_tries: int = 100,
+    excluded_layouts: Collection[Tuple[Pos, ...]] = (),
 ) -> ScenarioConfig:
     """Draw a matched-pair scenario for the uniform (U-style) training mix.
 
@@ -91,6 +93,8 @@ def sample_training_scenario(
         starts = base.agent_starts
         if randomize_starts:
             starts = sample_starts(rng, base, hide_gates=hide_gates_at_start)
+        if starts in excluded_layouts:
+            continue
         cfg = replace(
             base,
             name="train",

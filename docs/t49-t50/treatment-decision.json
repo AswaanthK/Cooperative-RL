@@ -1,0 +1,162 @@
+{
+  "draws_per_start": 8,
+  "action_seed": 0,
+  "results": [
+    {
+      "run": "retained_s0",
+      "checkpoint": "checkpoint.pt",
+      "steps": 200507,
+      "training_seed": 0,
+      "probe_starts": 8,
+      "paired_draws": 64,
+      "kit_holder_rescue_probability": 6.81367892299701e-06,
+      "partner_rescue_probability": 4.781334304312546e-06,
+      "joint_rescue_probability": 3.3151996308167325e-11,
+      "sampled": {
+        "treatment_on_first_decision": 0,
+        "patient_sheltered": 0,
+        "full_rescue": 0,
+        "mobile_sheltered": 174,
+        "mean_discounted_return": 14.95036124014876
+      },
+      "force_first_treatment": {
+        "treatment_on_first_decision": 64,
+        "patient_sheltered": 30,
+        "full_rescue": 30,
+        "mobile_sheltered": 149,
+        "mean_discounted_return": 17.79012974487904
+      },
+      "forced_minus_sampled_discounted_return": 2.8397685047302783
+    },
+    {
+      "run": "retained_s0",
+      "checkpoint": "best_checkpoint.pt",
+      "steps": 13376,
+      "training_seed": 0,
+      "probe_starts": 8,
+      "paired_draws": 64,
+      "kit_holder_rescue_probability": 0.13051206338087368,
+      "partner_rescue_probability": 0.1308792456915001,
+      "joint_rescue_probability": 0.017081320653718778,
+      "sampled": {
+        "treatment_on_first_decision": 2,
+        "patient_sheltered": 0,
+        "full_rescue": 0,
+        "mobile_sheltered": 76,
+        "mean_discounted_return": -1.2884164488725447
+      },
+      "force_first_treatment": {
+        "treatment_on_first_decision": 64,
+        "patient_sheltered": 3,
+        "full_rescue": 0,
+        "mobile_sheltered": 77,
+        "mean_discounted_return": -1.2768374403551486
+      },
+      "forced_minus_sampled_discounted_return": 0.011579008517396128
+    },
+    {
+      "run": "retained_s1",
+      "checkpoint": "checkpoint.pt",
+      "steps": 200261,
+      "training_seed": 1,
+      "probe_starts": 8,
+      "paired_draws": 64,
+      "kit_holder_rescue_probability": 5.691609503254581e-05,
+      "partner_rescue_probability": 0.00012383027833124757,
+      "joint_rescue_probability": 7.0534575973477585e-09,
+      "sampled": {
+        "treatment_on_first_decision": 0,
+        "patient_sheltered": 0,
+        "full_rescue": 0,
+        "mobile_sheltered": 176,
+        "mean_discounted_return": 15.290881871621274
+      },
+      "force_first_treatment": {
+        "treatment_on_first_decision": 64,
+        "patient_sheltered": 32,
+        "full_rescue": 32,
+        "mobile_sheltered": 152,
+        "mean_discounted_return": 18.524528388653103
+      },
+      "forced_minus_sampled_discounted_return": 3.233646517031829
+    },
+    {
+      "run": "retained_s1",
+      "checkpoint": "best_checkpoint.pt",
+      "steps": 9007,
+      "training_seed": 1,
+      "probe_starts": 8,
+      "paired_draws": 64,
+      "kit_holder_rescue_probability": 0.13544990823639508,
+      "partner_rescue_probability": 0.13647405155351314,
+      "joint_rescue_probability": 0.01848540973904883,
+      "sampled": {
+        "treatment_on_first_decision": 1,
+        "patient_sheltered": 0,
+        "full_rescue": 0,
+        "mobile_sheltered": 70,
+        "mean_discounted_return": -1.6772975175172888
+      },
+      "force_first_treatment": {
+        "treatment_on_first_decision": 64,
+        "patient_sheltered": 0,
+        "full_rescue": 0,
+        "mobile_sheltered": 69,
+        "mean_discounted_return": -1.777795481102458
+      },
+      "forced_minus_sampled_discounted_return": -0.10049796358516927
+    },
+    {
+      "run": "retained_s2",
+      "checkpoint": "checkpoint.pt",
+      "steps": 200262,
+      "training_seed": 2,
+      "probe_starts": 8,
+      "paired_draws": 64,
+      "kit_holder_rescue_probability": 7.689499654322503e-06,
+      "partner_rescue_probability": 5.933834882242041e-06,
+      "joint_rescue_probability": 4.5470086545686724e-11,
+      "sampled": {
+        "treatment_on_first_decision": 0,
+        "patient_sheltered": 0,
+        "full_rescue": 0,
+        "mobile_sheltered": 176,
+        "mean_discounted_return": 15.29480701703991
+      },
+      "force_first_treatment": {
+        "treatment_on_first_decision": 64,
+        "patient_sheltered": 33,
+        "full_rescue": 32,
+        "mobile_sheltered": 153,
+        "mean_discounted_return": 19.08592069889916
+      },
+      "forced_minus_sampled_discounted_return": 3.7911136818592492
+    },
+    {
+      "run": "retained_s2",
+      "checkpoint": "best_checkpoint.pt",
+      "steps": 11437,
+      "training_seed": 2,
+      "probe_starts": 8,
+      "paired_draws": 64,
+      "kit_holder_rescue_probability": 0.12462719634261046,
+      "partner_rescue_probability": 0.12415943964265039,
+      "joint_rescue_probability": 0.015473644780336327,
+      "sampled": {
+        "treatment_on_first_decision": 1,
+        "patient_sheltered": 0,
+        "full_rescue": 0,
+        "mobile_sheltered": 76,
+        "mean_discounted_return": -0.960530131354741
+      },
+      "force_first_treatment": {
+        "treatment_on_first_decision": 64,
+        "patient_sheltered": 4,
+        "full_rescue": 0,
+        "mobile_sheltered": 77,
+        "mean_discounted_return": -0.5316761608145977
+      },
+      "forced_minus_sampled_discounted_return": 0.4288539705401433
+    }
+  ]
+}

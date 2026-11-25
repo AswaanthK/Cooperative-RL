@@ -1,0 +1,97 @@
+{
+  "mode": "final",
+  "source_revision": "069fd11606d96dcdfe251f3a6a20d428db952d14",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "conditions": {
+    "uniform": "uniform",
+    "p": "teacher_p",
+    "method": "scout_demonstration",
+    "ablation": "scout_without_treatment_labels"
+  },
+  "config": {
+    "total_joint_steps": 120000,
+    "iterations": 2000,
+    "episodes_per_iter": 32,
+    "lr": 0.0003,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "entropy_coef": 0.01,
+    "value_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "ppo_epochs": 4,
+    "num_minibatches": 4,
+    "reward_scale": 0.1,
+    "status_coef": 0.1,
+    "status_loss_on": "commander",
+    "print_every": 10,
+    "save_every": 100,
+    "probe_every": 2500,
+    "scenarios": {
+      "p_infeasible": 0.5,
+      "seal_ticks": [
+        12,
+        16
+      ],
+      "fire_intervals": [
+        6
+      ],
+      "randomize_commander": true,
+      "randomize_starts": true,
+      "hide_gates_at_start": true,
+      "holdout_hard_layouts": true
+    },
+    "probe_context_rng": true,
+    "sampler_options": {
+      "teacher_p": {
+        "sampling_cap": 0.8
+      }
+    }
+  },
+  "threads": 4,
+  "evaluation": {
+    "worlds": "hard",
+    "worlds_sha256": "eac5a1fb6bbaf4f2dfff1ca3941228c55ceabbec0ad7d449b1621be5e5cbe33c",
+    "seed": 0,
+    "greedy": false,
+    "reporter": "own"
+  },
+  "pilot_screen": {
+    "condition": "unweighted",
+    "summary_sha256": "d07a9be91851289d5cfa51cbe317f30765f54d513f3117ba330ac44fcae1aabe",
+    "sampler": "scout_demonstration",
+    "seeds": [
+      {
+        "seed": 0,
+        "feasible_rescues": 21,
+        "infeasible_salvage": 0.9888888888888888,
+        "source_revision": "74d00e1462df26673257cbf3495e98cb15ee1ce6"
+      },
+      {
+        "seed": 1,
+        "feasible_rescues": 15,
+        "infeasible_salvage": 0.9555555555555555,
+        "source_revision": "74d00e1462df26673257cbf3495e98cb15ee1ce6"
+      },
+      {
+        "seed": 2,
+        "feasible_rescues": 25,
+        "infeasible_salvage": 1.0,
+        "source_revision": "74d00e1462df26673257cbf3495e98cb15ee1ce6"
+      }
+    ],
+    "rescue_weight": 1.0
+  },
+  "demonstrations": {
+    "epochs": 36,
+    "validate_every": 4,
+    "batch_size": 32,
+    "lr": 0.001
+  }
+}

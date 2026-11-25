@@ -1,0 +1,164 @@
+{
+  "array": "36159316",
+  "archive": "/projects/depa9289/Cooperative-RL/pilots/t49-comparison/archives/36159316",
+  "source_revision": "069fd11606d96dcdfe251f3a6a20d428db952d14",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "jobs": [
+    [
+      "36159316_0",
+      "COMPLETED",
+      "0:0",
+      "00:07:23",
+      "4"
+    ],
+    [
+      "36159316_1",
+      "COMPLETED",
+      "0:0",
+      "00:07:17",
+      "4"
+    ],
+    [
+      "36159316_2",
+      "COMPLETED",
+      "0:0",
+      "00:07:30",
+      "4"
+    ],
+    [
+      "36159316_3",
+      "COMPLETED",
+      "0:0",
+      "00:07:42",
+      "4"
+    ],
+    [
+      "36159316_4",
+      "COMPLETED",
+      "0:0",
+      "00:06:28",
+      "4"
+    ],
+    [
+      "36159316_5",
+      "COMPLETED",
+      "0:0",
+      "00:08:11",
+      "4"
+    ],
+    [
+      "36159316_6",
+      "COMPLETED",
+      "0:0",
+      "00:08:32",
+      "4"
+    ],
+    [
+      "36159316_7",
+      "COMPLETED",
+      "0:0",
+      "00:07:50",
+      "4"
+    ],
+    [
+      "36159316_8",
+      "COMPLETED",
+      "0:0",
+      "00:07:11",
+      "4"
+    ],
+    [
+      "36159316_9",
+      "COMPLETED",
+      "0:0",
+      "00:07:08",
+      "4"
+    ],
+    [
+      "36159316_10",
+      "COMPLETED",
+      "0:0",
+      "00:02:35",
+      "4"
+    ],
+    [
+      "36159316_11",
+      "COMPLETED",
+      "0:0",
+      "00:02:11",
+      "4"
+    ],
+    [
+      "36159316_12",
+      "COMPLETED",
+      "0:0",
+      "00:03:15",
+      "4"
+    ],
+    [
+      "36159316_13",
+      "COMPLETED",
+      "0:0",
+      "00:02:49",
+      "4"
+    ],
+    [
+      "36159316_14",
+      "COMPLETED",
+      "0:0",
+      "00:03:08",
+      "4"
+    ],
+    [
+      "36159316_15",
+      "COMPLETED",
+      "0:0",
+      "00:03:25",
+      "4"
+    ],
+    [
+      "36159316_16",
+      "COMPLETED",
+      "0:0",
+      "00:03:16",
+      "4"
+    ],
+    [
+      "36159316_17",
+      "COMPLETED",
+      "0:0",
+      "00:02:43",
+      "4"
+    ],
+    [
+      "36159316_18",
+      "COMPLETED",
+      "0:0",
+      "00:02:41",
+      "4"
+    ],
+    [
+      "36159316_19",
+      "COMPLETED",
+      "0:0",
+      "00:03:37",
+      "4"
+    ]
+  ],
+  "checkpoint_files": 100,
+  "final_evaluations": 20,
+  "verified_episodes": 1800,
+  "sha256": {
+    "runs.tar.gz": "aaa9a1be42d65b5b0b5f331ad424de535b37d028584739c9bf38f39717d6024b",
+    "comparison-source.tar.gz": "a8f0d87a54fdb571998d80d8658edecf14c2f7cfa49e769a0e1f8eee8e888a88",
+    "comparison-plan.json": "8ca59f52e97c519e0a1f20b8c52453b0f789b8a4e529fd6b6188fc2ef0290029",
+    "comparison-results.json": "521bdfd5b709cd844cedeb25b1037668ba12d18dbb86ca0c8f9aecca97612e74",
+    "comparison-results.md": "03798c7229f4700f72e0874b597406a59a8965008d124f0478b62399056d4190",
+    "carry-timing.json": "8d3280cdbdaba2ee15f0014350f5d6270a14833f1d8e9b8ee7a8ce4237afbe11",
+    "qualification-summary.json": "d07a9be91851289d5cfa51cbe317f30765f54d513f3117ba330ac44fcae1aabe",
+    "warm-start-summary.json": "c5bd2ee996e8efcbdeb470f477a046e6e016a6b0d1f6407572e5788c1fbb3662",
+    "carry_timing.py": "0b3f6128a9d2ea6bac59653f47995c7bc2a60c5b469c6f03b5049f7d5244d2ca",
+    "accounting.txt": "cd47dc7c8c62e2ea9f22836652de70f5b00cacbeb93ca097d9fc991f75963f94"
+  }
+}

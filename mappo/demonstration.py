@@ -125,7 +125,7 @@ def fit_epoch(actor: Actor, optimizer, demonstrations: Demonstrations, *, batch_
         logits, status_logits, _ = actor(obs, previous, mask, hidden)
         weights = torch.where(actions[active] == RESCUE, rescue_weight, 1.0)
         ce = F.cross_entropy(logits[active], actions[active], reduction="none")
-        loss = (ce * weights).sum() / weights.sum()
+        loss = (ce * weights).sum() / weights.sum().clamp(min=1)
         loss = loss + 0.1 * F.cross_entropy(status_logits[active], status[active])
         optimizer.zero_grad()
         loss.backward()
@@ -150,13 +150,14 @@ def main(argv=None) -> None:
     parser.add_argument("--validate-every", type=int, default=4)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--lr", type=float, default=0.001)
-    parser.add_argument("--rescue-weight", type=float, default=4.0)
+    parser.add_argument("--rescue-weight", type=float, default=4.0,
+                        help="Use zero to remove direct RESCUE action supervision")
     parser.add_argument("--threads", type=int, default=1)
     args = parser.parse_args(argv)
     if min(args.epochs, args.validate_every, args.batch_size, args.threads) < 1:
         parser.error("epochs, validation interval, batch size, and threads must be positive")
-    if not np.isfinite([args.lr, args.rescue_weight]).all() or min(args.lr, args.rescue_weight) <= 0:
-        parser.error("learning rate and rescue weight must be finite and positive")
+    if not np.isfinite([args.lr, args.rescue_weight]).all() or args.lr <= 0 or args.rescue_weight < 0:
+        parser.error("learning rate must be positive and rescue weight must be nonnegative and finite")
 
     args.out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(args.threads)

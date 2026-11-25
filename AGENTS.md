@@ -20,8 +20,8 @@ Neural networks course project. Train recurrent MAPPO on the 8x8 cooperative res
 - [x] Pre-training: periodic checkpoints (T18), GAE/PPO tests (T20), action-usage metrics (T21)
 - [x] **Phase 1:** MAPPO baseline runs (T17) + failure-analysis tooling (T19, T23)
 - [x] **Phase 2:** failure analysis selected feasibility-boundary curriculum for early rescue abandonment
-- [ ] **Phase 3:** curriculum implemented and piloted, tick-zero rescue target pending
-- [ ] **Phase 4:** final comparison
+- [x] **Phase 3:** retained curriculum and demonstration candidates piloted, standalone scout imitation qualified
+- [x] **Phase 4:** T49 five-seed comparison and T50 paired analysis
 - [ ] **Phase 5:** write-up
 
 ## Plan of action (from 2026-11-13)
@@ -155,11 +155,12 @@ Record with `PYTHONHASHSEED=0 python -m eval.trajectory --policy mappo --ckpt ru
 
 **T45 scout demonstration pilot (2026-11-22).** Recurrent actors trained on actor-visible scout demonstrations completed 20, 15, and 23 of 60 tick-zero feasible rescues at infeasible salvage of 95.56%, 100%, and 100%. Equal action weighting completed 21, 15, and 25 rescues at 98.89%, 95.56%, and 100% salvage. Both conditions pass the three-seed T49 rescue and salvage screen. The supervised pilot used 51,402 expert decisions per run and no PPO updates. All 540 trajectories matched their saved evaluations. In the weighted condition 60 trials with Gate A sealed reached carry too late for a time-aware route to shelter. See the [pilot report and replay counts](docs/t45-demonstration/README.md).
 
+**T49/T50 final CPU comparison (2026-11-22).** A three-seed warm-start PPO pilot reduced the imitation actors' rescues from 21, 15, and 25 to 0, 0, and 1 of 60, so the final comparison used standalone imitation. CURC array `36159316` ran five matched seeds each of U, adaptive P, equal-weight scout imitation, and imitation without direct treatment labels under a 120,000-interaction ceiling. Imitation completed 94/300 rescues, a gain of 31.33 points over U, P, and the ablation (paired 95% CI 28.00 to 36.00). Mean infeasible salvage was 98.67%, 1.33 points below U and P (CI −2.44 to −0.22), with all method seeds above 95%. The feasible completion guardrail passed. All rescues occurred with Gate B sealed. With Gate A sealed, 96 carried patients had no safe route and the median carry began seven ticks too late. All 1,800 trajectories matched their saved evaluations and the archive verifies 100 checkpoint files. See [T49/T50 results and archive](docs/t49-t50/README.md).
+
 ## Next steps (updated 2026-11-22)
 
-The [scout demonstration pilot](docs/t45-demonstration/README.md) passed the rescue and salvage screen. The [retention-controlled pilot](docs/t45-retention/README.md) still provides a comparison for the exploration bottleneck. T42's 80% cap changes the two timing probabilities in real training.
+The [full comparison](docs/t49-t50/README.md) and [paired T50 intervals](docs/t49-t50/comparison-results.md) are complete. Standalone imitation preserved the rescue gains in all five seeds, while PPO fine-tuning erased them in the short pilot.
 
-1. **Freeze the T49 method and comparator budgets.** Both demonstration policies pass tick-zero screening. Document and account for expert, validation, and student interactions before comparing U, adaptive P, the chosen method, and its ablation on five matched seeds. If adding MAPPO fine-tuning, recheck the screen on the exported policies.
-2. **Check the southern rescue route.** The gate-A-sealed replays reached carry after fire had cut off the route. Test whether earlier entry and treatment can preserve the infeasible salvage result.
-3. **Report T50 after the full comparison.** Use paired seed-level confidence intervals, the feasible-completion guardrail, explicit rescue gains, and infeasible salvage.
-4. **Continue T51–T53.** The completed baseline and pilot evidence support related work, mechanics, and methods. Communication or evidence interventions should address a demonstrated limitation.
+1. **Test earlier treatment for Gate A sealed.** Use separate validation layouts to test bringing carry inside the safe window, which is 6–12 ticks earlier in the failed T49 carries. Check both rescue and infeasible salvage.
+2. **Investigate preservation during adaptation.** Any new fine-tuning recipe should be screened against the saved actor on tick-zero rescues as well as assisted treatments. The previous recipe retained assisted skill while losing the tick-zero rescue gains.
+3. **Continue T51–T54.** The final tables support the results and limitations alongside related work, mechanics, and methods. Report the gate asymmetry and the explicit trade-off against evacuation.
