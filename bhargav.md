@@ -259,6 +259,8 @@ Details and per-seed tables: [docs/exp4-overnight/README.md](docs/exp4-overnight
 
 ## 12. Handoff for Devang's coding agent
 
+The three coding tasks below are complete. The [CURC follow-up](docs/exp4-overnight/followup.md) records the ten-seed analysis, figures 2–4, and the transfer pilot.
+
 *Paste this section into your agent, or point it here. It is written for an agent picking up the RL work from `main` once this PR is merged.*
 
 **Context.** Read `AGENTS.md` (ground rules) and §5–§8 above. Our method is **demonstration-anchored PPO with optional self-imitation**:

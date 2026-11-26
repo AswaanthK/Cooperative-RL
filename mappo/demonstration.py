@@ -163,12 +163,16 @@ def main(argv=None) -> None:
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--study-manifest", type=Path,
                         help="use the publication splits and export the fixed final epoch")
+    parser.add_argument("--varied-layouts", action="store_true",
+                        help="rotate the publication training worlds through four kit and patient placements")
     parser.add_argument("--teacher", choices=("scout", "faster_scout"), default="scout")
     args = parser.parse_args(argv)
     if min(args.epochs, args.validate_every, args.batch_size, args.threads) < 1:
         parser.error("epochs, validation interval, batch size, and threads must be positive")
     if not np.isfinite([args.lr, args.rescue_weight]).all() or args.lr <= 0 or args.rescue_weight < 0:
         parser.error("learning rate must be positive and rescue weight must be nonnegative and finite")
+    if args.varied_layouts and not args.study_manifest:
+        parser.error("--varied-layouts requires --study-manifest")
 
     args.out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(args.threads)
@@ -186,6 +190,10 @@ def main(argv=None) -> None:
         for suite, worlds in (("training", train_worlds), ("validation", validation_worlds)):
             if fingerprint(tuple(worlds)) != manifest["worlds_sha256"][suite]:
                 raise ValueError(f"{suite} world fingerprint differs from the study manifest")
+        if args.varied_layouts:
+            from eval.rescue_followup import TRAIN_LAYOUTS, training_worlds
+
+            train_worlds = list(training_worlds(varied=True))
         if manifest["smoke"]:
             train_worlds = train_worlds[:12]
             validation_worlds = validation_worlds[:6]
@@ -210,6 +218,8 @@ def main(argv=None) -> None:
 
         params.update(study_manifest_sha256=digest(args.study_manifest), teacher=args.teacher,
                       checkpoint_selection="final_epoch")
+        if args.varied_layouts:
+            params.update(training_placements=TRAIN_LAYOUTS, training_worlds_sha256=fingerprint(tuple(train_worlds)))
     (args.out / "config.json").write_text(json.dumps(params, indent=2) + "\n", encoding="utf-8")
     best = None
     validation_steps = 0

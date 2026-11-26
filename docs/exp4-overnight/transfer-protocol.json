@@ -1,0 +1,100 @@
+{
+  "training_worlds_sha256": "92498da75cff0f14767ef3656daa4bb093d969df7349e021eddee65d1222c87e",
+  "training_placements": [
+    {
+      "kit": [
+        3,
+        1
+      ],
+      "patient": [
+        4,
+        6
+      ],
+      "worlds": 270
+    },
+    {
+      "kit": [
+        2,
+        1
+      ],
+      "patient": [
+        4,
+        7
+      ],
+      "worlds": 270
+    },
+    {
+      "kit": [
+        5,
+        1
+      ],
+      "patient": [
+        3,
+        7
+      ],
+      "worlds": 270
+    },
+    {
+      "kit": [
+        3,
+        1
+      ],
+      "patient": [
+        5,
+        7
+      ],
+      "worlds": 270
+    }
+  ],
+  "training_seeds": [
+    200,
+    201,
+    202,
+    203,
+    204
+  ],
+  "imitation_epochs": 36,
+  "ppo_rollout_steps": 1000000,
+  "action_draws": [
+    0,
+    1,
+    2
+  ],
+  "eval_suites": {
+    "nominal": {
+      "worlds_sha256": "51514267d87a11b3a8befe62e6fc2f4afa6b6ac8239893ad070f4f106d7ce536",
+      "feasible_rescues": 144,
+      "infeasible_all_mobile_safe": 72
+    },
+    "shifted": {
+      "worlds_sha256": "de1ddc8942d984d8fdf8bd52bc4e848406053c5e7310a2a6590aef31cf48109b",
+      "feasible_rescues": 144,
+      "infeasible_all_mobile_safe": 72
+    },
+    "lower_kit": {
+      "worlds_sha256": "c86e36175a5a39bbc177df076b8d67cb45f645af7c2df11d57b106994492cec6",
+      "feasible_rescues": 144,
+      "infeasible_all_mobile_safe": 72
+    },
+    "upper_kit": {
+      "worlds_sha256": "5747dc8cacb2ccbc6d80c42ad830d97ca46a692e6ce37caa9554c2da4f25aa3c",
+      "feasible_rescues": 144,
+      "infeasible_all_mobile_safe": 72
+    },
+    "upper_kit_far_patient": {
+      "worlds_sha256": "8c9b47178d6bf9244144e800222061518cf799ec1db241664d55f8ff6ff15d78",
+      "feasible_rescues": 144,
+      "infeasible_all_mobile_safe": 72
+    },
+    "lower_kit_north_patient": {
+      "worlds_sha256": "83b5549a37477ac90158151ba5f44254997039478e198e7f359f29f630bf7f34",
+      "feasible_rescues": 144,
+      "infeasible_all_mobile_safe": 72
+    },
+    "center_kit_south_patient": {
+      "worlds_sha256": "3974da131fc51e47f3d89f705f739c853d770fa072558e2a2a15727d833127ba",
+      "feasible_rescues": 144,
+      "infeasible_all_mobile_safe": 72
+    }
+  }
+}

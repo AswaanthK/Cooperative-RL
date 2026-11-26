@@ -166,6 +166,8 @@ Record with `PYTHONHASHSEED=0 python -m eval.trajectory --policy mappo --ckpt ru
 
 The online scout coach collapsed to 0% rescue. Layout randomization and Teacher D over layouts both converged to near-always-evacuate, and Teacher D was indistinguishable from uniform. See [bhargav.md](bhargav.md) §5–§8 and `docs/exp{1..4}-*/`.
 
+**Exp 4 CURC follow-up (2026-11-25).** Array `36375055` completed the five remaining standard SIL seeds. Across ten matched seeds, the paired nominal rescue difference from anchored PPO was −0.16 points (95% CI −1.81 to +1.81) and the return difference was +0.32 (−0.52 to +1.24). Array `36375056` tested multi-layout imitation followed by anchored PPO + SIL across five seeds. Shifted rescue reached 21.67%, with at least 98.61% salvage in every seed. Across six held-out placements the mean rescue rate was 5.49%, with one upper-kit seed at 93.98% salvage. See the [follow-up report](docs/exp4-overnight/followup.md) for the figures, intervals, and CURC archive.
+
 ## Next steps (updated 2026-11-25)
 
 The handoff with concrete next steps is [bhargav.md §12](bhargav.md#12-handoff-for-devangs-coding-agent): bring the self-imitation condition to 10 seeds, make the paper figures, and optionally run one transfer test before the Sat Nov 28 freeze. The earlier notes below still apply to the write-up.

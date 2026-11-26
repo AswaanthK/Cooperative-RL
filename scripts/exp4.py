@@ -9,7 +9,7 @@ lr 1e-4) and a 1M rollout-step budget.
   demo_varied_long    demo loss + uniform layout randomization, seeds 200-204
   teacher_d_layouts   demo loss + Teacher D choosing (placement x seal tick) bins,
                       probes every 50k charged steps, 25% cap; seeds 200-204
-  demo_sil            demo loss + self-imitation (coef 0.1), seeds 200-204
+  demo_sil            demo loss + self-imitation (coef 0.1), seeds 200-209
   demo_sil_strong     demo loss + self-imitation (coef 1.0), seeds 200-204
 
 Run from the repository root:
@@ -45,7 +45,7 @@ RUNS = {  # name -> (seeds, extra config)
     "teacher_d_layouts": (FIRST5, {"demonstrations": DEMOS, "placements": PLACEMENTS, "sampler": "teacher_d_layouts",
                                    "probe_every": 50_000,
                                    "sampler_options": {"teacher_d_layouts": {"pairs_per_bin": 2, "sampling_cap": 0.25}}}),
-    "demo_sil": (FIRST5, {"demonstrations": DEMOS, "self_imitation": SIL}),
+    "demo_sil": (ALL_SEEDS, {"demonstrations": DEMOS, "self_imitation": SIL}),
     "demo_sil_strong": (FIRST5, {"demonstrations": DEMOS, "self_imitation": {**SIL, "coef": 1.0}}),
 }
 START = "artifacts/paper/checkpoints/publication-study/confirmation/faster_scout_imitation_s{}/checkpoint.pt"
@@ -68,17 +68,22 @@ def base_config(seed: int) -> dict:
                                      "validation_steps": costs[seed]["probe_steps"], "charge_to_budget": False}}
 
 
+def run_config(name: str, seed: int) -> dict:
+    seeds, extra = RUNS[name]
+    if seed not in seeds:
+        raise ValueError(f"seed {seed} is outside the plan for {name}")
+    cfg = base_config(seed)
+    cfg.update({key: value for key, value in extra.items() if key != "placements"})
+    if "placements" in extra:
+        cfg["scenarios"]["placements"] = extra["placements"]
+    return cfg
+
+
 def prepare(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    for name, (seeds, extra) in RUNS.items():
+    for name, (seeds, _) in RUNS.items():
         for seed in seeds:
-            cfg = base_config(seed)
-            cfg["scenarios"] = dict(cfg["scenarios"])
-            for key, value in extra.items():
-                if key == "placements":
-                    cfg["scenarios"]["placements"] = value
-                else:
-                    cfg[key] = value
+            cfg = run_config(name, seed)
             (out / f"{name}_s{seed}.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
     print(f"wrote {sum(len(s) for s, _ in RUNS.values())} configs to {out}")
 
@@ -141,29 +146,36 @@ def report(out: Path) -> None:
         if not both:
             return
         lines.extend(["", f"**{title}** ({len(both)} paired seeds; mean [95% CI]):", ""])
-        for key, label, m in (("feasible_rescue", "rescue (pp)", 100), ("infeasible_salvage", "salvage (pp)", 100),
+        rows = [(getter(load(a, s)), getter(load(b, s))) for s in both]
+        for key, label, m in (("feasible_rescue", "rescue (pp)", 100), ("gate_A_rescue", "Gate A rescue (pp)", 100),
+                              ("gate_B_rescue", "Gate B rescue (pp)", 100), ("infeasible_salvage", "salvage (pp)", 100),
                               ("return", "return", 1), ("mobile_deaths_per_episode", "deaths/ep", 1)):
-            diffs = [(getter(load(a, s))[key] - getter(load(b, s))[key]) * m for s in both]
+            if key not in rows[0][0] or key not in rows[0][1]:
+                continue  # The placement scores from Exp 3 do not include per-gate rates.
+            diffs = [(x[key] - y[key]) * m for x, y in rows]
             lines.append(f"- {label}: {_boot(diffs)}")
 
     for suite in ("nominal", "shifted"):
         g = lambda d, suite=suite: d["publication"][suite]
         table(f"Held-out {suite} suite", ["start", "plain_rl_long", "demo_only_long", "demo_varied_long",
-                                         "teacher_d_layouts", "demo_sil", "demo_sil_strong"], ALL_SEEDS, g)
+                                         "teacher_d_layouts", "demo_sil", "demo_sil_strong", "transfer_bc",
+                                         "transfer_sil"], ALL_SEEDS, g)
         paired(f"{suite}: demo_only_long − plain_rl_long", "demo_only_long", "plain_rl_long", ALL_SEEDS, g)
         paired(f"{suite}: demo_only_long − start", "demo_only_long", "start", ALL_SEEDS, g)
         paired(f"{suite}: plain_rl_long − start", "plain_rl_long", "start", ALL_SEEDS, g)
-        paired(f"{suite}: demo_sil − demo_only_long", "demo_sil", "demo_only_long", FIRST5, g)
+        paired(f"{suite}: demo_sil − demo_only_long", "demo_sil", "demo_only_long", ALL_SEEDS, g)
         paired(f"{suite}: demo_sil_strong − demo_only_long", "demo_sil_strong", "demo_only_long", FIRST5, g)
     held = [x for x in SCORE_LAYOUTS if x != "nominal"]
     g_held = lambda d: {k: st.mean(d["layouts"][x][k] for x in held) for k in d["layouts"]["nominal"]}
-    table("Mean over 6 held-out placements", ["demo_only_long", "demo_varied_long", "teacher_d_layouts"], FIRST5, g_held)
+    layouts = ["demo_only_long", "demo_varied_long", "teacher_d_layouts", "transfer_bc", "transfer_sil"]
+    table("Mean over 6 held-out placements", layouts, FIRST5, g_held)
     paired("held-out placements: teacher_d_layouts − demo_varied_long", "teacher_d_layouts", "demo_varied_long", FIRST5, g_held)
     paired("held-out placements: demo_varied_long − demo_only_long", "demo_varied_long", "demo_only_long", FIRST5, g_held)
+    for name in ("demo_varied_long", "teacher_d_layouts", "transfer_bc"):
+        paired(f"held-out placements: transfer_sil − {name}", "transfer_sil", name, FIRST5, g_held)
     for layout in SCORE_LAYOUTS:
-        table(f"Placement: {layout}", ["demo_only_long", "demo_varied_long", "teacher_d_layouts"], FIRST5,
-              lambda d, layout=layout: d["layouts"][layout])
-    (out / "summary.md").write_text("# Exp 4 overnight results\n" + "\n".join(lines) + "\n", encoding="utf-8")
+        table(f"Placement: {layout}", layouts, FIRST5, lambda d, layout=layout: d["layouts"][layout])
+    (out / "summary.md").write_text("# Exp 4 results\n" + "\n".join(lines) + "\n", encoding="utf-8")
     sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))  # Windows consoles are cp1252
 
 
