@@ -1,8 +1,13 @@
 # Bhargav's status report: verification, Exp 1–4, and the plan to Dec 3
 
-*First written 2026-11-23 and updated 2026-11-25 for the team (Bhargav, Devang, Aswaanth). It covers where the project stands, what was verified, four new experiments, and the plan for the final week. §12 is a handoff for Devang's coding agent.*
+*First written 2026-11-23 and updated 2026-11-26 for the team (Bhargav, Devang, Aswaanth). It covers where the project stands, what was verified, four new experiments, and the plan for the final week. §12 is a handoff for the next coding agent.*
 
-**State of the repo (2026-11-25).** PRs #24–#28 are merged into `main`: T49/T50, demonstration rescue, the publication study, the grid-size pilot and the first version of this file. Exp 1–4 arrive in the PR that adds this update (branch `bhargav-rl-experiments`). After that PR merges, everything is on `main` and no other PR is open.
+**State of the repo (2026-11-26).** Everything is on `main`, and no PR is open:
+- PRs #24–#28: T49/T50, demonstration rescue, the publication study, the grid-size pilot and the first version of this file;
+- PR #29: Exp 1–4;
+- PR #30: Devang's CURC follow-up, with 10-seed SIL, the multi-layout transfer test and figures 2–4.
+
+**The 2026-11-26 update corrects an earlier claim.** With 10 seeds, self-imitation on its own adds nothing over the demo anchor; the 5-seed gain did not hold. The best recipe is now Devang's multi-layout version (§8b).
 
 ---
 
@@ -16,13 +21,20 @@
 4. **RL on top of imitation: our method** (Exp 2 + Exp 4, 10 seeds, 1M steps, held-out nominal suite):
    - **Plain PPO erases rescues** (70.3% to 35.7%; 4 of 10 seeds go to 0%).
    - **PPO plus a decaying demonstration loss ("demo anchor") keeps them in every seed.** It also improves on the imitation actor it started from: salvage +0.37 pp, deaths −0.09 per episode and return +1.38. All three gains are significant.
-   - **Adding self-imitation learning (SIL)** gives a further significant gain: return +1.35, deaths −0.05. Best nominal return of any condition: 35.52, vs 33.34 for imitation.
-5. **Negative results (Exp 3 + Exp 4).** All three are worth reporting.
+   - **Self-imitation learning (SIL) on top adds nothing at 10 seeds:** rescue −0.16 pp [−1.81, +1.81], return +0.32 [−0.52, +1.24]. The 5-seed gain (+1.35 return) did not replicate.
+5. **Best recipe: imitation on 4 layouts, then the demo anchor + SIL** (Devang, 5 seeds; §8b). Compared with its own imitation start:
+   - nominal return +3.94 [+3.42, +4.44] and deaths −0.16, at 100% salvage;
+   - on the moved layout, rescue 10.5% → 21.7% (+11.16 [+5.32, +16.99]) and salvage 94.4% → 99.6%;
+   - nominal return 36.77, the best of any policy.
+
+   It doesn't separate the anchor from SIL: there is no multi-layout anchor-only control yet.
+6. **Negative results (Exp 3 + Exp 4).** All four are worth reporting.
    - Coaching the student online with the scout rule (DAgger-style) collapses to 0% rescue, because the rule's memory doesn't match the student's history.
-   - Layout randomization buys safety on new layouts but turns the policy into always-evacuate.
+   - Layout randomization *during RL only* buys safety on new layouts but turns the policy into always-evacuate.
    - **Teacher D is indistinguishable from uniform sampling.**
-6. **Still unsolved: rescue on moved layouts** (about 12–17% shifted rescue, ~0–3% on held-out placements). Devang's grid-size pilot (PR #28) points to coverage, not capacity: a freshly fit actor rescues 95% on either map size, but direct transfer gets 0%.
-7. **Plan:** experiment freeze **Sat Nov 28**; write in parallel now. Concrete next steps are in §11 and §12.
+   - SIL does not improve on the demo anchor (10 seeds).
+7. **Transfer is improved but not solved.** On the six never-seen placements, the best recipe rescues 5.5% (+5.35 pp over layout randomization) with 98.7% salvage. Its return there is lower than always-evacuate (24.6 vs 29.0). Devang's grid-size pilot (PR #28) points to demonstration coverage as the missing ingredient.
+8. **Plan:** experiment freeze **Sat Nov 28**; the write-up is now the priority. See §11 and §12.
 
 ---
 
@@ -36,7 +48,7 @@
 | Phase 3: curricula (FBC variants, Teacher D, Teacher P) | Done. **All 0% tick-zero rescue** |
 | Phase 3b: scout imitation (Devang) | Works: 31% (hard suite) to 70% (held-out, faster scout) |
 | Phase 4: T49/T50 comparison + held-out publication study + grid-size pilot | Done (`main`, PRs #24–#28) |
-| Exp 1–4: why RL fails, and RL that improves on imitation | Done (this PR) |
+| Exp 1–4: why RL fails, and RL that improves on imitation | Done (`main`, PRs #29–#30) |
 | Phase 5: write-up | **Not started.** Paper + presentation due Dec 3 |
 
 ---
@@ -160,7 +172,7 @@ Details: [docs/exp3-coach-varied/README.md](docs/exp3-coach-varied/README.md).
 | Start (imitation) | 10 | 70.30% | 99.07% | 0.19 | 33.34 |
 | Plain RL | 10 | 35.72% | 99.77% | 0.04 | 32.89 |
 | **Demo anchor** | 10 | 70.30% | 99.44% | 0.10 | 34.72 |
-| **Demo anchor + SIL (0.1)** | 5 | 71.16% | 99.60% | 0.10 | **35.52** |
+| Demo anchor + SIL (0.1) | 10 | 70.14% | 99.40% | 0.09 | 35.04 |
 | Demo anchor + SIL (1.0) | 5 | 72.41% | 99.48% | 0.11 | 35.20 |
 | Demo anchor + layout randomization | 5 | 6.02% | 99.91% | 0.00 | 30.10 |
 | Demo anchor + Teacher D over layouts | 5 | 8.43% | 99.97% | 0.01 | 30.27 |
@@ -176,7 +188,7 @@ Per-seed nominal rescue:
 | Plain RL − start | 10 | **−34.58 [−53.03, −16.64]** | +0.69 [+0.37, +1.03] | −0.45 [−2.07, +1.09] | −0.16 [−0.19, −0.11] |
 | Demo anchor − plain RL | 10 | **+34.58 [+16.27, +53.56]** | −0.32 [−0.68, +0.06] | +1.83 [+0.19, +3.52] | +0.07 [+0.02, +0.11] |
 | Demo anchor − start | 10 | +0.00 [−1.55, +1.32] | **+0.37 [+0.11, +0.62]** | **+1.38 [+0.59, +2.18]** | **−0.09 [−0.14, −0.05]** |
-| SIL (0.1) − demo anchor | 5 | +1.20 [−1.30, +4.26] | +0.15 [+0.00, +0.34] | **+1.35 [+0.44, +2.52]** | **−0.05 [−0.10, −0.02]** |
+| SIL (0.1) − demo anchor | 10 | −0.16 [−1.81, +1.81] | −0.05 [−0.60, +0.35] | +0.32 [−0.52, +1.24] | — |
 | SIL (1.0) − demo anchor | 5 | +2.45 [−0.28, +5.51] | +0.03 [−0.65, +0.56] | **+1.03 [+0.63, +1.42]** | −0.04 [−0.09, −0.01] |
 | Teacher D − uniform layouts (held-out placements) | 5 | −0.12 [−0.39, +0.03] | −0.58 [−3.96, +2.40] | +0.00 [−1.10, +1.12] | — |
 
@@ -187,16 +199,47 @@ Per-seed nominal rescue:
 | Start | 8.77% | 69.23% | 12.79 |
 | Plain RL | 2.01% | 81.79% | 21.66 |
 | Demo anchor | 12.11% | 72.16% | 15.54 |
-| Demo anchor + SIL | 17.41% | 70.65% | 18.88 |
+| Demo anchor + SIL (10 seeds) | 15.32% | 70.73% | 16.97 |
 | Layout randomization / Teacher D | 0.88% / 0.14% | 94.01% / 95.00% | 26.62 / 27.41 |
 
 **What it means:**
 1. **Plain PPO erases rescues, and the collapse depends on the seed.** Deaths fall because the policy evacuates more, so return does not improve.
 2. **The demo anchor is the robust recipe.** It keeps every seed's rescues and is the cleanest result we have of RL improving on imitation.
-3. **SIL adds a further small, significant gain.** The student learns from its own successful coordinated rescues, not only from the rule. Its rescue gains are not significant with 5 seeds.
-4. **Transfer is unsolved, and Teacher D doesn't change that.** On new layouts, evacuating (return about 29) beats the imitation actor's failed rescue attempts (about 13–16), so PPO learns the safe fallback rather than new rescue skill.
+3. **SIL does not improve on the anchor.** The 5-seed return gain (+1.35 [+0.44, +2.52]) shrank to +0.32 [−0.52, +1.24] at 10 seeds. Report this as a replication failure; it shows why we use 10 seeds. Caveat: seeds 205–209 ran on CURC (Linux) and seeds 200–204 on Windows, with matched seeds and budgets.
+4. **Layout randomization during RL alone, and Teacher D, don't fix transfer.** On new layouts, evacuating (return about 29) beats the nominal-only imitation actor's failed rescue attempts (about 13–16), so PPO learns the safe fallback rather than new rescue skill.
 
 Details and per-seed tables: [docs/exp4-overnight/README.md](docs/exp4-overnight/README.md) and [summary.md](docs/exp4-overnight/summary.md).
+
+### 8b. Multi-layout imitation + demo anchor + SIL (Devang's CURC follow-up, 5 seeds)
+
+**Recipe:**
+1. Fit fresh imitation actors on faster-scout demonstrations from the 4 training placements.
+2. Fine-tune them for 1M steps with the demo anchor (same 4-placement demonstrations) + SIL, sampling the 4 placements uniformly.
+
+| Policy (seeds 200–204) | Nominal rescue | Nominal return | Shifted rescue | Shifted salvage | 6 unseen placements: rescue / salvage / return |
+|---|---:|---:|---:|---:|---:|
+| Layout randomization during RL | 6.02% | 30.10 | 0.88% | 94.01% | 0.15% / 98.91% / 29.04 |
+| Teacher D over layouts | 8.43% | 30.27 | 0.14% | 95.00% | 0.03% / 98.34% / 29.04 |
+| Multi-layout imitation (start) | 66.85% | 32.83 | 10.51% | 94.38% | 3.15% / 96.99% / 18.29 |
+| **Multi-layout imitation + anchor + SIL** | 68.24% | **36.77** | **21.67%** | **99.60%** | 5.49% / 98.66% / 24.59 |
+
+Paired differences (seed-matched, 95% CI), fine-tuned − its imitation start:
+
+| Suite | Δ rescue (pp) | Δ salvage (pp) | Δ return | Δ deaths/ep |
+|---|---:|---:|---:|---:|
+| Nominal | +1.39 [−3.33, +5.74] | +0.83 [+0.06, +2.19] | **+3.94 [+3.42, +4.44]** | **−0.16 [−0.18, −0.15]** |
+| Shifted | **+11.16 [+5.32, +16.99]** | +5.22 [+0.28, +13.15] | **+9.53 [+7.07, +13.09]** | **−0.21 [−0.32, −0.12]** |
+| 6 unseen placements | +2.35 [+0.25, +4.44] | +1.67 [+0.06, +3.29] | **+6.30 [+4.61, +7.87]** | **−0.18 [−0.22, −0.15]** |
+
+Against layout randomization during RL, on the 6 unseen placements: rescue **+5.35 [+3.52, +7.09]**, return −4.45 [−7.00, −2.00]. Against Teacher D: rescue +5.46 [+3.64, +7.06].
+
+**What it means:**
+- With demonstration coverage of several layouts, RL fine-tuning helps everywhere: higher return, fewer deaths, and twice the rescue on the moved layout.
+- On never-seen placements, rescue stays low (5.5%) and evacuation still earns more.
+- Seed 204 fell to 93.98% salvage on the upper-kit layout, the only cell below 95%.
+- **The anchor and SIL are confounded here.** Given the 10-seed SIL null, the gain probably comes from the anchor plus multi-layout coverage. Only a multi-layout anchor-only control can confirm it (§12).
+
+Details, figures 2–4 and the CURC archive: [docs/exp4-overnight/followup.md](docs/exp4-overnight/followup.md).
 
 ---
 
@@ -207,16 +250,16 @@ Details and per-seed tables: [docs/exp4-overnight/README.md](docs/exp4-overnight
 2. RL agents failed in an unexpected way: they learned to fail *too* safely and never attempted rescue. Exp 1 shows this is an exploration failure, not an effect of impossible missions.
 3. Copying an actor-visible rule unlocks rescue (0% to 70%).
 4. Plain RL fine-tuning erases that skill in 4 of 10 seeds.
-5. **Anchoring PPO to the demonstrations keeps the skill in every seed and makes agents measurably safer. Self-imitation on the student's own successes adds a further gain.**
+5. **Anchoring PPO to the demonstrations keeps the skill in every seed and makes agents measurably safer.** Self-imitation adds nothing at 10 seeds (an honest replication failure).
 6. Under layout shift, learned agents fail unsafely (they see fire and wait). More varied RL experience and Teacher D only teach them to stop trying.
-7. Devang's grid-size pilot suggests the missing ingredient is demonstration coverage of the new layout.
+7. Demonstration coverage is the missing ingredient. Imitation on 4 layouts followed by anchored RL doubles moved-layout rescue (10.5% → 21.7%) at 99.6% salvage and gives the best return of any policy. Rescue on never-seen layouts remains the main limitation.
 
-**Figures:**
-1. Exp 1 learning curves: F vs U collapse at about 10k steps (exists: `docs/exp1-feasible-only/at-500k/curves.png`).
-2. **Per-seed rescue: start vs plain RL vs demo anchor vs anchor + SIL** (10 seeds; the main result).
-3. Rescue vs salvage scatter for every method: MAPPO, Teacher P, curricula, imitation variants, Exp 4 conditions, rules, oracle.
-4. Nominal vs shifted vs held-out placements for anchor, SIL, layout randomization and Teacher D (the transfer trade-off).
-5. The "waits in fire" replay case study (Devang).
+**Figures** (2–4 are done: `docs/exp4-overnight/figures/`):
+1. Exp 1 learning curves: F vs U collapse at about 10k steps (`docs/exp1-feasible-only/at-500k/curves.png`).
+2. Per-seed rescue: start vs plain RL vs demo anchor vs anchor + SIL (10 seeds).
+3. Rescue vs salvage for every method, rules and oracle.
+4. Layout transfer: nominal, shifted and unseen placements.
+5. To do: the "waits in fire" replay case study (Devang).
 
 ---
 
@@ -226,7 +269,7 @@ Details and per-seed tables: [docs/exp4-overnight/README.md](docs/exp4-overnight
 |---|---|
 | Presentation | Pick the 4–5 figures in §9. |
 | Problem & motivation | The proposal covers it well. |
-| **Novelty vs. literature** | Pitch: certified feasible/infeasible matched rescue pairs; "RL fails by giving up, not by persisting" plus its exploration explanation; a demonstration-anchored PPO + SIL recipe that is stable over 10 seeds; Teacher D = uniform as an honest negative. |
+| **Novelty vs. literature** | Pitch: certified feasible/infeasible matched rescue pairs; "RL fails by giving up, not by persisting" plus its exploration explanation; demonstration-anchored PPO that is stable over 10 seeds and, with multi-layout demonstrations, improves transfer; honest negatives (Teacher D = uniform; SIL did not replicate at 10 seeds; DAgger fails with a stateful expert). |
 | **Literature + limitations** | Cite learning from demonstrations: DAgger (and why it fails with stateful experts), DQfD/DAPG-style BC + RL, SIL (Oh et al. 2018), Go-Explore and backward curricula. Tie Exp 1 to RLAAR (abstention). Limitations: transfer, scripted safety overrides, 8×8, short budgets. |
 | Ethics + AI disclosure | Disclose the AI coding agents (Claude, ChatGPT) used for code, experiments and text, and say that results were independently re-verified. Ethics: a false "infeasible" call abandons a rescuable person; game rewards are not triage values; there is a single patient; the scripted safety overrides are not real-world guarantees. |
 
@@ -236,9 +279,9 @@ Details and per-seed tables: [docs/exp4-overnight/README.md](docs/exp4-overnight
 
 | Day | Work | Who |
 |---|---|---|
-| Wed Nov 25 | Merge this PR. Start figures 2–4 from the existing JSON. Queue the SIL seeds 205–209 (§12 step 1). | Bhargav / Devang |
-| Thu Nov 26 | Optional: transfer run (§12 step 3). Writing. | Devang (CURC) |
-| Fri Nov 27 | Final tables with 10-seed SIL. Writing. | All |
+| Wed Nov 25 | ~~10-seed SIL, figures 2–4, transfer test~~ Done (PR #30) | Devang |
+| Thu Nov 26 | Last experiment: the multi-layout anchor-only control (§12 step 1). Paper outline; start sections. | Devang (CURC) / all |
+| Fri Nov 27 | Final tables. Case-study figure. Draft sections. | All |
 | **Sat Nov 28** | **Experiment freeze.** | |
 | Sun Nov 29 – Tue Dec 1 | Paper + slides | All |
 | Wed Dec 2 | Final review | All |
@@ -259,40 +302,41 @@ Details and per-seed tables: [docs/exp4-overnight/README.md](docs/exp4-overnight
 
 ## 12. Handoff for Devang's coding agent
 
-The three coding tasks below are complete. The [CURC follow-up](docs/exp4-overnight/followup.md) records the ten-seed analysis, figures 2–4, and the transfer pilot.
+*Updated 2026-11-26. Paste this section into your agent, or point it here. It is written for an agent picking up the work from `main`. The previous round of tasks (10-seed SIL, figures 2–4, the transfer test) is done; see the [CURC follow-up](docs/exp4-overnight/followup.md).*
 
-*Paste this section into your agent, or point it here. It is written for an agent picking up the RL work from `main` once this PR is merged.*
-
-**Context.** Read `AGENTS.md` (ground rules) and §5–§8 above. Our method is **demonstration-anchored PPO with optional self-imitation**:
-- start from the faster-scout imitation actors;
-- PPO with a cross-entropy loss to the scout demonstrations, decaying 1.0 → 0.1 over 150k steps;
-- optionally SIL on the student's own better-than-expected episodes.
+**Context.** Read `AGENTS.md` (ground rules) and §5–§8b above. Our method is **demonstration-anchored PPO**:
+- start from faster-scout imitation actors, fit on the nominal layout or on 4 layouts (`mappo.demonstration --varied-layouts`);
+- PPO with a cross-entropy loss to the same scout demonstrations, decaying 1.0 → 0.1 over 150k steps;
+- optionally SIL on the student's own better-than-expected episodes. It added nothing over the anchor at 10 seeds.
 
 All of these are opt-in config keys in `mappo/train.py`, off by default: `demonstrations`, `self_imitation`, `critic_warmup_steps` and `coach`. Two more live outside `mappo/train.py`: `scenarios.placements` for layout randomization, and `sampler: teacher_d_layouts` (`curriculum/layout_teacher.py`) for Teacher D. The tests are in `tests/test_exp2_options.py` and `tests/test_exp3_options.py`.
 
 **Where things are:**
 - Experiment drivers: `scripts/exp2.py`, `scripts/exp3.py`, `scripts/exp4.py`. Each has `prepare` (write configs), `score` (evaluate one run on the publication held-out suites) and `report` (tables + paired bootstrap CIs).
+- `scripts/exp4_followup.py` runs one CURC seed end to end, with modes `sil` and `transfer`. Figures come from `analysis/exp4_figures.py`, and the batch script is `scripts/curc/exp4_followup.sbatch`.
 - Configs: `configs/exp2/`, `configs/exp3/`, `configs/exp4/`.
 - Results: `docs/exp{1..4}-*/`. Each has a README, `summary.md` and one JSON per scored run.
-- Checkpoints: only on Bhargav's laptop (`runs/exp4_*`), **not in git**. Retrain from the configs or ask Bhargav to archive them.
+- Checkpoints: the Exp 2–4 laptop runs are only on Bhargav's laptop (`runs/exp*_*`), **not in git**. The follow-up checkpoints are in the CURC archive listed in `docs/exp4-overnight/curc-followup-index.json`.
 - Reproduce one run: `PYTHONHASHSEED=0 python -m mappo.train --config configs/exp4/demo_sil_s200.yaml --run-name exp4_demo_sil_s200 --threads 2`, then `python -m scripts.exp4 score --runs runs --out docs/exp4-overnight --name demo_sil --seed 200`. A 1M-step run takes about 1–1.5 h at 2 threads on a laptop CPU, and scoring about 1–2 min.
 
 **Next steps, in priority order:**
-1. **Bring `demo_sil` to 10 seeds.** In `scripts/exp4.py`, change `"demo_sil"` in `RUNS` from `FIRST5` to all ten seeds (200–209). Run `python -m scripts.exp4 prepare --out configs/exp4`. Train and score seeds 205–209, then re-run `report`.
-   - Make the `demo_sil − demo_only_long` comparisons in `report` use 10 seeds.
-   - This is the main paper result. Its rescue gain (+1.2 pp) is not yet significant.
-   - Keep `demo_sil_strong` at 5 seeds.
-2. **Make the figures in §9** (2–4) from the JSON files in `docs/exp4-overnight/` and `docs/exp3-coach-varied/`. No new training is needed.
-3. **Optional transfer test (only if time allows before Sat Nov 28).** Your grid-size pilot showed that fitting on the target layout gives 95% rescue. Test whether coverage is the fix:
-   - start from actors **imitation-fit on all 4 training placements**;
-   - run the demo anchor + SIL with the anchor's demonstrations recorded on those same placements;
-   - score on the 6 held-out placements, using `scripts/exp3.py score` as the template.
-
-   Compare against `demo_varied_long` and `teacher_d_layouts`. If held-out rescue stays near 0%, report transfer as a limitation and stop.
-4. **Don't spend time on:**
+1. **Last experiment before the Sat Nov 28 freeze: the multi-layout anchor-only control** (`transfer_anchor`, seeds 200–204). The best recipe (§8b) mixes the anchor and SIL, and SIL alone showed no effect at 10 seeds. This control decides whether the paper's method is "multi-layout imitation + anchored PPO" without SIL.
+   - In `scripts/exp4_followup.py`, add a mode `transfer_anchor`. It is identical to `transfer`, except:
+     - the config comes from `exp4.run_config("demo_only_long", seed)`, so there is no `self_imitation`;
+     - the condition name is `transfer_anchor`;
+     - it **reuses** the archived `exp4_transfer_bc_s{seed}/checkpoint.pt`, so the start actor matches exactly, and checks its sha256 against the index.
+   - Add `transfer_anchor` to the transfer tables in `scripts/exp4.py report`, with paired comparisons `transfer_sil − transfer_anchor` and `transfer_anchor − transfer_bc` (held-out placements and the nominal and shifted suites). Add it to figure 4.
+   - Add a small test for the new mode's config: SIL absent, anchor present, placements set.
+   - About 20 min per seed on CURC. Report the result whichever way it comes out.
+2. **Paper support (no training):**
+   - the "waits in fire" case-study figure from the publication-study replays;
+   - one combined results table: MAPPO, Teacher P, curricula, nominal imitation, demo anchor, anchor + SIL, multi-layout imitation, multi-layout + anchor (+ SIL), rules, oracle.
+3. **Don't spend time on:**
    - the online coach: a known negative, because the stateful expert gives inconsistent labels;
    - more Teacher D variants: identical to uniform on every metric;
-   - from-scratch MAPPO or curricula: 0% rescue is settled.
+   - from-scratch MAPPO or curricula: 0% rescue is settled;
+   - more SIL tuning: it showed no effect at 10 seeds;
+   - anything new after Sat Nov 28: the write-up has priority.
 
 **Rules and pitfalls:**
 - `pytest -q` must pass before any commit (241 tests now). Use `PYTHONHASHSEED=0` for every train and score. Use Python ≥ 3.11.
@@ -300,4 +344,4 @@ All of these are opt-in config keys in `mappo/train.py`, off by default: `demons
 - Report every comparison seed-matched with a 95% bootstrap CI over seeds, using the existing `report` code. Don't pool episodes across seeds.
 - **Windows:** strip `\r` from any file Python writes for bash to read. A CRLF job list once crashed all 35 runs. Print reports through `sys.stdout.buffer` with UTF-8 (the console is cp1252, and the tables contain Δ and −).
 - After a collapse to always-evacuate, episodes are about 5 ticks long and throughput drops roughly 10×. A run that is suddenly slow has usually collapsed.
-- Open one PR per change against `main`. Don't leave stacked PRs open; we merged the whole stack on 2026-11-25.
+- Open one PR per change against `main`. Don't leave stacked PRs open; we merged the whole stack on 2026-11-25 and #29–#30 on 2026-11-26.

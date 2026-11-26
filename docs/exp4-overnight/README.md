@@ -99,7 +99,10 @@ salvage −0.58 [−3.96, +2.40], return +0.00 [−1.10, +1.12].
    but significant improvement over the imitation actor it started from:
    +0.37 pp salvage, −0.09 deaths per episode, +1.38 return. This is the
    cleanest RL-improves-on-imitation result we have.
-3. **Self-imitation adds a further small, significant gain.** On top of the
+3. **Self-imitation: an early 5-seed gain that did not replicate.** *Correction
+   (2026-11-26): with 10 seeds the SIL − anchor return difference is +0.32
+   [−0.52, +1.24] and the rescue difference −0.16 [−1.81, +1.81]; see
+   [followup.md](followup.md). The original 5-seed text follows.* On top of the
    anchor, SIL raised return by +1.35 (coef 0.1) or +1.03 (coef 1.0) and cut
    deaths, again with CIs excluding zero; rescue gains (+1.2, +2.5 pp) are not
    significant with 5 seeds. `demo_sil` has the best nominal return of any
