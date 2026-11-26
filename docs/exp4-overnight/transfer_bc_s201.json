@@ -1,0 +1,74 @@
+{
+  "checkpoint": "/projects/depa9289/Cooperative-RL/pilots/exp4-followup-306e42d/results/36375056/transfer-s201/runs/exp4_transfer_bc_s201/checkpoint.pt",
+  "publication": {
+    "nominal": {
+      "feasible_rescue": 0.6458333333333334,
+      "gate_A_rescue": 0.4305555555555556,
+      "gate_B_rescue": 0.8611111111111112,
+      "infeasible_salvage": 0.9969135802469136,
+      "mobile_deaths_per_episode": 0.17592592592592593,
+      "return": 32.701836419753064,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.020833333333333332,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.041666666666666664,
+      "infeasible_salvage": 0.9567901234567902,
+      "mobile_deaths_per_episode": 0.16203703703703703,
+      "return": 17.583950617283932,
+      "episodes": 648
+    }
+  },
+  "layouts": {
+    "nominal": {
+      "feasible_rescue": 0.6458333333333334,
+      "infeasible_salvage": 0.9969135802469136,
+      "mobile_deaths_per_episode": 0.17592592592592593,
+      "return": 32.701836419753064,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.020833333333333332,
+      "infeasible_salvage": 0.9567901234567902,
+      "mobile_deaths_per_episode": 0.16203703703703703,
+      "return": 17.583950617283932,
+      "episodes": 648
+    },
+    "lower_kit": {
+      "feasible_rescue": 0.16203703703703703,
+      "infeasible_salvage": 0.9814814814814815,
+      "mobile_deaths_per_episode": 0.41358024691358025,
+      "return": 17.131234567901213,
+      "episodes": 648
+    },
+    "upper_kit": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 0.9984567901234568,
+      "mobile_deaths_per_episode": 0.24382716049382716,
+      "return": 17.335848765432072,
+      "episodes": 648
+    },
+    "upper_kit_far_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 0.9814814814814815,
+      "mobile_deaths_per_episode": 0.22685185185185186,
+      "return": 19.024490740740717,
+      "episodes": 648
+    },
+    "lower_kit_north_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 0.9845679012345679,
+      "mobile_deaths_per_episode": 0.2345679012345679,
+      "return": 19.77933641975306,
+      "episodes": 648
+    },
+    "center_kit_south_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 0.9783950617283951,
+      "mobile_deaths_per_episode": 0.09876543209876543,
+      "return": 19.814367283950588,
+      "episodes": 648
+    }
+  }
+}

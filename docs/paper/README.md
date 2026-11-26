@@ -8,6 +8,7 @@ The held-out comparison is the primary experiment. The timing and safety studies
 | T49/T50 five-seed hard-suite comparison | [Report](../t49-t50/README.md), [paired results](../t49-t50/comparison-results.md), [CURC index](../t49-t50/archive-index.json) | 20 CURC |
 | Gate A timing and placement transfer | [Report](../rescue-followup/README.md), [matched results](../rescue-followup/results.md), [protocol](../rescue-followup/protocol.json) | 15 local |
 | Fire retreat and shifted rescue confirmation | [Report](../rescue-confirmation/README.md), [per-gate results](../rescue-confirmation/results.md), [protocol](../rescue-confirmation/protocol.json) | 3 local |
+| Self-imitation confirmation and multi-layout transfer | [Results and figures 2–4](../exp4-overnight/followup.md), [paired results](../exp4-overnight/summary.md), [CURC index](../exp4-overnight/curc-followup-index.json) | 15 CURC |
 
 ## Main findings
 

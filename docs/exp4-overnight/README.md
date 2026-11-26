@@ -1,5 +1,9 @@
 # Exp 4: 1M-step controls, more seeds, Teacher D over layouts, self-imitation
 
+The [CURC follow-up](followup.md) extends standard self-imitation to ten seeds,
+adds a multi-layout transfer pilot, and links the paper figures. The tables below
+preserve the original overnight batch. See [summary.md](summary.md) for the combined scores.
+
 **Questions.**
 1. Does plain PPO fine-tuning still erase the imitation actor's rescues when it
    gets the same 1M-step budget as Exp 2's `demo_only_long`? (Exp 2 had no 1M
