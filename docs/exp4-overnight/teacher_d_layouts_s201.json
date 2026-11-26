@@ -1,0 +1,74 @@
+{
+  "checkpoint": "runs/exp4_teacher_d_layouts_s201/checkpoint.pt",
+  "publication": {
+    "nominal": {
+      "feasible_rescue": 0.009259259259259259,
+      "gate_A_rescue": 0.004629629629629629,
+      "gate_B_rescue": 0.013888888888888888,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.007716049382716049,
+      "return": 29.64646604938298,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.0,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.026234567901234566,
+      "return": 28.457746913580465,
+      "episodes": 648
+    }
+  },
+  "layouts": {
+    "nominal": {
+      "feasible_rescue": 0.009259259259259259,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.007716049382716049,
+      "return": 29.64646604938298,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.026234567901234566,
+      "return": 28.457746913580465,
+      "episodes": 648
+    },
+    "lower_kit": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.71263888888916,
+      "episodes": 648
+    },
+    "upper_kit": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.71070987654348,
+      "episodes": 648
+    },
+    "upper_kit_far_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.705077160494096,
+      "episodes": 648
+    },
+    "lower_kit_north_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.71171296296323,
+      "episodes": 648
+    },
+    "center_kit_south_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.711018518518785,
+      "episodes": 648
+    }
+  }
+}

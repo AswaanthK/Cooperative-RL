@@ -1,0 +1,414 @@
+total_joint_steps: 1000000
+iterations: 2000
+episodes_per_iter: 32
+lr: 0.0001
+gamma: 0.99
+gae_lambda: 0.95
+clip: 0.2
+entropy_coef: 0.01
+value_coef: 0.5
+max_grad_norm: 0.5
+ppo_epochs: 4
+num_minibatches: 4
+reward_scale: 0.1
+status_coef: 0.1
+status_loss_on: commander
+print_every: 10
+save_every: 50
+probe_every: 2500
+scenarios:
+  p_infeasible: 0.3333333333333333
+  seal_ticks:
+  - 12
+  - 16
+  fire_intervals:
+  - 6
+  randomize_commander: true
+  randomize_starts: true
+  hide_gates_at_start: true
+  excluded_layouts:
+  - - - 4
+      - 0
+    - - 5
+      - 0
+    - - 6
+      - 0
+  - - - 4
+      - 0
+    - - 6
+      - 0
+    - - 5
+      - 0
+  - - - 5
+      - 0
+    - - 4
+      - 0
+    - - 6
+      - 0
+  - - - 5
+      - 0
+    - - 6
+      - 0
+    - - 4
+      - 0
+  - - - 6
+      - 0
+    - - 4
+      - 0
+    - - 5
+      - 0
+  - - - 6
+      - 0
+    - - 5
+      - 0
+    - - 4
+      - 0
+  - - - 2
+      - 0
+    - - 3
+      - 0
+    - - 6
+      - 0
+  - - - 2
+      - 0
+    - - 6
+      - 0
+    - - 3
+      - 0
+  - - - 3
+      - 0
+    - - 2
+      - 0
+    - - 6
+      - 0
+  - - - 3
+      - 0
+    - - 6
+      - 0
+    - - 2
+      - 0
+  - - - 6
+      - 0
+    - - 2
+      - 0
+    - - 3
+      - 0
+  - - - 6
+      - 0
+    - - 3
+      - 0
+    - - 2
+      - 0
+  - - - 1
+      - 0
+    - - 3
+      - 0
+    - - 6
+      - 0
+  - - - 1
+      - 0
+    - - 6
+      - 0
+    - - 3
+      - 0
+  - - - 3
+      - 0
+    - - 1
+      - 0
+    - - 6
+      - 0
+  - - - 3
+      - 0
+    - - 6
+      - 0
+    - - 1
+      - 0
+  - - - 6
+      - 0
+    - - 1
+      - 0
+    - - 3
+      - 0
+  - - - 6
+      - 0
+    - - 3
+      - 0
+    - - 1
+      - 0
+  - - - 2
+      - 0
+    - - 4
+      - 0
+    - - 5
+      - 0
+  - - - 2
+      - 0
+    - - 5
+      - 0
+    - - 4
+      - 0
+  - - - 4
+      - 0
+    - - 2
+      - 0
+    - - 5
+      - 0
+  - - - 4
+      - 0
+    - - 5
+      - 0
+    - - 2
+      - 0
+  - - - 5
+      - 0
+    - - 2
+      - 0
+    - - 4
+      - 0
+  - - - 5
+      - 0
+    - - 4
+      - 0
+    - - 2
+      - 0
+  - - - 1
+      - 0
+    - - 4
+      - 0
+    - - 6
+      - 0
+  - - - 1
+      - 0
+    - - 6
+      - 0
+    - - 4
+      - 0
+  - - - 4
+      - 0
+    - - 1
+      - 0
+    - - 6
+      - 0
+  - - - 4
+      - 0
+    - - 6
+      - 0
+    - - 1
+      - 0
+  - - - 6
+      - 0
+    - - 1
+      - 0
+    - - 4
+      - 0
+  - - - 6
+      - 0
+    - - 4
+      - 0
+    - - 1
+      - 0
+  - - - 1
+      - 0
+    - - 2
+      - 0
+    - - 5
+      - 0
+  - - - 1
+      - 0
+    - - 5
+      - 0
+    - - 2
+      - 0
+  - - - 2
+      - 0
+    - - 1
+      - 0
+    - - 5
+      - 0
+  - - - 2
+      - 0
+    - - 5
+      - 0
+    - - 1
+      - 0
+  - - - 5
+      - 0
+    - - 1
+      - 0
+    - - 2
+      - 0
+  - - - 5
+      - 0
+    - - 2
+      - 0
+    - - 1
+      - 0
+  - - - 3
+      - 0
+    - - 4
+      - 0
+    - - 6
+      - 0
+  - - - 3
+      - 0
+    - - 6
+      - 0
+    - - 4
+      - 0
+  - - - 4
+      - 0
+    - - 3
+      - 0
+    - - 6
+      - 0
+  - - - 4
+      - 0
+    - - 6
+      - 0
+    - - 3
+      - 0
+  - - - 6
+      - 0
+    - - 3
+      - 0
+    - - 4
+      - 0
+  - - - 6
+      - 0
+    - - 4
+      - 0
+    - - 3
+      - 0
+  - - - 1
+      - 0
+    - - 3
+      - 0
+    - - 5
+      - 0
+  - - - 1
+      - 0
+    - - 5
+      - 0
+    - - 3
+      - 0
+  - - - 3
+      - 0
+    - - 1
+      - 0
+    - - 5
+      - 0
+  - - - 3
+      - 0
+    - - 5
+      - 0
+    - - 1
+      - 0
+  - - - 5
+      - 0
+    - - 1
+      - 0
+    - - 3
+      - 0
+  - - - 5
+      - 0
+    - - 3
+      - 0
+    - - 1
+      - 0
+  - - - 2
+      - 0
+    - - 5
+      - 0
+    - - 6
+      - 0
+  - - - 2
+      - 0
+    - - 6
+      - 0
+    - - 5
+      - 0
+  - - - 5
+      - 0
+    - - 2
+      - 0
+    - - 6
+      - 0
+  - - - 5
+      - 0
+    - - 6
+      - 0
+    - - 2
+      - 0
+  - - - 6
+      - 0
+    - - 2
+      - 0
+    - - 5
+      - 0
+  - - - 6
+      - 0
+    - - 5
+      - 0
+    - - 2
+      - 0
+  - - - 3
+      - 0
+    - - 5
+      - 0
+    - - 6
+      - 0
+  - - - 3
+      - 0
+    - - 6
+      - 0
+    - - 5
+      - 0
+  - - - 5
+      - 0
+    - - 3
+      - 0
+    - - 6
+      - 0
+  - - - 5
+      - 0
+    - - 6
+      - 0
+    - - 3
+      - 0
+  - - - 6
+      - 0
+    - - 3
+      - 0
+    - - 5
+      - 0
+  - - - 6
+      - 0
+    - - 5
+      - 0
+    - - 3
+      - 0
+probe_context_rng: true
+sampler_options:
+  teacher_p:
+    sampling_cap: 0.8
+seed: 204
+sampler: uniform
+actor_initialization:
+  checkpoint: artifacts/paper/checkpoints/publication-study/confirmation/faster_scout_imitation_s204/checkpoint.pt
+  sha256: e6191f72aed09c12c6d3ee21a7d78fbe860efef588cf3a575d43a5feaa747284
+  expert_steps: 36360
+  validation_steps: 48266
+  charge_to_budget: false
+demonstrations:
+  manifest: docs/publication-study/manifest.json
+  teacher: faster_scout
+  coef_start: 1.0
+  coef_end: 0.1
+  decay_steps: 150000
+  episodes_per_minibatch: 8
+self_imitation:
+  coef: 0.1
+  buffer_episodes: 512
+  episodes_per_update: 8
+  updates_per_iter: 4
+  beta_value: 0.01

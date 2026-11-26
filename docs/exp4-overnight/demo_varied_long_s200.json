@@ -1,0 +1,74 @@
+{
+  "checkpoint": "runs/exp4_demo_varied_long_s200/checkpoint.pt",
+  "publication": {
+    "nominal": {
+      "feasible_rescue": 0.0,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.010802469135802469,
+      "return": 29.166990740740783,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.004629629629629629,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.009259259259259259,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0015432098765432098,
+      "return": 27.435370370370432,
+      "episodes": 648
+    }
+  },
+  "layouts": {
+    "nominal": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.010802469135802469,
+      "return": 29.166990740740783,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.004629629629629629,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0015432098765432098,
+      "return": 27.435370370370432,
+      "episodes": 648
+    },
+    "lower_kit": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.716203703703965,
+      "episodes": 648
+    },
+    "upper_kit": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.707484567901517,
+      "episodes": 648
+    },
+    "upper_kit_far_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.71666666666694,
+      "episodes": 648
+    },
+    "lower_kit_north_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.71666666666694,
+      "episodes": 648
+    },
+    "center_kit_south_patient": {
+      "feasible_rescue": 0.0,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.0,
+      "return": 29.71666666666694,
+      "episodes": 648
+    }
+  }
+}

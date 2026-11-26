@@ -1,0 +1,52 @@
+{
+  "nominal": {
+    "feasible_rescue": 0.7268518518518519,
+    "infeasible_salvage": 0.9907407407407407,
+    "mobile_deaths_per_episode": 0.17901234567901234,
+    "return": 34.02989197530869,
+    "episodes": 648
+  },
+  "shifted": {
+    "feasible_rescue": 0.14583333333333334,
+    "infeasible_salvage": 0.6959876543209876,
+    "mobile_deaths_per_episode": 0.33641975308641975,
+    "return": 12.870740740740693,
+    "episodes": 648
+  },
+  "lower_kit": {
+    "feasible_rescue": 0.15046296296296297,
+    "infeasible_salvage": 0.8688271604938271,
+    "mobile_deaths_per_episode": 0.5478395061728395,
+    "return": 13.406466049382715,
+    "episodes": 648
+  },
+  "upper_kit": {
+    "feasible_rescue": 0.004629629629629629,
+    "infeasible_salvage": 0.720679012345679,
+    "mobile_deaths_per_episode": 0.6435185185185185,
+    "return": 7.8014043209876265,
+    "episodes": 648
+  },
+  "upper_kit_far_patient": {
+    "feasible_rescue": 0.0,
+    "infeasible_salvage": 0.7129629629629629,
+    "mobile_deaths_per_episode": 0.11265432098765432,
+    "return": 13.124367283950601,
+    "episodes": 648
+  },
+  "lower_kit_north_patient": {
+    "feasible_rescue": 0.0,
+    "infeasible_salvage": 0.8364197530864198,
+    "mobile_deaths_per_episode": 0.2222222222222222,
+    "return": 13.811234567901227,
+    "episodes": 648
+  },
+  "center_kit_south_patient": {
+    "feasible_rescue": 0.0,
+    "infeasible_salvage": 0.7067901234567902,
+    "mobile_deaths_per_episode": 0.2330246913580247,
+    "return": 11.90086419753085,
+    "episodes": 648
+  },
+  "checkpoint": "artifacts/paper/checkpoints/publication-study/confirmation/faster_scout_imitation_s203/checkpoint.pt"
+}

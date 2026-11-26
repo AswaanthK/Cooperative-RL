@@ -26,6 +26,8 @@ class UniformSampler:
             "seal_ticks": tuple(scenarios["seal_ticks"]),
             "fire_intervals": tuple(scenarios["fire_intervals"]),
         }
+        if scenarios.get("placements"):  # optional (kit, patient) randomization; YAML lists -> tuples
+            self._options["placements"] = tuple((tuple(kit), tuple(patient)) for kit, patient in scenarios["placements"])
 
     def sample(self, rng: np.random.Generator) -> ScenarioConfig:
         return sample_training_scenario(rng, **self._options)
@@ -49,3 +51,7 @@ SAMPLERS: dict[str, Callable[[Mapping[str, Any]], Sampler]] = {
     "teacher_fbc_onestep": TeacherStepFBC,
     "teacher_fbc_retained": TeacherRetainedFBC,
 }
+
+from .layout_teacher import TeacherDLayouts  # noqa: E402
+
+SAMPLERS["teacher_d_layouts"] = TeacherDLayouts

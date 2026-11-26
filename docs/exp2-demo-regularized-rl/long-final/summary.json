@@ -1,0 +1,107 @@
+{
+  "demo_only_long_s200": {
+    "nominal": {
+      "feasible_rescue": 0.6388888888888888,
+      "gate_A_rescue": 0.4166666666666667,
+      "gate_B_rescue": 0.8611111111111112,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.19135802469135801,
+      "return": 32.37654320987658,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.29398148148148145,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.5879629629629629,
+      "infeasible_salvage": 0.7808641975308642,
+      "mobile_deaths_per_episode": 0.018518518518518517,
+      "return": 22.21884259259258,
+      "episodes": 648
+    },
+    "joint_steps": 1000695
+  },
+  "demo_only_long_s201": {
+    "nominal": {
+      "feasible_rescue": 0.7037037037037037,
+      "gate_A_rescue": 0.4722222222222222,
+      "gate_B_rescue": 0.9351851851851852,
+      "infeasible_salvage": 0.9861111111111112,
+      "mobile_deaths_per_episode": 0.18364197530864199,
+      "return": 33.34109567901237,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.13194444444444445,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.2638888888888889,
+      "infeasible_salvage": 0.6882716049382716,
+      "mobile_deaths_per_episode": 0.10339506172839506,
+      "return": 13.983163580246853,
+      "episodes": 648
+    },
+    "joint_steps": 1001096
+  },
+  "demo_only_long_s202": {
+    "nominal": {
+      "feasible_rescue": 0.7129629629629629,
+      "gate_A_rescue": 0.4675925925925926,
+      "gate_B_rescue": 0.9583333333333334,
+      "infeasible_salvage": 0.9938271604938271,
+      "mobile_deaths_per_episode": 0.16358024691358025,
+      "return": 34.156388888888934,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.1388888888888889,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.2777777777777778,
+      "infeasible_salvage": 0.7299382716049383,
+      "mobile_deaths_per_episode": 0.06172839506172839,
+      "return": 16.541743827160452,
+      "episodes": 648
+    },
+    "joint_steps": 1000334
+  },
+  "demo_only_long_s203": {
+    "nominal": {
+      "feasible_rescue": 0.7060185185185185,
+      "gate_A_rescue": 0.4675925925925926,
+      "gate_B_rescue": 0.9444444444444444,
+      "infeasible_salvage": 0.9922839506172839,
+      "mobile_deaths_per_episode": 0.18209876543209877,
+      "return": 33.592361111111146,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.02546296296296296,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.05092592592592592,
+      "infeasible_salvage": 0.6820987654320988,
+      "mobile_deaths_per_episode": 0.4583333333333333,
+      "return": 7.5094753086419255,
+      "episodes": 648
+    },
+    "joint_steps": 1000233
+  },
+  "demo_only_long_s204": {
+    "nominal": {
+      "feasible_rescue": 0.7361111111111112,
+      "gate_A_rescue": 0.48148148148148145,
+      "gate_B_rescue": 0.9907407407407407,
+      "infeasible_salvage": 1.0,
+      "mobile_deaths_per_episode": 0.035493827160493825,
+      "return": 37.382500000000014,
+      "episodes": 648
+    },
+    "shifted": {
+      "feasible_rescue": 0.034722222222222224,
+      "gate_A_rescue": 0.0,
+      "gate_B_rescue": 0.06944444444444445,
+      "infeasible_salvage": 0.7299382716049383,
+      "mobile_deaths_per_episode": 0.24228395061728394,
+      "return": 14.665509259259203,
+      "episodes": 648
+    },
+    "joint_steps": 1000966
+  }
+}

@@ -75,6 +75,7 @@ def sample_training_scenario(
     hide_gates_at_start: bool = False,
     max_tries: int = 100,
     excluded_layouts: Collection[Tuple[Pos, ...]] = (),
+    placements: Tuple[Tuple[Pos, Pos], ...] = (),
 ) -> ScenarioConfig:
     """Draw a matched-pair scenario for the uniform (U-style) training mix.
 
@@ -82,11 +83,17 @@ def sample_training_scenario(
     scenarios whose public timing bound certifies the cut are returned.
     With randomize_starts and hide_gates_at_start (T27), no agent can see either
     gate at t=0, so gate states must be scouted. Both default off.
+    With placements, (kit, patient) is drawn uniformly from the given pairs
+    (layout randomization; default off, i.e. the fixed public kit and patient).
+    The timing certificate below is checked for every placement.
     """
     from .oracle import earliest_patient_exit_bound  # local import avoids a cycle
 
     base = ScenarioConfig()
     for _ in range(max_tries):
+        if placements:
+            kit, patient = placements[int(rng.integers(len(placements)))]
+            base = replace(ScenarioConfig(), kit=tuple(kit), patient=tuple(patient))
         first = rng.choice(["A", "B"])
         infeasible = rng.random() < p_infeasible
         seals = ("A", "B") if infeasible else (str(first),)
