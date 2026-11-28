@@ -1,0 +1,47 @@
+{
+  "plotting_plan": [
+    {"figure_id": "fig_env_overview", "title": "Certified matched-pair rescue world", "plot_type": "diagram", "data_source": "idea.md",
+     "objective": "TikZ diagram of the 8x8 map: wall, gates A/B, shelter, kit, patient, fire source, the hidden seal event, and the F/I pair split at tau.", "aspect_ratio": "4:3"},
+    {"figure_id": "fig_rescue_by_seed", "title": "Rescue by training seed", "plot_type": "plot", "data_source": "experimental_log.md",
+     "objective": "Existing figure 2: per-seed rescue of imitation, plain PPO, anchored PPO and anchored PPO + SIL; shows that plain PPO collapses in 4 of 10 seeds.", "aspect_ratio": "16:9"},
+    {"figure_id": "fig_rescue_salvage_all", "title": "Rescue vs salvage for every method", "plot_type": "plot", "data_source": "experimental_log.md",
+     "objective": "Existing figure 3: scatter on nominal, shifted and hard suites; RL-only methods sit at (100, 0).", "aspect_ratio": "21:9"},
+    {"figure_id": "fig_layout_transfer", "title": "Layout transfer", "plot_type": "plot", "data_source": "experimental_log.md",
+     "objective": "Existing figure 4: rescue and salvage on nominal, shifted and six unseen placements.", "aspect_ratio": "21:9"}
+  ],
+  "intro_related_work_plan": {
+    "introduction_strategy": {
+      "hook_hypothesis": "Cooperative teams under partial observability must decide when a mission is still feasible; both persisting and abandoning carry human cost.",
+      "problem_gap_hypothesis": "MARL work on cooperative tasks rarely certifies when a task is feasible, so 'giving up' cannot be told apart from correct abstention. On our certified benchmark, MAPPO abandons every feasible mission.",
+      "search_directions": ["MAPPO / CTDE foundations", "Dec-POMDP foundations", "safe RL survey", "search-and-rescue robotics"]
+    },
+    "related_work_strategy": {
+      "subsections": [
+        {"subsection_title": "Cooperative MARL", "methodology_cluster": "CTDE actor-critic and value factorization",
+         "limitation_hypothesis": "Joint, multi-step coordination events are rarely discovered by undirected exploration.",
+         "bridge_to_our_method": "We show this precisely: random teams never start treatment."},
+        {"subsection_title": "Curricula and exploration", "methodology_cluster": "PLR, PAIRED, TSCL, reverse/backward curricula, Go-Explore, intrinsic motivation",
+         "limitation_hypothesis": "Reweighting scenarios cannot raise the probability of an outcome the student never reaches.",
+         "bridge_to_our_method": "Teachers P, D and FBC all fail; demonstrations supply the missing experience."},
+        {"subsection_title": "RL from demonstrations", "methodology_cluster": "BC, DAgger, DQfD, DAPG, Nair et al., SIL, kickstarting, JSRL, forgetting in fine-tuning",
+         "limitation_hypothesis": "Fine-tuning forgets pre-trained skills; DAgger needs a state-consistent expert.",
+         "bridge_to_our_method": "A decaying BC anchor on the same demonstrations; we report the DAgger failure."},
+        {"subsection_title": "Abstention and safe failure", "methodology_cluster": "selective prediction, RLAAR, safe RL",
+         "limitation_hypothesis": "Over-abstention is often attributed to exposure to infeasible cases.",
+         "bridge_to_our_method": "Exp 1 removes infeasible worlds and the collapse is unchanged."}
+      ]
+    }
+  },
+  "section_plan": [
+    {"section_title": "Abstract", "content_bullets": ["problem", "benchmark", "opposite failure + exploration cause", "anchored PPO numbers", "unsafe failure under shift"]},
+    {"section_title": "1 Introduction", "content_bullets": ["hook", "proposal predicted persistence", "finding: abandonment", "four contributions with numbers"]},
+    {"section_title": "2 Related Work", "content_bullets": ["four clusters above"]},
+    {"section_title": "3 Certified Cooperative Rescue Benchmark", "subsections": ["3.1 World and dynamics", "3.2 Matched pairs and certification", "3.3 Reward and metrics"]},
+    {"section_title": "4 Methods", "subsections": ["4.1 Recurrent MAPPO and scenario teachers", "4.2 Scripted teachers", "4.3 Demonstration-anchored PPO (Eq. for loss and schedule)"]},
+    {"section_title": "5 Experiments", "subsections": ["5.1 Setup and statistics", "5.2 RL alone abandons every feasible mission", "5.3 Why: exploration, not exposure", "5.4 Imitation unlocks rescue", "5.5 Anchoring preserves it", "5.6 Layout shift: unsafe failures and transfer", "5.7 Negative results"]},
+    {"section_title": "6 Discussion and Limitations"},
+    {"section_title": "7 Conclusion"},
+    {"section_title": "Ethics statement / AI use disclosure / Reproducibility statement"},
+    {"section_title": "Appendix", "subsections": ["A Hyperparameters", "B Scripted interventions", "C Full rule baselines", "D Grid-size pilot"]}
+  ]
+}
