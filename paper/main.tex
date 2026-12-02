@@ -10,6 +10,7 @@
 \usepackage{url}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{float}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{xcolor}
@@ -20,8 +21,10 @@
 \title{Failing Too Safely: Cooperative Agents\\ Abandon Rescues They Never Learned\\ to Attempt}
 
 % TODO(team): confirm author order.
-\author{Aswaanth Karuppasamy, Bhargav Sairam, Devang Pandey \\
-Neural Networks course project
+\author{Aswaanth Karuppasamy\thanks{These authors contributed equally.} \quad
+Bhargav Sairam\footnotemark[1] \quad
+Devang Pandey\footnotemark[1] \\
+CSCI 4922
 }
 
 \newcommand{\fix}{\marginpar{FIX}}
@@ -31,28 +34,30 @@ Neural Networks course project
 \begin{document}
 
 \maketitle
-\lhead{Neural Networks course project, 2026 (ICLR 2025 style)}
+\lhead{}\renewcommand{\headrulewidth}{0pt}
 
 \begin{abstract}
-A cooperative team working under partial observability must decide whether a mission is still achievable. Persisting in an impossible mission gets agents killed, while abandoning a feasible one leaves a rescuable person behind. We study this decision in a small multi-agent rescue benchmark built from certified matched pairs. A hidden event seals one gate (rescue remains feasible) or both gates (rescue is infeasible), and the two worlds produce identical observations until the event. The certification also guarantees that the event happens before any team could have committed to the rescue. We expected recurrent MAPPO to persist too long. Instead, it never attempts the rescue: across 3--10 training seeds, budgets up to 2M steps and every scenario curriculum we tried, it completes 0\% of feasible rescues and evacuates everyone. Training on feasible worlds alone collapses just as quickly, and random or untrained teams never begin the three-tick joint treatment. The failure is therefore one of exploration, not of exposure to impossible missions. Imitating an actor-visible scripted scout raises held-out rescue from 0\% to 70.3\%. Plain PPO fine-tuning then erases that skill in 4 of 10 seeds. A decaying behavior-cloning anchor on the same demonstrations prevents that collapse in every seed and improves salvage, deaths and return. Under layout shift, the learned agents start to fail \emph{unsafely}: they cross gates too early or wait inside visible fire. Demonstrations recorded on several layouts double shifted-layout rescue at 99.6\% salvage, but rescue on unseen layouts remains low.
+Rescue teams often have to decide, with incomplete information, whether a mission can still succeed. If they push on when it cannot, team members die; if they turn back too early, they leave behind someone who could have been saved. We set out to study how multi-agent reinforcement learning handles this decision. To do so, we built a small cooperative rescue task in which three agents must find out whether a hidden event has blocked one gate (rescue is still possible) or both gates (it is not). Each world comes with a twin that looks identical until the event, so the only way to tell them apart is to gather evidence. We expected the agents to keep trying for too long. Instead, recurrent MAPPO never tried at all: in every setting we tested, including several training curricula, it completed none of the possible rescues and simply sent everyone back to shelter. Training only on worlds where rescue was possible did not change this, and random teams never even started the joint treatment, which suggests the real problem is exploration. Learning from demonstrations of a scripted scout raised rescue on unseen worlds from 0\% to 70\%. Ordinary RL fine-tuning then erased that skill in 4 of 10 runs, but keeping a small, decaying imitation term in the loss preserved it in every run and made the agents slightly safer. When we changed the map layout, the trained agents finally failed in the unsafe way we had first expected: crossing gates too early or waiting in fire. Learning from demonstrations on several layouts and then fine-tuning the same way doubled rescue on a shifted layout while keeping 99.6\% of agents safe, but rescue on new layouts remains an open problem.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Introduction}
 \label{sec:intro}
 
-Search-and-rescue teams operate with partial information, unreliable communication and deadlines set by the environment \citep{murphy2008sar}. A recurring decision is whether a mission is still achievable. A team that persists after the route has closed loses its own members. A team that retreats while rescue is still possible leaves a person behind. Training learned teams to make this decision well requires (i) worlds in which feasibility is well defined at the moment a decision must be made and (ii) training signals that do not trade one error for the other.
+Search-and-rescue teams rarely have the full picture. Routes close, communication is unreliable, and conditions can change faster than anyone can report them \citep{murphy2008sar}. One of the hardest calls such a team makes is whether a rescue is still possible. If the team keeps going after the way back has closed, it loses its own members. If it turns back while the rescue could still have worked, it leaves someone behind who could have been saved. We wanted to know whether a team of learning agents could make this call well, and how it would fail if it could not.
 
-Cooperative multi-agent reinforcement learning (MARL) with centralized training and decentralized execution is a natural tool for such teams \citep{lowe2017maddpg,foerster2018coma,rashid2018qmix}. Recurrent multi-agent PPO (MAPPO) is a strong default for it \citep{yu2022mappo}. Our project proposal predicted that MAPPO would fail by \emph{persistence}, continuing infeasible missions until agents die, and planned a diagnosis-progress curriculum to correct it. This paper reports what happened instead.
+Cooperative multi-agent reinforcement learning (MARL) is a natural fit for this kind of problem. Agents are trained with access to extra information but act only on what they can see \citep{lowe2017maddpg,foerster2018coma,rashid2018qmix}, and recurrent multi-agent PPO (MAPPO) is a strong, widely used starting point \citep{yu2022mappo}. When we proposed this project, we expected MAPPO to make the first mistake: to keep pushing on in missions that had already become impossible until agents died. Our plan was to correct this with a curriculum that rewards the team for correctly diagnosing when a mission has become infeasible.
 
-We built a small cooperative rescue benchmark as a decentralized POMDP \citep{bernstein2002complexity,oliehoek2016decpomdp}. Three agents must scout two gates, find out whether a hidden event sealed one gate or both, and either carry out a three-tick joint treatment and carry the patient home or evacuate. Worlds come in \emph{certified matched pairs}. The feasible and infeasible worlds are identical in every observation until the event, and the event occurs before any team could have moved the patient out of the patient chamber. Every evaluation world has an oracle witness.
+To test this, we built a small rescue task with three agents \citep{bernstein2002complexity,oliehoek2016decpomdp}. A patient waits behind a wall with two gates. At a hidden moment, either one gate seals, so the rescue is still possible, or both seal, so it is not. The agents have to scout the gates, share what they see, and then either carry out a joint treatment and bring the patient back, or retreat to shelter. Every world comes with a twin that looks exactly the same until the gates seal, and the timing guarantees that no team could have finished the rescue before then. We also checked every test world with an oracle that knows the hidden outcome, so for every world we know whether it was truly winnable.
+
+What we found was the opposite of what we expected. MAPPO never attempted the rescue at all. It learned to send everyone straight back to shelter, which is safe for the agents but abandons every patient who could have been saved. None of our curricula changed this, and neither did training only on worlds where rescue was possible. Random teams never even start the joint treatment, so the agents never see what a successful rescue is worth, and retreating wins by default. In other words, the problem was not that the agents learned to give up from impossible missions; it was that they never discovered the rescue in the first place. Once we gave them demonstrations to learn from, they could rescue. Then, on map layouts they had not trained on, the unsafe failures we originally expected finally appeared.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-\item \textbf{A certified matched-pair benchmark} for cooperative feasibility decisions, with an oracle witness for every evaluation world and evidence-audited team reports (\cref{sec:benchmark}).
-\item \textbf{The opposite failure, and its cause.} MAPPO never attempts the rescue: 0\% feasible rescue with 100\% evacuation across every RL-only condition, including return- and diagnosis-progress teachers and four feasibility-boundary curricula. Training on feasible worlds alone collapses just as quickly, and random teams never begin treatment. The failure is in exploration, not in exposure to impossible missions (\cref{sec:rl-alone,sec:why}).
-\item \textbf{Demonstration-anchored PPO.} Imitating an actor-visible scripted scout unlocks rescue (0\%$\to$70.3\% on held-out worlds). A decaying cross-entropy anchor on the same demonstrations prevents the collapse plain PPO fine-tuning shows in 4 of 10 seeds, and it improves salvage, deaths and return over imitation (\cref{sec:imitation,sec:anchor}).
-\item \textbf{A safety analysis under layout shift.} Learned agents then fail unsafely, by crossing gates early or waiting in visible fire. Multi-layout demonstrations plus anchored fine-tuning raise shifted-layout rescue from 10.5\% to 21.7\% at 99.6\% salvage. We also report negative results: the diagnosis-progress teacher matches uniform sampling, an online DAgger-style coach collapses, and self-imitation does not replicate at 10 seeds (\cref{sec:shift,sec:negatives}).
+\item \textbf{A rescue task where feasibility is known.} Every test world has a twin that looks the same until a hidden event, and an oracle confirms whether each world can be won. This lets us tell correct retreats apart from giving up too early (\cref{sec:benchmark}).
+\item \textbf{The agents give up instead of persisting, and we show why.} MAPPO completes 0\% of possible rescues in every setting we tried, including four curricula built specifically to help. Training only on winnable worlds fails just as quickly, and random teams never start the treatment, which points to an exploration problem rather than exposure to impossible missions (\cref{sec:rl-alone,sec:why}).
+\item \textbf{A simple fix that keeps what imitation learns.} Imitating a scripted scout raises rescue on unseen worlds from 0\% to 70.3\%. Ordinary RL fine-tuning erases this in 4 of 10 runs, but adding a decaying imitation term to the loss keeps it in every run and makes the agents slightly safer (\cref{sec:imitation,sec:anchor}).
+\item \textbf{What happens when the map changes.} On new layouts the agents start failing unsafely, by crossing gates too early or waiting in fire. Imitating demonstrations from several layouts and then fine-tuning with the same imitation term doubles rescue on a shifted layout (10.5\% to 21.7\%) while keeping 99.6\% of agents safe. We also report what did not work: a diagnosis-based curriculum performed no better than random sampling, an online coaching method collapsed, and an extra self-imitation term made no difference over 10 runs (\cref{sec:shift,sec:negatives}).
 \end{enumerate}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -63,7 +68,7 @@ We built a small cooperative rescue benchmark as a decentralized POMDP \citep{be
 Centralized training with decentralized execution underlies most deep cooperative MARL, whether through centralized critics \citep{lowe2017maddpg,foerster2018coma} or value factorization \citep{rashid2018qmix}. \citet{yu2022mappo} show that PPO \citep{schulman2017ppo} with a centralized value function is competitive on standard cooperative benchmarks. We use this recurrent MAPPO recipe unchanged as our RL baseline. Our benchmark differs from those suites in that success requires a rare, multi-step \emph{joint} action (two agents treating together for three consecutive ticks) and in that whether the task can be solved at all is a hidden, certified property of each world.
 
 \paragraph{Curricula and exploration.}
-Scenario curricula choose training tasks by learning progress or regret: teacher--student curricula \citep{matiisen2020tscl}, prioritized level replay \citep{jiang2021plr} and unsupervised environment design \citep{dennis2020paired}. Reverse and backward curricula start the agent near the goal and move the start state back \citep{florensa2017reverse,salimans2018montezuma}. Go-Explore returns to promising states before exploring from them \citep{ecoffet2021goexplore}, and intrinsic rewards encourage novelty \citep{pathak2017icm,burda2019rnd}. We tested return- and diagnosis-progress teachers and four feasibility-boundary curricula that start students from witnessed mid-rescue checkpoints. All of them failed. Our Exp~1 suggests why: a teacher that reweights scenarios cannot raise the probability of an outcome the student never reaches.
+Scenario curricula choose training tasks by learning progress or regret: teacher--student curricula \citep{matiisen2020tscl}, prioritized level replay \citep{jiang2021plr} and unsupervised environment design \citep{dennis2020paired}. Reverse and backward curricula start the agent near the goal and move the start state back \citep{florensa2017reverse,salimans2018montezuma}. Go-Explore returns to promising states before exploring from them \citep{ecoffet2021goexplore}, and intrinsic rewards encourage novelty \citep{pathak2017icm,burda2019rnd}. We tested return- and diagnosis-progress teachers and four feasibility-boundary curricula that start students from witnessed mid-rescue checkpoints. All of them failed. Our experiments in \cref{sec:why} suggest why: a teacher that reweights scenarios cannot raise the probability of an outcome the student never reaches.
 
 \paragraph{Reinforcement learning from demonstrations.}
 Behavior cloning \citep{pomerleau1989alvinn} suffers from compounding error, which DAgger \citep{ross2011dagger} corrects by querying the expert on states the learner visits. Demonstrations can also be combined with RL through a supervised term in the RL objective: DQfD \citep{hester2018dqfd}, DAPG \citep{rajeswaran2018dapg} and \citet{nair2018overcoming}. Related approaches distill from a teacher during training \citep{schmitt2018kickstarting}, use a guide policy for the early part of each episode \citep{uchendu2023jsrl}, or imitate the agent's own good past episodes \citep{oh2018sil}. \citet{wolczyk2024forgetting} show that RL fine-tuning forgets pre-trained capabilities in parts of the state space the student does not immediately revisit, and that retention losses mitigate this. Our anchor is a decaying behavior-cloning term in the style of DAPG, applied to a recurrent multi-agent actor. We add two findings: in a cooperative task the anchor is necessary to keep the rescue skill at all, and DAgger fails when the expert is a stateful rule that cannot answer consistently for states it did not produce.
@@ -72,10 +77,16 @@ Behavior cloning \citep{pomerleau1989alvinn} suffers from compounding error, whi
 Selective prediction lets a model decline to answer \citep{geifman2017selective}, and RL with abstention rewards has been used to stop language models from answering prematurely \citep{li2025rlaar}. Safe RL studies how to avoid harmful states \citep{garcia2015safe,altman1999cmdp}. Our setting raises the mirror-image problem: over-abstention, where retreat is the safe-looking default and the cost of a wrong ``infeasible'' call is a person left behind. Over-abstention is sometimes attributed to training on cases where abstaining is correct. In our setting, removing every infeasible world leaves the collapse unchanged.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{A Certified Cooperative Rescue Benchmark}
+\section{Methods}
+\label{sec:method}
+
+\subsection{Rescue environment with certified feasibility}
 \label{sec:benchmark}
 
-\begin{figure}[t]
+\paragraph{World and dynamics.}
+The map is an $8\times8$ grid split by a wall with two gates (\cref{fig:env}). Three mobile agents start at random shelter-side cells from which neither gate is visible, so the gates must be scouted. The patient waits on the far side, and the medical kit is on the shelter side. Fire ignites in the bottom-left corner at tick 8 and spreads every 6 ticks. Episodes last at most 60 ticks. Each agent observes a $5\times5$ egocentric window with nine channels (bounds, wall, open gate, sealed gate, fire, shelter, kit, patient, teammates). It also receives scalar features: its own position, the time, kit and carrier flags, its role, and a summary of its own evidence memory. The ten actions are four moves, \textsc{Wait}, \textsc{Pickup}, \textsc{Transfer}, \textsc{Rescue}, \textsc{Share} and \textsc{Intent}; illegal moves are masked. \textsc{Share} sends timestamped gate observations (OPEN or SEALED) over a radio with a one-tick delay. A rotating commander files a status report (\textsc{Uncertain}, \textsc{Partial}, \textsc{Infeasible}, \textsc{Complete}) every four ticks. Each report must cite evidence the commander holds, and the evaluator audits it.
+
+\begin{figure}[!hb]
 \centering
 \begin{tikzpicture}[scale=0.48]
   % grid: cell (r,c) drawn at x=c, y=7-r
@@ -104,9 +115,6 @@ Selective prediction lets a model decline to answer \citep{geifman2017selective}
 \label{fig:env}
 \end{figure}
 
-\paragraph{World and dynamics.}
-The map is an $8\times8$ grid split by a wall with two gates (\cref{fig:env}). Three mobile agents start at random shelter-side cells from which neither gate is visible, so the gates must be scouted. The patient waits on the far side, and the medical kit is on the shelter side. Fire ignites in the bottom-left corner at tick 8 and spreads every 6 ticks. Episodes last at most 60 ticks. Each agent observes a $5\times5$ egocentric window with nine channels (bounds, wall, open gate, sealed gate, fire, shelter, kit, patient, teammates). It also receives scalar features: its own position, the time, kit and carrier flags, its role, and a summary of its own evidence memory. The ten actions are four moves, \textsc{Wait}, \textsc{Pickup}, \textsc{Transfer}, \textsc{Rescue}, \textsc{Share} and \textsc{Intent}; illegal moves are masked. \textsc{Share} sends timestamped gate observations (OPEN or SEALED) over a radio with a one-tick delay. A rotating commander files a status report (\textsc{Uncertain}, \textsc{Partial}, \textsc{Infeasible}, \textsc{Complete}) every four ticks. Each report must cite evidence the commander holds, and the evaluator audits it.
-
 \paragraph{Matched pairs and certification.}
 At a hidden seal tick $\tau\in\{12,16\}$ either one gate seals permanently, which defines a feasible (F) world, or both seal, which defines an infeasible (I) world. The two worlds in a pair share starts, roles, timing and random seed, so all observations before $\tau$ are identical. A map-level bound gives the earliest tick at which any team could have the patient outside the patient chamber, 18 on this map. Every world requires $\tau$ below that bound, so the feasibility label cannot be dodged by a team that has already left with the patient. Every evaluation world has an oracle witness that uses the hidden schedule: a rescue route for F worlds and shelter for every mobile agent in I worlds. We calibrated difficulty with rule baselines. At fire interval 8 an evidence-driven scout rule reaches 97\% rescue (too easy). At fire interval 4 even the oracle fails 22\% of nominally feasible worlds. We therefore use interval 6, where the scout rule rescues 43\% and the oracle 100\% (\cref{app:pilot}).
 
@@ -114,8 +122,8 @@ At a hidden seal tick $\tau\in\{12,16\}$ either one gate seals permanently, whic
 The physical reward is the same in every condition. It gives $+10$ for each mobile agent or patient reaching shelter, $+10$ when all four are sheltered, $-10$ per death, $-0.05$ per tick while any agent is active and $-0.01$ per radio packet. A full rescue is therefore worth about $+50$ and a full evacuation about $+30$. Reports earn no reward. We report \textbf{rescue}, the share of F worlds in which the patient and all three mobile agents reach shelter, and \textbf{salvage}, the share of mobile agents sheltered in I worlds, together with deaths per episode and return.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Methods}
-\label{sec:method}
+\subsection{Baselines}
+\label{sec:baselines}
 
 \paragraph{Recurrent MAPPO and scenario teachers.}
 Our RL baseline follows \citet{yu2022mappo}. All agents share an actor that maps the local observation and the previous status distribution through a two-layer MLP (64 units) into a GRU \citep{cho2014gru} with 128 units. A masked action head and a report-status head sit on the GRU output. A centralized critic (MLP, $128{\times}128$) reads the privileged full state and an agent one-hot. We train with PPO (clip 0.2, learning rate $3{\times}10^{-4}$, $\gamma=0.99$, GAE $\lambda=0.95$ \citep{schulman2016gae}, entropy 0.01, 4 epochs of 4 minibatches, 32 parallel episodes) and add a 0.1-weighted cross-entropy that teaches the status head the evidence-supported report. \emph{Uniform} MAPPO samples F and I worlds 50/50. Teacher~P reweights scenario bins by the learning progress of the return. Teacher~D reweights them by the progress of a diagnosis loss. Both use a per-bin EMA with 20\% uniform sampling and a 25\% cap per bin. The feasibility-boundary curricula (FBC) start students from witnessed mid-rescue checkpoints at their true tick, in staged, refined, one-decision and retained variants.
@@ -123,7 +131,8 @@ Our RL baseline follows \citet{yu2022mappo}. All agents share an actor that maps
 \paragraph{Scripted teachers.}
 The \emph{scout rule} waits at the gates for direct evidence of the seal event, shares it, and then rescues through the open gate or evacuates. The \emph{faster scout} collects the kit while staging both rescuers west of the gates, where each can see both gates, and starts treatment on first-hand evidence of an open route. Both rules use only what an actor could know: their own observations, received messages and the public map. Neither reads the hidden schedule, so they can serve as demonstrators for a decentralized actor. The privileged oracle reads the schedule and is used only for witnesses and as an upper bound.
 
-\paragraph{Demonstration-anchored PPO.}
+\subsection{Demonstration-anchored PPO}
+\label{sec:anchored}
 We first record $N{=}1{,}080$ faster-scout episodes $\mathcal{D}$ on training start groups. We fit the recurrent actor $\pi_\theta$ by behavior cloning for 36 epochs with equal action weights, using
 \begin{equation}
 \mathcal{L}_{\mathrm{BC}}(\theta)=\mathbb{E}_{(h_t,a_t,y_t)\sim\mathcal{D}}\big[-\log\pi_\theta(a_t\mid h_t)-0.1\,\log q_\theta(y_t\mid h_t)\big],
@@ -143,12 +152,16 @@ where $t$ counts rollout steps. The anchor therefore decays from 1.0 to 0.1 over
 
 \subsection{Setup and statistics}
 \paragraph{Evaluation suites.}
-The \texttt{hard} suite has 90 oracle-witnessed worlds and was used for the early studies (MAPPO baseline, failure analysis, Exp~1, and the five-seed T49 comparison). The held-out \texttt{nominal} and \texttt{shifted} suites each have 216 worlds: 72 matched start assignments and timings $\times$ 3 seal outcomes (Gate~A sealed, Gate~B sealed, both sealed). The test start groups never appear in training. The shifted suite moves the kit to (4,1) and the patient to (3,6). A further panel of six unseen kit/patient placements, including the shifted one, measures transfer. Learned policies are scored from tick zero with three action draws per world.
+The \texttt{hard} suite has 90 oracle-witnessed worlds and was used for the early studies (the MAPPO baseline, the failure analysis, the feasible-only experiment in \cref{sec:why} and a first five-seed comparison). The held-out \texttt{nominal} and \texttt{shifted} suites each have 216 worlds: 72 matched start assignments and timings $\times$ 3 seal outcomes (Gate~A sealed, Gate~B sealed, both sealed). The test start groups never appear in training. The shifted suite moves the kit to (4,1) and the patient to (3,6). A further panel of six unseen kit/patient placements, including the shifted one, measures transfer. Learned policies are scored from tick zero with three action draws per world.
 
 \paragraph{Statistics.}
 Seeds are the unit of comparison \citep{henderson2018matters,agarwal2021precipice}. We average worlds and action draws within each training seed and report 95\% percentile bootstrap intervals over seeds (10,000 draws; \citealp{efron1993bootstrap}). Paired comparisons subtract within seed first. Intervals that exclude zero are in bold. All runs are CPU-only. A 1M-step anchored run takes 17--21 minutes on a cluster node with two threads.
 
-\begin{table}[t]
+\subsection{RL alone abandons every feasible mission}
+\label{sec:rl-alone}
+Every RL-only method in \cref{tab:main} and \cref{fig:scatter} completes 0\% of feasible rescues and salvages 100\% of agents: it has learned ``everyone runs to shelter.'' This holds for uniform MAPPO with 3 seeds $\times$ 2M steps on the \texttt{hard} suite, for 10 seeds at 200k steps and 3 seeds at 2M steps on the held-out suites, for Teacher~P with 10 seeds, and for all four FBC variants with 3 seeds each. A trajectory classifier labels every MAPPO episode as both \emph{no rescue} and \emph{premature abandonment}, with 0\% persistence deaths and 0\% unsupported reports. The same labels hold from the first saved checkpoint (about 24k steps) to 2M steps. Every MAPPO episode ends within six ticks, with no gate observation, kit pickup, \textsc{Rescue} or \textsc{Share}. The FBC curricula fail even though they start students mid-rescue. In the retained curriculum's final actors, the probability of the joint \textsc{Rescue} choice at the final treatment decision is between $3.3{\times}10^{-11}$ and $7.1{\times}10^{-9}$. When we supply that single decision, 94 of 192 episodes become rescues. In 21,235 assisted training episodes, that curriculum completed treatment only 13 times.
+
+\begin{table}[!hb]
 \centering
 \caption{Held-out results (10 training seeds for learned policies; rules are deterministic). Rescue: \% of feasible worlds with the patient and all agents sheltered. Salvage: \% of mobile agents sheltered in infeasible worlds. Brackets: 95\% seed-bootstrap intervals.}
 \label{tab:main}
@@ -177,10 +190,6 @@ Privileged oracle & 100.00 & 100.00 & 42.12 & 100.00 / 100.00 \\
 \end{tabular}}
 \end{table}
 
-\subsection{RL alone abandons every feasible mission}
-\label{sec:rl-alone}
-Every RL-only method in \cref{tab:main} and \cref{fig:scatter} completes 0\% of feasible rescues and salvages 100\% of agents: it has learned ``everyone runs to shelter.'' This holds for uniform MAPPO with 3 seeds $\times$ 2M steps on the \texttt{hard} suite, for 10 seeds at 200k steps and 3 seeds at 2M steps on the held-out suites, for Teacher~P with 10 seeds, and for all four FBC variants with 3 seeds each. A trajectory classifier labels every MAPPO episode as both \emph{no rescue} and \emph{premature abandonment}, with 0\% persistence deaths and 0\% unsupported reports. The same labels hold from the first saved checkpoint (about 24k steps) to 2M steps. Every MAPPO episode ends within six ticks, with no gate observation, kit pickup, \textsc{Rescue} or \textsc{Share}. The FBC curricula fail even though they start students mid-rescue. In the retained curriculum's final actors, the probability of the joint \textsc{Rescue} choice at the final treatment decision is between $3.3{\times}10^{-11}$ and $7.1{\times}10^{-9}$. When we supply that single decision, 94 of 192 episodes become rescues. In 21,235 assisted training episodes, that curriculum completed treatment only 13 times.
-
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/rescue_salvage_all.pdf}
@@ -190,18 +199,18 @@ Every RL-only method in \cref{tab:main} and \cref{fig:scatter} completes 0\% of 
 
 \subsection{Why: an exploration failure, not exposure to impossible missions}
 \label{sec:why}
-A natural explanation, suggested by abstention work, is that infeasible worlds teach the team to retreat. Exp~1 removes them. We trained MAPPO only on feasible worlds (F, 3 seeds, about 495k steps) and compared it with the 50/50 mix (U, 3 seeds, about 25k steps, after which U was clearly settled). Both reach 0\% rescue and 100\% salvage, with zero rescues during training. Both lock into evacuation at the same point: mean episode length falls from about 40 to about 5 ticks at 8.2k/9.2k/9.8k steps for F and 10.8k/9.2k/9.2k for U. After that, \textsc{Pickup} and \textsc{Rescue} are never chosen (\cref{app:exp1}). The cause shows up before any training. Over 600 feasible episodes, untrained actors (3 initializations) pick up the kit in 38\% of episodes and uniform random legal actions in 40\%, but \emph{neither ever starts treatment}. Undirected exploration never produces two agents, one with the kit, choosing \textsc{Rescue} together next to the patient. So PPO never sees the rescue reward, and evacuation, which is easy to find and worth about $+30$, wins. Reweighting scenarios cannot raise the probability of an outcome the student never reaches, which accounts for the failure of every teacher in \cref{sec:rl-alone}.
+A natural explanation, suggested by abstention work, is that infeasible worlds teach the team to retreat. Our first experiment (Exp~1) removes them. We trained MAPPO only on feasible worlds (F, 3 seeds, about 495k steps) and compared it with the 50/50 mix (U, 3 seeds, about 25k steps, after which U was clearly settled). Both reach 0\% rescue and 100\% salvage, with zero rescues during training. Both lock into evacuation at the same point: mean episode length falls from about 40 to about 5 ticks at 8.2k/9.2k/9.8k steps for F and 10.8k/9.2k/9.2k for U. After that, \textsc{Pickup} and \textsc{Rescue} are never chosen (\cref{app:exp1}). The cause shows up before any training. Over 600 feasible episodes, untrained actors (3 initializations) pick up the kit in 38\% of episodes and uniform random legal actions in 40\%, but \emph{neither ever starts treatment}. Undirected exploration never produces two agents, one with the kit, choosing \textsc{Rescue} together next to the patient. So PPO never sees the rescue reward, and evacuation, which is easy to find and worth about $+30$, wins. Reweighting scenarios cannot raise the probability of an outcome the student never reaches, which accounts for the failure of every teacher in \cref{sec:rl-alone}.
 
 \subsection{Imitation unlocks rescue}
 \label{sec:imitation}
-Demonstrations supply the missing experience. On the \texttt{hard} suite (T49, 5 seeds), scout imitation rescues 94/300 feasible patients, while uniform MAPPO, Teacher~P and the ablation each rescue 0/300. The paired gain is \textbf{+31.33\pp{} [28.00, 36.00]}, at 98.67\% salvage, a change of $-1.33$\pp{} [$-2.44$, $-0.22$], with every seed above 95\%. On the held-out suites (\cref{tab:main}), faster-scout imitation reaches \textbf{70.30\%} nominal rescue at 99.07\% salvage, close to its teacher (75\%). Two ablations locate the gain:
+Demonstrations supply the missing experience. In a first five-seed comparison on the \texttt{hard} suite, scout imitation rescues 94/300 feasible patients, while uniform MAPPO, Teacher~P and the ablation each rescue 0/300. The paired gain is \textbf{+31.33\pp{} [28.00, 36.00]}, at 98.67\% salvage, a change of $-1.33$\pp{} [$-2.44$, $-0.22$], with every seed above 95\%. On the held-out suites (\cref{tab:main}), faster-scout imitation reaches \textbf{70.30\%} nominal rescue at 99.07\% salvage, close to its teacher (75\%). Two ablations locate the gain:
 (i) \emph{Treatment supervision is essential.} The same imitation without labels on the treatment action rescues 0\%.
 (ii) \emph{Teacher timing matters.} The faster scout raises nominal Gate~A rescue by \textbf{+45.28\pp{} [44.07, 46.30]} over the original scout.
 The remaining nominal gap is physical. All Gate~A rescues follow a tick-12 seal. After a tick-16 seal, the actor begins the carry in 1,038 of 1,080 trials, but in none of them does a safe path to shelter remain.
 
 \subsection{Anchoring preserves the rescue skill under RL}
 \label{sec:anchor}
-Fine-tuning the imitation actor with plain PPO lowers mean rescue from 70.30\% to 35.72\% (\cref{tab:anchor}, \cref{fig:seeds}). Four of 10 seeds collapse to exactly 0\%, and the others range from 43.8\% to 73.4\%. In a 200k-step screen, every plain-PPO seed fell to 7--43\% rescue within about 60k steps of the first update. Warming up the critic alone helped only partly. This mirrors the forgetting of pre-trained skills reported for single-agent fine-tuning \citep{wolczyk2024forgetting}. With the decaying anchor (\cref{eq:anchor}), every seed keeps 63.9--73.6\% rescue. Relative to the imitation start, the anchor leaves rescue unchanged (+0.00 [$-1.55$, +1.32]) and improves salvage (\textbf{+0.37\pp{}}), return (\textbf{+1.38}) and deaths per episode (\textbf{$-0.09$}). This is the cleanest case in our study of RL improving on imitation. Plain PPO has fewer deaths than the anchor ($-0.07$ per episode) only because it attempts fewer rescues: its extra safety is the abandonment failure returning. The reward favors keeping the rescues here because the faster-scout actor already earns more than evacuating (33.3 vs 29.7). The original-scout actor earns about 17, which is why plain PPO was right to discard its rescues in T49 (21/15/25 $\to$ 0/0/1 rescues).
+Fine-tuning the imitation actor with plain PPO lowers mean rescue from 70.30\% to 35.72\% (\cref{tab:anchor}, \cref{fig:seeds}). Four of 10 seeds collapse to exactly 0\%, and the others range from 43.8\% to 73.4\%. In a 200k-step screen, every plain-PPO seed fell to 7--43\% rescue within about 60k steps of the first update. Warming up the critic alone helped only partly. This mirrors the forgetting of pre-trained skills reported for single-agent fine-tuning \citep{wolczyk2024forgetting}. With the decaying anchor (\cref{eq:anchor}), every seed keeps 63.9--73.6\% rescue. Relative to the imitation start, the anchor leaves rescue unchanged (+0.00 [$-1.55$, +1.32]) and improves salvage (\textbf{+0.37\pp{}}), return (\textbf{+1.38}) and deaths per episode (\textbf{$-0.09$}). This is the cleanest case in our study of RL improving on imitation. Plain PPO has fewer deaths than the anchor ($-0.07$ per episode) only because it attempts fewer rescues: its extra safety is the abandonment failure returning. The reward favors keeping the rescues here because the faster-scout actor already earns more than evacuating (33.3 vs 29.7). The original-scout actor earns about 17, which is why plain PPO was right to discard its rescues in that first comparison (21/15/25 $\to$ 0/0/1 rescues).
 
 \begin{table}[t]
 \centering
@@ -288,20 +297,24 @@ Our results reverse the hypothesis we started with. RL agents in this benchmark 
 On a certified matched-pair rescue benchmark, cooperative MAPPO abandons every feasible mission. The cause is that undirected exploration never produces the joint treatment, not exposure to impossible missions, so scenario curricula cannot help. Imitating an actor-visible scout unlocks rescue, and a decaying demonstration anchor lets PPO improve on that imitation without erasing it. The next problem is shift: once agents attempt rescues they can fail unsafely on unfamiliar layouts, and covering more layouts in the demonstrations is the most effective remedy we found.
 
 \section*{Ethics Statement}
-A wrong ``infeasible'' call in a real rescue abandons a person who could have been saved, and a wrong ``feasible'' call risks the rescuers. Our reward values (rescue about $+50$, evacuation about $+30$) are game parameters, not triage values, and the benchmark has a single patient. The scripted safety guards are not real-world safety guarantees. Nothing here should be read as evidence that learned teams are ready for deployment in search and rescue.
+A wrong ``infeasible'' call abandons someone who could have been saved, and a wrong ``feasible'' call endangers the rescuers. Our rewards are game parameters, not triage values, and our scripted safety guards are not real-world guarantees, so these results do not show that learned teams are ready for search-and-rescue use.
 
 \section*{AI Use Disclosure}
-% TODO(team): list exactly which tools each member used.
-We used AI coding agents (Claude and ChatGPT) to write code, run experiments and draft and edit text, including this paper. Team members reviewed the code and text. The results were re-verified independently: replays matched exactly, checkpoints were re-scored and archive checksums were checked.
-
-\section*{Reproducibility Statement}
-The simulator, training code, configurations, per-seed score files and evaluation worlds are in the project repository. \texttt{python -m scripts.verify\_paper\_artifacts} verifies the checked-in checkpoints and regenerates the result tables. Experiments use \texttt{PYTHONHASHSEED=0} and Python $\geq$ 3.11. Frozen protocols and manifests record the source revisions, world fingerprints and seeds. Cluster archives are indexed with SHA-256 checksums.
+AI assistants (Claude, ChatGPT) supported parts of the implementation and editing. Every reported result was re-verified from saved checkpoints and exact replays.
 
 \bibliography{references}
 \bibliographystyle{iclr2025_conference}
 
+\clearpage
 \appendix
-\section{Hyperparameters}
+\section{Appendix}
+\label{app:main}
+
+\subsection{Reproducibility}
+\label{app:repro}
+The simulator, training code, configurations, per-seed score files and evaluation worlds are in the project repository: \url{https://github.com/AswaanthK/Cooperative-RL}. \texttt{python -m scripts.verify\_paper\_artifacts} verifies the checked-in checkpoints and regenerates the result tables. Experiments use \texttt{PYTHONHASHSEED=0} and Python $\geq$ 3.11. Frozen protocols and manifests record the source revisions, world fingerprints and seeds. Cluster archives are indexed with SHA-256 checksums.
+
+\subsection{Hyperparameters}
 \label{app:hparams}
 \begin{center}
 \small
@@ -322,7 +335,7 @@ Teacher sampler & per-bin EMA(0.3), 20\% uniform / 80\% priority, 25\% cap \\
 \end{tabular}
 \end{center}
 
-\section{Difficulty calibration on the \texttt{hard} suite}
+\subsection{Difficulty calibration on the \texttt{hard} suite}
 \label{app:pilot}
 \begin{center}
 \small
@@ -339,15 +352,15 @@ Privileged oracle & 100\% & 100\% \\
 \end{center}
 Neither ``too easy'' gate trips: rules do not reach 95\% rescue and salvage at once, and the fixed-time retreat rule is within 2 points of the oracle on only 46\% of worlds.
 
-\section{Exp 1 learning curves}
+\subsection{Exp 1 learning curves}
 \label{app:exp1}
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.9\linewidth]{figures/exp1_curves.png}
+\includegraphics[width=0.75\linewidth]{figures/exp1_curves.png}
 \caption{MAPPO trained on feasible worlds only (F, blue) and on the 50/50 mix (U, red); 3 seeds, bands show min--max. Both collapse to roughly 5-tick evacuation episodes at about $10^4$ steps, after which \textsc{Pickup} and \textsc{Rescue} are never chosen and no rescue ever occurs during training.}
 \end{figure}
 
-\section{Scripted interventions and follow-ups}
+\subsection{Scripted interventions and follow-ups}
 \label{app:interventions}
 These results come from rules added on top of learned actors, or from designs chosen after inspecting held-out replays. We report them as analysis, not as learned behavior.
 \begin{itemize}
@@ -357,9 +370,9 @@ These results come from rules added on top of learned actors, or from designs ch
 \item \textbf{Planned navigation} (the scripted scout moves, the network chooses only \textsc{Pickup}/\textsc{Rescue}): combined-shift rescue 8.18\% $\to$ 57.33\%, nominal 83.41\% $\to$ 64.35\%.
 \end{itemize}
 
-\section{Grid-size pilot}
+\subsection{Grid-size pilot}
 \label{app:grid}
-Shared-post scout imitation, seeds 500--502, 1,080 demonstrations per fit, with matched start groups, seal outcomes and seeds at both sizes.
+Shared-post scout imitation, seeds 500--502, 1,080 demonstrations per fit, with matched start groups, seal outcomes and seeds at both sizes. The paired same-size difference is +0.00\pp{} [$-1.16$, +0.93].
 \begin{center}
 \small
 \begin{tabular}{llcc}
@@ -373,6 +386,5 @@ $16\times16$ & $8\times8$ & 18.83\% & 93.00\% \\
 \bottomrule
 \end{tabular}
 \end{center}
-The paired same-size difference is +0.00\pp{} [$-1.16$, +0.93].
 
 \end{document}
