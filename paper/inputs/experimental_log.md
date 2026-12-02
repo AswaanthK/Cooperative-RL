@@ -7,6 +7,8 @@ Copied from `findings.md`, `docs/publication-study/publication-results.md`, `doc
 - Publication held-out suites: `nominal` and `shifted` (kit (4,1), patient (3,6)); 216 worlds each = 72 matched assignments/timings × 3 seal outcomes (A sealed, B sealed, both sealed), so 144 F + 72 I. Test start groups never seen in training (split seed 20261123: 10 train, 4 validation, 6 test groups). Learned policies: 3 action draws per world.
 - Six unseen placements panel (`transfer-protocol.json`): six held-out kit/patient placements including shifted; each has 144 feasible witnesses and 72 infeasible witnesses.
 
+- Settings: infeasible share 1/2 in early `hard`-suite runs, 1/3 in the held-out study (manifest). Teacher P cap 80% (held-out). Teacher D: layout experiment only, from the imitation actor with the demo loss, cap 25%.
+
 ## E1. Pilot gate on `hard` (difficulty calibration)
 | Policy | Rescue | Salvage |
 |---|---:|---:|
@@ -69,7 +71,7 @@ Per-seed rescue: plain PPO 43.8/73.4/0.0/72.0/70.4/0.0/48.8/48.8/0.0/0.0; anchor
 - Shifted suite, single-layout methods (10 seeds): start 8.77 / 69.23; plain 2.01 / 81.79; anchor 12.11 / 72.16 (anchor − start salvage +2.93 [+1.27, +4.60]).
 
 ## E6. Layout shift case studies (scripted interventions marked)
-- Kit-only and combined shift: agents across the wall at the seal in 1,959/2,160 infeasible trials vs 55 on nominal; all 1,979 stranded agents alive on the patient side at the horizon. Crossing guard + cut retreat (scripted): combined-shift salvage 69.23 → 99.52%, rescue 8.77 → 20.19%.
+- Kit-only and combined shift: agents across the wall at the seal in 1,959/2,160 infeasible trials vs 55 on nominal; stranded agents (1,978 kit-only, 1,979 combined) all alive on the patient side at the horizon. Crossing guard + cut retreat (scripted): combined-shift salvage 69.23 → 99.52%, rescue 8.77 → 20.19%.
 - Lower-kit layout, seed 302: 483/648 sheltered; 164/165 deaths: the agent saw fire at tick 9, died at tick 20 at (7,2), held Gate B seal evidence, lacked Gate A evidence; in 161/164 it chose WAIT on every decision from first sighting to death. Visible-fire retreat guard (scripted): 648/648.
 - Shared waiting post at (4,2) (follow-up, designed after inspecting held-out replays): nominal late Gate A rescues 1/324 → 304/324 (3 seeds); nominal rescue 69.98 → 94.37%. Shifted patient (3,6): carry needed by tick 22, earliest possible tick 24.
 - Planned navigation (scripted movement): combined-shift rescue 8.18 → 57.33%, nominal 83.41 → 64.35%.

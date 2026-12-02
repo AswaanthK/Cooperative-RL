@@ -7,7 +7,7 @@ The full draft follows the [PaperOrchestra](https://github.com/google-research/p
 | `inputs/idea.md` | input | Method, contributions, scope rules |
 | `inputs/experimental_log.md` | input | Every number the paper may use, with its source |
 | `outline.json` | 1. outline | Figure plan, literature plan, section plan |
-| `references.bib` | 2. literature | Citations checked for authors, title and venue |
+| `references.bib` | 2. literature | Citations; a subset was looked up online, the rest still need a check |
 | `main.tex`, `figures/` | 3. writing | The paper |
 | `README.md` (this file) | 4. review | Review worklog below |
 
