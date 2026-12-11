@@ -181,7 +181,6 @@ Runs took 2:11–8:32 per slot on Alpine. The persistent archive includes
 100 checkpoint files, training and evaluation data, Slurm logs, and the
 exact source and plan. The checked hash for `runs.tar.gz` is
 `aaa9a1be42d65b5b0b5f331ad424de535b37d028584739c9bf38f39717d6024b`.
-[CURC archive](https://ondemand.rc.colorado.edu/pun/sys/dashboard/files/fs/projects/depa9289/Cooperative-RL/pilots/t49-comparison/archives/36159316)
 
 The matching machine-readable [comparison](comparison-results.json) and
 [carry timing audit](carry-timing.json) include the estimates and individual
@@ -219,8 +218,8 @@ Run these commands from the exact source checkout or a source archive with
 python -m scripts.comparison prepare --pilot-summary docs/t45-demonstration/unweighted-summary.json \
     --pilot-condition unweighted --recipe imitation \
     --out comparison-plan.json
-sbatch --array=0-19%10 --time=00:45:00 --account=ucb-general \
-    --export=ALL,CURC_PYTHON=/projects/depa9289/Cooperative-RL/.venv/bin/python \
+sbatch --array=0-19%10 --time=00:45:00 --account="$slurm_account" \
+    --export=ALL,CURC_PYTHON="$curc_python" \
     scripts/curc/comparison.sbatch comparison-plan.json
 python -m analysis.final_comparison report comparison-plan.json "$array_output/runs" \
     --out comparison-results.json --markdown comparison-results.md
@@ -238,5 +237,4 @@ and the saved checkpoint, training files, evaluation, and trace checksums.
 For a failed slot, keep the original logs and submit just that index with
 `sbatch --array=<index>` using the same plan and source. Bring the successful
 run directory from the retry into the collection used for reporting, together
-with its Slurm accounting and logs. Archive the plan, source and all complete
-run directories under the persistent Cooperative-RL project directory.
+with its Slurm accounting and logs. Archive the plan, source, and completed run directories together.

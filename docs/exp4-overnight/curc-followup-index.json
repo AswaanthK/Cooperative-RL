@@ -1,7 +1,6 @@
 {
   "archive": "exp4-followup-evidence.tar.gz",
   "archive_sha256": "5010704a8f0a7308644b34c3e2b44ff696d7a80a6b3538f3794fe2ab3ceea15b",
-  "archive_path": "/projects/depa9289/Cooperative-RL/pilots/exp4-followup-306e42d",
   "source_overlay_sha256": "f6ec00cfcf8ec7945fe50f9d7e5aadfdcad43304991d059fd7f0fe005df58e88",
   "slots": {
     "sil-s205": {

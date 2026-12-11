@@ -12,7 +12,7 @@ python -m analysis.exp1_feasible_only --at-steps 5e5 --out docs/exp1-feasible-on
 
 The U runs were stopped at about 25k steps to free the CPU. They had already locked into evacuation by then, and long-run U behaviour is covered by T17 (3 seeds × 2M, 0% rescue) and by the 2M uniform controls in the publication study. The F runs are scored at the last checkpoint at or below 500k steps, the proposal's pilot budget (Section 11). They continue to 2M.
 
-## Results ([table](at-500k/summary.md), [JSON](at-500k/summary.json), [curves](at-500k/curves.png))
+## Results ([table](at-500k/summary.md), [JSON](at-500k/summary.json), [curves](../../paper/figures/exp1_curves.png))
 
 | Condition | Checkpoint | Hard-suite rescue (F worlds) | Hard-suite salvage (I worlds) | Return | Rescues during training | Kit pickups, final policy |
 |---|---|---:|---:|---:|---:|---:|

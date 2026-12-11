@@ -8,7 +8,7 @@ starts excluded, 1/3 infeasible worlds, fixed physical reward).
 Run every command from the repository root (checkpoint paths in the configs are relative).
 
 Conditions (identical start weights, seeds 200-204, worlds and budget):
-  plain_rl     plain PPO from the imitation actor (Devang's warm-start recipe, lr 1e-4)
+  plain_rl     plain PPO from the imitation actor (warm-start learning rate 1e-4)
   ours         critic warm-up (actor frozen for the first 50k rollout steps), then PPO
                plus a demonstration cross-entropy whose weight decays 1.0 -> 0.1
   warmup_only  ablation: the critic warm-up without the demonstration loss

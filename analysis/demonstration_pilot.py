@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import subprocess
 
 import torch
 
@@ -15,6 +14,7 @@ from analysis.rescue_progress import compare_tick_zero
 from eval.policy import MappoPolicy
 from eval.run import evaluate
 from eval.worlds import HARD_WORLDS_PATH, load_suite
+from scripts.comparison import source_revision
 
 
 def read_json(path: Path) -> dict:
@@ -63,7 +63,7 @@ def main(argv=None) -> None:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     torch.set_num_threads(1)
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    revision = source_revision()
     params = [read_json(run / "config.json") for run in args.runs]
     if {cfg["seed"] for cfg in params} != {0, 1, 2}:
         parser.error("expected training seeds 0, 1, and 2")

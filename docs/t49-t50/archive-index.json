@@ -1,6 +1,5 @@
 {
   "array": "36159316",
-  "archive": "/projects/depa9289/Cooperative-RL/pilots/t49-comparison/archives/36159316",
   "source_revision": "069fd11606d96dcdfe251f3a6a20d428db952d14",
   "python": "3.12.16",
   "torch": "2.15.0+cpu",

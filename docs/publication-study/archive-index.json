@@ -1,7 +1,6 @@
 {
   "source_revision": "00341d0155af69b92abadf364140ac039579ab35",
   "manifest_sha256": "a9aa45b0cc8f27d8cbc13eb91878922db2ac8e4e756a4f9a5010108fb205ee2c",
-  "archive_path": "/projects/depa9289/Cooperative-RL/pilots/publication-study/study-00341d0/archive",
   "slurm_arrays": {
     "smoke": 36162579,
     "core": 36162596,

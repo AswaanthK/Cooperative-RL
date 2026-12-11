@@ -61,8 +61,6 @@ The inconsistent treatment learning triggered array `36150975`, which tested the
 
 The settings tied on stage advancement and validation completion. The documented tie-break selected learning rate 0.0001 and entropy coefficient 0.03 for three-seed confirmation. This selection provides no measured advantage at the sweep budget. The [sweep summary](sweep-summary.json) records the parameters and selection rule.
 
-The persistent archives are `/projects/depa9289/Cooperative-RL/pilots/t45-refined/archives/36150875` and `archives/36150975` under the same pilot folder. Each contains all checkpoints, metrics, evaluations, source, Slurm logs and accounting, a summary, and verified checksums.
-
 ## Three-seed confirmation
 
 Array `36151053` confirmed the selected learning rate 0.0001 and entropy coefficient 0.03 with a 200,000-step budget and the original three training seeds. All jobs completed successfully.
@@ -73,10 +71,10 @@ Array `36151053` confirmed the selected learning rate 0.0001 and entropy coeffic
 | 1 | 200,269 | 6,558 | Final treatment decision | 0 / 60 | 30 / 30 |
 | 2 | 200,420 | 7,815 | Final treatment decision | 0 / 60 | 30 / 30 |
 
-The final validation completion was zero in both timing contexts for every seed. Training produced 0, 1, and 0 full rescues from the final treatment stage across 6,603, 7,968, and 6,663 episodes, respectively. The setting failed the exploratory T49 screen. The [confirmation summary](confirmation-summary.json) contains the milestones and probe history. Its full checkpoint archive is `archives/36151053` under the same CURC pilot folder.
+The final validation completion was zero in both timing contexts for every seed. Training produced 0, 1, and 0 full rescues from the final treatment stage across 6,603, 7,968, and 6,663 episodes, respectively. The setting failed the exploratory T49 screen. The [confirmation summary](confirmation-summary.json) contains the milestones and probe history.
 
 ## Trajectory verification and experiment decision
 
-Replay job `36151140` recorded and verified 1,170 tick-zero trajectories from the early and final matched-pilot checkpoints plus scripted evacuation. All six final checkpoint episode summaries matched their saved hard evaluations. Every final policy recorded zero kit pickups, treatment starts, treatment completions, patient arrivals, and gate observations in its 60 feasible tick-zero episodes. The verified traces and summary are in `/projects/depa9289/Cooperative-RL/pilots/t45-refined/replays/36151140`, with checksums.
+Replay job `36151140` recorded and verified 1,170 tick-zero trajectories from the early and final matched-pilot checkpoints plus scripted evacuation. All six final checkpoint episode summaries matched their saved hard evaluations. Every final policy recorded zero kit pickups, treatment starts, treatment completions, patient arrivals, and gate observations in its 60 feasible tick-zero episodes.
 
-The tested refinement and T22 settings failed to transfer rescue skills to tick zero. Training success in one default seed was followed by regression in its retention probes. T49 remains pending. The next method experiment should test retention control and the approach-to-treatment transition, using final milestone evaluations and cross-seed rescue completion as the decision measures. T42 supplies the implemented return-progress comparator, with its documented two-bin probability-cap limitation.
+The tested refinement and T22 settings failed to transfer rescue skills to tick zero. Training success in one default seed was followed by regression in its retention probes. The [retention experiment](../t45-retention/README.md) subsequently tested control of the approach-to-treatment transition. T42 supplies the implemented return-progress comparator, with its documented two-bin probability-cap limitation.

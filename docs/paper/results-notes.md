@@ -1,6 +1,6 @@
-# experimental_log.md — PaperOrchestra input 2 (ground truth for every number)
+# Manuscript results notes
 
-Copied from `findings.md`, `docs/publication-study/publication-results.md`, `docs/exp4-overnight/summary.md` and `followup.md`, and the per-experiment READMEs, checked 2026-11-28. Intervals are 95% percentile bootstrap intervals over training seeds (10,000 draws); paired differences are taken within each seed first.
+These notes summarize the estimates and checks used in the manuscript. The [experiment evidence](README.md) links to the detailed reports, protocols, and per-seed scores. Intervals are 95% percentile bootstrap intervals based on 10,000 resamples of training seeds. Paired effects are computed within each seed before resampling.
 
 ## E0. Evaluation suites
 - `hard` suite: 90 oracle-witnessed worlds (fire interval 6, seal 12/16, hidden-gate random starts). Used for T17, T19/T23, Exp 1, T49.
@@ -102,12 +102,12 @@ vs layout randomization (unseen): rescue +5.35 [3.52, 7.09], return −4.45 [−
 - Online coach (DAgger-style): all 10 runs fell to 0% rescue within ≈120k steps; ≈40% student–coach agreement; the scout rule is stateful.
 - SIL: 5 seeds return +1.35 [+0.44, +2.52]; 10 seeds +0.32 [−0.52, +1.24].
 
-## E9. Figures available
-- `fig_rescue_by_seed` = docs/exp4-overnight/figures/figure-2-rescue-by-seed.pdf
-- `fig_rescue_salvage_all` = docs/exp4-overnight/figures/figure-3-rescue-and-salvage.pdf
-- `fig_layout_transfer` = docs/exp4-overnight/figures/figure-4-layout-transfer.pdf
-- `fig_exp1_curves` = docs/exp1-feasible-only/at-500k/curves.png
-- `fig_milestones` = docs/publication-study/figures/rescue-milestones.pdf
+## E9. Manuscript and study figures
+- `fig_rescue_by_seed` = [Rescue by seed](../../paper/figures/rescue_by_seed.pdf)
+- `fig_rescue_salvage_all` = [Rescue and salvage](../../paper/figures/rescue_salvage_all.pdf)
+- `fig_layout_transfer` = [Layout transfer](../../paper/figures/layout_transfer.pdf)
+- `fig_exp1_curves` = [Feasible-only learning curves](../../paper/figures/exp1_curves.png)
+- `fig_milestones` = [Rescue milestones](../publication-study/figures/rescue-milestones.pdf)
 
 ## E10. Compute
 CPU only. Apple M3, 4 threads: 3,525 joint steps/s combined. CURC Alpine CPU arrays. A 1M-step anchored run ≈ 17–21 min on Alpine at 2 threads; ≈1–1.5 h on a laptop CPU.

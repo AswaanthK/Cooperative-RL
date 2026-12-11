@@ -28,17 +28,12 @@ For seed 500 and the matched late Gate A case `start-08-0-s16-c0`, the 8×8 acto
 
 ## Reproduce
 
-The [results archive](../../artifacts/grid-size-pilot/grid-size-pilot-results.tar.gz) includes the six completed checkpoints, scores, training metrics, and the exact protocol. The [archive checksum](../../artifacts/grid-size-pilot/grid-size-pilot-results.tar.gz.sha256) verifies the download. Its Git bundle starts from paper-package commit `8626ccb`. Set `PYTHONHASHSEED=0`. Use the source revision named in the protocol for the fits. Use `RUN` for a new results directory and `PROTOCOL` for the frozen JSON path.
+The [results archive](../../artifacts/grid-size-pilot/grid-size-pilot-results.tar.gz) includes the six completed checkpoints, scores, training metrics, traces, and frozen protocol. The [archive checksum](../../artifacts/grid-size-pilot/grid-size-pilot-results.tar.gz.sha256) verifies the download. Run from the repository root to regenerate the tables using the included checkpoint and score files.
 
 ```sh
-export PYTHONHASHSEED=0
-python -m scripts.grid_size_pilot rules --protocol "$PROTOCOL" --size 8 --out "$RUN/scores"
-python -m scripts.grid_size_pilot rules --protocol "$PROTOCOL" --size 16 --out "$RUN/scores"
-python -m scripts.grid_size_pilot fit --protocol "$PROTOCOL" --size 8 --seed 500 --out "$RUN"
+mkdir -p runs/grid-size-evidence
+tar -xzf artifacts/grid-size-pilot/grid-size-pilot-results.tar.gz -C runs/grid-size-evidence
+python -m analysis.grid_size_pilot runs/grid-size-evidence --out runs/grid-size-report
 ```
 
-Run the report command from the report revision. `RESULTS` is the extracted archive folder.
-
-```sh
-python -m analysis.grid_size_pilot "$RESULTS" --out grid-size-report
-```
+To rerun the fits from the current source, generate a fresh protocol with `PYTHONHASHSEED=0 python -m scripts.grid_size_pilot freeze runs/grid-size-protocol.json`. The [frozen protocol](protocol.json) records the settings and original revision.

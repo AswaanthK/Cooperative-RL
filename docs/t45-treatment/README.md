@@ -14,7 +14,6 @@ The comparison also tested each policy from the same kit-pickup, joint-treatment
 
 FBC reproduced the evacuation rule's carry completion rate from the earliest saved checkpoints. One early uniform checkpoint sheltered five already-carried patients and completed two full rescues. Every final uniform checkpoint sheltered zero patients from carry starts.
 
-The replay summary and compressed traces are in `/projects/depa9289/Cooperative-RL/pilots/t45-treatment/replays/35801575`.
 
 ```bash
 PYTHONHASHSEED=0 python -m analysis.rescue_progress \
@@ -58,7 +57,6 @@ In a separate matched checkpoint review of the final policies, seed 1 completed 
 
 **T49 readiness.** All seeds cleared the mobile survival threshold. Zero seeds met the tick-zero rescue criterion, so the final comparison remains pending a method that can start and complete rescues from tick zero.
 
-The persistent CURC archive is `/projects/depa9289/Cooperative-RL/pilots/t45-treatment/archives/35802015`. It contains the per-stage summary, all checkpoints and evaluations, the Slurm logs, and verified checksums in `SHA256SUMS`.
 
 ## Progress check on 2026-11-22
 

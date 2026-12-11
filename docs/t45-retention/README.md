@@ -96,8 +96,8 @@ include both timing-bin ranges and matched trajectory milestone counts.
 From a source checkout on CURC, using the existing project CPU environment:
 
 ```bash
-sbatch --account=ucb-general --export=ALL,CURC_PYTHON=/projects/depa9289/Cooperative-RL/.venv/bin/python scripts/curc/retention.sbatch 200000 2500 pilot
-sbatch --array=0-2 --account=ucb-general --export=ALL,CURC_PYTHON=/projects/depa9289/Cooperative-RL/.venv/bin/python scripts/curc/retention.sbatch 20000 2000 p-smoke
+sbatch --account="$slurm_account" --export=ALL,CURC_PYTHON="$curc_python" scripts/curc/retention.sbatch 200000 2500 pilot
+sbatch --array=0-2 --account="$slurm_account" --export=ALL,CURC_PYTHON="$curc_python" scripts/curc/retention.sbatch 20000 2000 p-smoke
 PYTHONHASHSEED=0 python -m analysis.curriculum_pilot /path/to/array/runs --mode retention --out summary.json
 PYTHONHASHSEED=0 python -m analysis.curriculum_pilot /path/to/p-smoke/runs --mode p-smoke --out p-summary.json
 ```
@@ -167,7 +167,7 @@ policies rather than retained treatment skill, and did not guarantee the
 95% survival target on the frozen test worlds. The declared screen uses the
 final checkpoint, whose salvage was 100% in every seed.
 
-**Decision: T49 and T50 remain pending.** Zero of three retained seeds meet
+**Pilot decision.** Zero of three retained seeds meet
 the tick-zero rescue requirement. The next experiment should establish
 reliable completion of the earliest treatment stage on held-out worlds.
 Inspect joint RESCUE action probabilities and advantages at that decision
@@ -186,9 +186,7 @@ the nine final curriculum policies, three retained best policies, and three
 P smoke policies replayed exactly and reproduced their saved evaluations.
 Replays use `PYTHONHASHSEED=0`, matching the recorded runs.
 
-Persistent project archives are under
-`/projects/depa9289/Cooperative-RL/pilots/t45-retention/archives/`.
-Each contains all run files, checkpoints, configs, metrics, evaluations,
+The original cluster archives contain all run files, checkpoints, configs, metrics, evaluations,
 trajectories, Slurm logs, accounting, exact source, and a checksum manifest.
 The curriculum archive also contains the exported probe history.
 
@@ -199,7 +197,7 @@ The curriculum archive also contains the exported probe history.
 
 All recorded archive checksums were read back and verified. The downloaded
 summaries and probe history also match their archived SHA-256 values. See
-[archive-index.json](archive-index.json) for exact paths, source and data
+[archive-index.json](archive-index.json) for source and data
 checksums, job exits, resource allocations, and elapsed times. Curriculum
 jobs took 5:38–10:58, and cap smoke jobs took 1:12–1:19.
 [learning-history.json](learning-history.json) preserves every probe round's

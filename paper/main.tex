@@ -1,12 +1,14 @@
 \documentclass{article} % For LaTeX2e
 \usepackage[T1]{fontenc} % Times + bold under XeTeX/tectonic as well as pdfLaTeX
-\usepackage{iclr2025_conference,times}
-\iclrfinalcopy % class report: show author names
+\usepackage{iclr2027_conference,times}
+% Use an embedded font for the review ruler under XeTeX.
+\ifdefined\XeTeXversion
+  \renewcommand{\iclrtenhv}{\normalfont\fontsize{8}{10}\bfseries\selectfont}
+\fi
 
 % Optional math commands from https://github.com/goodfeli/dlbook_notation.
 \input{math_commands.tex}
 
-\usepackage{hyperref}
 \usepackage{url}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -15,26 +17,19 @@
 \usepackage{amssymb}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage{hyperref}
 \usepackage[capitalize]{cleveref}
 \hypersetup{colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black}
 
 \title{Failing Too Safely: Cooperative Agents\\ Abandon Rescues They Never Learned\\ to Attempt}
 
-% TODO(team): confirm author order.
-\author{Aswaanth Karuppasamy\thanks{These authors contributed equally.} \quad
-Bhargav Sairam\footnotemark[1] \quad
-Devang Pandey\footnotemark[1] \\
-CSCI 4922
-}
+\author{Anonymous authors}
 
-\newcommand{\fix}{\marginpar{FIX}}
-\newcommand{\new}{\marginpar{NEW}}
 \newcommand{\pp}{\,pp}
 
 \begin{document}
 
 \maketitle
-\lhead{}\renewcommand{\headrulewidth}{0pt}
 
 \begin{abstract}
 Rescue teams often have to decide, with incomplete information, whether a mission can still succeed. If the team keeps trying after the rescue has become impossible, its members can die. If it gives up too early, it leaves behind someone who could have been saved. We study how multi-agent reinforcement learning handles this decision using a small cooperative rescue task we built, in which three agents must find out whether a hidden event has blocked one gate (rescue is still possible) or both gates (it is not). Each world comes with a twin that looks identical until the event, so the only way to tell them apart is to gather evidence. We expected the agents to keep trying for too long. Instead, recurrent MAPPO never tried at all: in every setting we tested, including several training curricula, it completed none of the possible rescues and simply sent everyone back to shelter. Training only on worlds where rescue was possible did not change this, and random teams never even started the joint treatment, which suggests the real problem is exploration. Learning from demonstrations of a scripted scout raised rescue on unseen worlds from 0\% to 70\%. Ordinary RL fine-tuning then erased that skill in 4 of 10 runs, but keeping a small, decaying imitation term in the loss preserved it in every run and made the agents slightly safer. When we changed the map layout, the trained agents finally failed in the unsafe way we had first expected: crossing gates too early or waiting in fire. Learning from demonstrations on several layouts and then fine-tuning doubled rescue on a shifted layout while keeping 99.6\% of agents safe when rescue was impossible, but rescue on new layouts remains an open problem.
@@ -286,24 +281,40 @@ Our results reverse the hypothesis we started with. RL agents in this benchmark 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Conclusion}
 \label{sec:conclusion}
-On a certified matched-pair rescue benchmark, cooperative MAPPO abandons every feasible mission. Our experiments point to an exploration bottleneck rather than exposure to impossible missions: undirected exploration never produced the joint treatment, and none of the scenario curricula we tried changed that. Imitating an actor-visible scout unlocks rescue, and a decaying demonstration anchor lets PPO improve on that imitation without erasing it. The next problem is shift: once agents attempt rescues they can fail unsafely on unfamiliar layouts, and covering more layouts in the demonstrations is the most effective remedy we found.
+On our oracle-certified, matched-pair rescue benchmark, MAPPO completed
+0\% of feasible missions, even when trained only on winnable worlds.
+Untrained teams never initiated joint treatment in our exploration tests,
+pointing to an exploration bottleneck (\cref{sec:why}).
+Imitating a scout that used only information available to the agents
+achieved 70.3\% rescue on the nominal held-out suite. Plain PPO
+fine-tuning reduced rescue to 0\% in four of ten runs. A decaying
+imitation loss preserved rescue behavior in all ten.
 
-In summary, this paper makes four contributions:
-\begin{enumerate}
-\item \textbf{A rescue task where feasibility is known.} Every test world has a twin that looks the same until a hidden event, and an oracle confirms whether each world can be won. This lets us tell correct retreats apart from giving up too early (\cref{sec:benchmark}).
-\item \textbf{The agents give up instead of persisting, and we find a likely cause.} MAPPO completes 0\% of possible rescues in every setting we tried, including four curricula built specifically to help. Training only on winnable worlds fails just as quickly, and random teams never start the treatment, which points to an exploration problem rather than exposure to impossible missions (\cref{sec:rl-alone,sec:why}).
-\item \textbf{A simple fix that keeps what imitation learns.} Imitating a scripted scout raises rescue on unseen worlds from 0\% to 70.3\%. Ordinary RL fine-tuning erases this in 4 of 10 runs, but adding a decaying imitation term to the loss keeps it in every run and makes the agents slightly safer (\cref{sec:imitation,sec:anchor}).
-\item \textbf{What happens when the map changes.} On new layouts the agents start failing unsafely, by crossing gates too early or waiting in fire. Imitating demonstrations from several layouts and then fine-tuning with the imitation term and self-imitation doubles rescue on a shifted layout (10.5\% to 21.7\%) while keeping 99.6\% of agents safe in impossible worlds, without any scripted safety rules. We also report what did not work: a diagnosis-based curriculum performed no better than random sampling, an online coaching method collapsed, and an extra self-imitation term showed no clear effect over 10 runs (\cref{sec:shift,sec:negatives}).
-\end{enumerate}
+On the shifted layout, fine-tuning the multi-layout imitation policy
+with anchored PPO and self-imitation raised rescue from 10.5\% to 21.7\%,
+and 99.6\% of agents reached shelter when rescue was infeasible
+(\cref{tab:transfer}). Rescue averaged 5.5\% across the six unseen
+placements. The remaining challenge is to learn when to commit to a
+rescue and when to retreat on unfamiliar layouts.
 
 \section*{Ethics Statement}
 A wrong ``infeasible'' call abandons someone who could have been saved, and a wrong ``feasible'' call endangers the rescuers. Our rewards are game parameters, not triage values, and our scripted safety guards are not real-world guarantees, so these results do not show that learned teams are ready for search-and-rescue use.
 
-\section*{AI Use Disclosure}
-AI assistants (Claude, ChatGPT) supported the implementation, drafting and editing. The authors reviewed the work, and selected results were re-verified from saved checkpoints and exact replays.
+\section*{AI Use Statement}
+We used Claude and ChatGPT to assist with implementing the study
+software, identifying related work, and outlining, drafting, and editing
+the manuscript. We reviewed the AI-assisted code and manuscript and take
+responsibility for the reported methods, results, and conclusions.
+We rechecked selected results by rerunning evaluations from saved model
+checkpoints and performing exact replays of recorded trajectories.
+
+\section*{Reproducibility Statement}
+\Cref{app:repro} describes the anonymous supplementary artifact and the
+commands for verifying the saved results. \Cref{app:hparams} lists the
+main training hyperparameters.
 
 \bibliography{references}
-\bibliographystyle{iclr2025_conference}
+\bibliographystyle{iclr2027_conference}
 
 \clearpage
 \appendix
@@ -312,7 +323,15 @@ AI assistants (Claude, ChatGPT) supported the implementation, drafting and editi
 
 \subsection{Reproducibility}
 \label{app:repro}
-The simulator, training code, configurations, per-seed score files and evaluation worlds are in the project repository: \url{https://github.com/AswaanthK/Cooperative-RL}. \texttt{python -m scripts.verify\_paper\_artifacts} verifies the checked-in checkpoints and regenerates the result tables. Experiments use \texttt{PYTHONHASHSEED=0} and Python $\geq$ 3.11. Frozen protocols and manifests record the source revisions, world fingerprints and seeds. Cluster archives are indexed with SHA-256 checksums.
+The supplementary code archive contains the simulator, training code,
+configurations, frozen evaluation worlds, and per-seed scores. The
+\texttt{scripts.verify\_paper\_artifacts} module checks the 97 archived
+checkpoints and regenerates four sets of result tables from saved
+episode scores. With \texttt{--replay} and \texttt{PYTHONHASHSEED=0}, it
+also verifies the recorded trajectories. The artifact's evidence guide
+links each experiment to its source data, protocols, and training entry
+points. Some fine-tuning results are provided as per-seed scores and
+configurations, as noted in \cref{sec:discussion}.
 
 \subsection{Hyperparameters}
 \label{app:hparams}

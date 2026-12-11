@@ -41,7 +41,8 @@ def verify_trajectory(run: Path) -> int:
                 "reporter": "own", "policy": "mappo"}
     if any(evaluation[key] != value for key, value in settings.items()):
         raise ValueError(f"{run.name}: evaluation settings differ from the protocol")
-    if Path(evaluation["ckpt"]).resolve() != (run / "checkpoint.pt").resolve():
+    checkpoint = Path(evaluation["ckpt"])
+    if (run / "checkpoint.pt").resolve() not in {checkpoint.resolve(), (run / checkpoint).resolve()}:
         raise ValueError(f"{run.name}: evaluation must use the final training checkpoint")
     counts = trajectory_counts(run / "final.jsonl", evaluation, worlds=load_suite(WORLD_SUITE))
     return sum(group["episodes"] for group in counts.values())

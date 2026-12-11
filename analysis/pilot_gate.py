@@ -12,8 +12,8 @@ the proposal's Section 12 pilot gates:
       (The proposal compares against an evidence-aware oracle at calibrated
       checkpoints; we approximate with the privileged oracle per world.)
 
-If either gate trips, the task needs to be made harder (TASKS.md 3b) before
-neural training conclusions mean anything. Writes analysis/pilot_gate.md.
+If either gate trips, the task needs to be made harder before
+neural training conclusions mean anything. Writes a Markdown calibration report.
 
   python -m analysis.pilot_gate                 # all discovered baselines
   python -m analysis.pilot_gate --limit 9       # quick smoke run
@@ -34,7 +34,7 @@ import numpy as np
 from eval.policy import MappoPolicy, Policy, RandomPolicy
 from eval.run import default_worlds, evaluate
 
-# TASKS.md rule baselines the verdict depends on, by expected module name.
+# Rule baselines the verdict depends on, by expected module name.
 EXPECTED_RULE_MODULES = {
     "evacuate": "T10 always-evacuate",
     "always_rescue": "T11 always-rescue",
@@ -102,7 +102,7 @@ def build_report(rows: Dict[str, dict], kinds: Dict[str, str], missing: List[str
 
     provisional = bool(missing)
     if gate1_hits or (gate2 and gate2["tripped"]):
-        verdict = "TOO EASY: make the task harder (TASKS.md 3b) before training conclusions."
+        verdict = "TOO EASY: make the task harder before training conclusions."
     elif provisional:
         verdict = "NOT TOO EASY so far, but PROVISIONAL: required rule baselines are missing."
     else:
@@ -165,7 +165,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--worlds", default="hard", choices=["fixture", "random", "hard", "all"], help="frozen world suite")
     ap.add_argument("--limit", type=int, default=None, help="first N worlds only (smoke test)")
-    ap.add_argument("--out", default="analysis/pilot_gate.md")
+    ap.add_argument("--out", default="runs/pilot-gate.md")
     ap.add_argument("--json", default=None, help="also write the raw results JSON here")
     ap.add_argument("--no-references", action="store_true", help="skip random / untrained MAPPO rows")
     args = ap.parse_args(argv)
@@ -189,7 +189,9 @@ def main(argv=None):
         rows[k] = evaluate(pol, worlds, seed=0, keep_episodes=True)
 
     text, summary = build_report(rows, kinds, missing, notes, len(worlds), n_physical)
-    Path(args.out).write_text(text, encoding="utf-8")
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
     if args.json:
         Path(args.json).write_text(json.dumps({"summary": summary, "rows": rows}, indent=2, default=str),
                                    encoding="utf-8")

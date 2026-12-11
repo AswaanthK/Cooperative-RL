@@ -1,78 +1,68 @@
-# Learning to Fail Safely Together: 8x8 rescue + MAPPO baseline
+# Failing Too Safely: Cooperative Agents Abandon Rescues They Never Learned to Attempt
 
-[Paper results, figures, and evaluated checkpoints](docs/paper/README.md)
+This repository contains the simulator, training code, and reproducibility artifacts for a study of when cooperative reinforcement learning agents attempt or abandon a rescue. In the benchmark, three agents must respond to hidden gate closures. Matched worlds share the same history until the gates close, and an oracle certifies mission feasibility. **Rescue** measures the fraction of feasible trials in which the patient and all three mobile agents reach shelter. **Salvage** measures the fraction of mobile agents that reach shelter in infeasible trials.
 
-```
-coop_rescue/        simulator (no RL code in here)
-  config.py         ScenarioConfig, 8x8 fixture map, training-scenario sampler
-  env.py            RescueParallelEnv: tick order, evidence tokens, radio, report audit
-  oracle.py         BFS + public earliest-patient-exit bound (cut certificate validity)
-  scripted.py       the six hand-scripted trajectories from the 8x8 report
-mappo/              recurrent MAPPO baseline (shared GRU actor, centralized critic)
-  model.py  rollout.py  train.py  evaluate.py
-configs/mappo_8x8.yaml
-tests/              fixture rewards (47.78, 28.98, 47.58, 28.78, 7.94, 28.79) + mechanics
-```
+Recurrent MAPPO completed 0% of feasible rescues in the tested settings, including training on feasible worlds only. Imitation of a scout using agent-visible information reached 70.30% rescue on the nominal held-out suite. Plain PPO fine-tuning lost all rescues in four of ten runs, while a decaying demonstration loss preserved rescue in all ten. Fine-tuning a multi-layout imitation policy increased rescue on the shifted layout from 10.51% to 21.67% with 99.60% salvage. Rescue averaged 5.49% across six unseen placements. [Manuscript](paper/main.tex) · [Experiment evidence](docs/paper/README.md)
 
 ## Setup
-Use 64-bit Python 3.12 and Git. The 8×8 simulator and MAPPO trainer run on CPU. The test workflow uses Python 3.12 on Windows, macOS, and Linux.
+
+Use Python 3.12 and CPU PyTorch. Run commands from the repository root. On Linux and macOS:
 
 ```sh
-git clone https://github.com/AswaanthK/Cooperative-RL.git
-cd Cooperative-RL
+python3.12 -m venv .venv
+source .venv/bin/activate
+# Linux only
+python -m pip install "torch>=2.2" --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+python -m pytest -q
 ```
 
-**Windows (PowerShell or Command Prompt)**
+<details>
+<summary>Windows PowerShell setup</summary>
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install "torch>=2.2" --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\pytest.exe -q
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-**macOS**
+Use `.\.venv\Scripts\python.exe` in place of `python` below. To set `PYTHONHASHSEED=0`, run `$env:PYTHONHASHSEED = "0"` before the command.
+
+</details>
+
+## Reproduce the results
+
+Evaluate the scripted scout on the frozen 90-world hard suite as a quick check of the simulator and evaluator. The evaluation prints JSON.
 
 ```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/pytest -q
+PYTHONHASHSEED=0 python -m eval.run --worlds hard --policy baselines.scout_rule:ScoutRulePolicy
 ```
 
-**Linux**
+Verify the archived checkpoints and regenerate the four archived studies' result tables. Add `--replay` to verify 2,177 recorded trajectories against the simulator. Use a fresh output directory to keep the extracted studies and regenerated reports.
 
 ```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install "torch>=2.2" --index-url https://download.pytorch.org/whl/cpu
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/pytest -q
+PYTHONHASHSEED=0 python -m scripts.verify_paper_artifacts --replay --out runs/paper-verification
 ```
 
-On Windows and Linux the first install selects the CPU wheel. The requirements install then reuses that wheel. On macOS, install PyTorch from PyPI with the rest of the requirements. [PyTorch installation commands](https://pytorch.org/get-started/previous-versions/)
-
-Run tests from the repository root. The suite checks all six reference trajectories. If your virtual environment is active, `pytest -q` uses the same test configuration.
-
-## Run
-
-On Windows, use `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+The verifier checks 97 final checkpoints and recomputes tables from archived episode scores. To regenerate the main result plots from frozen scores, install Matplotlib and run the plotting module. The manuscript uses edited layouts of the plots in `paper/figures/`.
 
 ```sh
-.venv/bin/python -m mappo.train --run-name baseline_s0 --seed 0
-.venv/bin/python -m mappo.evaluate --checkpoint runs/baseline_s0/checkpoint.pt --episodes 200
-.venv/bin/python -m mappo.evaluate --random --episodes 200   # untrained reference
-```
-Per-iteration metrics go to `runs/<name>/metrics.jsonl`.
-
-To estimate training wall time, benchmark rollout collection and the PPO update on the machine you plan to train on. Use the PyTorch thread count intended for training.
-
-```sh
-.venv/bin/python -m scripts.benchmark --iterations 10 --warmup 1 --threads 4
+python -m pip install matplotlib
+python -m analysis.exp4_figures --out runs/paper-figures
 ```
 
-## MVP deviations from the proposal (deliberate, revisit later)
-- 8x8 fixture map only; no procedural bank, no A (ambiguous) stratum.
-- SHARE uses a fixed rule (newest unsent gate token per gate, SEALED first, max 2): the proposal's "fixed protocol" fallback.
-- Report citations are automatic (commander's own minimal certificate for the chosen status) instead of a learned pointer head.
-- Feasibility labels come from construction (cut / no cut). `rescue_reachable_now` ignores fire and time. The full certifying planner is still TODO.
-- Recurrent training replays whole episodes (≤60 ticks) rather than 16-step chunks.
-- Moves into walls/sealed gates are action-masked (both are visible in the 5x5 window).
+The [evidence guide](docs/paper/README.md) maps claims to protocols, per-seed results, and training entry points. It also records which experiments include checkpoints. The archived workflows run on CPU and require no cluster account.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `coop_rescue/` | Simulator, observations, and feasibility checks |
+| `mappo/`, `baselines/`, `curriculum/` | Recurrent MAPPO, imitation, rules, and scenario curricula |
+| `configs/`, `eval/` | Training configurations, frozen world suites, and evaluation |
+| `scripts/`, `analysis/` | Experiment entry points, table and figure generation, and replay verification |
+| `artifacts/`, `docs/` | Checkpoints, recorded scores, protocols, and result tables |
+| `paper/` | Anonymous manuscript source and figure assets |
+
+The experiments cover one rescue simulator. Most layout changes vary kit and patient placements within one topology. The separate 16×16 pilot tests two grid geometries. [Layout transfer](docs/exp4-overnight/followup.md) · [Grid-size pilot](docs/grid-size-pilot/README.md)

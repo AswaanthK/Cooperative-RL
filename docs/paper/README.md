@@ -1,38 +1,33 @@
-# Paper results and reproducibility
+# Experiment evidence
 
-The held-out comparison is the primary experiment. The timing and safety studies test specific interventions on the same 8×8 topology. Each report gives the frozen settings, per-seed outcomes, and the scope of its conclusions.
+The manuscript uses two outcome measures. Feasible rescue requires the patient and all three mobile agents to reach shelter. Infeasible salvage is the share of mobile agents that reach shelter. Uncertainty intervals resample training seeds. Held-out world and action draws stay within each seed's estimate. [Manuscript results notes](results-notes.md)
 
-| Experiment | Results and protocol | Final checkpoints |
-|---|---|---:|
-| Held-out comparison and training controls | [Study report](../publication-study/README.md), [per-seed results and intervals](../publication-study/publication-results.md), [manifest](../publication-study/manifest.json), [CURC index](../publication-study/archive-index.json) | 59 CURC |
-| T49/T50 five-seed hard-suite comparison | [Report](../t49-t50/README.md), [paired results](../t49-t50/comparison-results.md), [CURC index](../t49-t50/archive-index.json) | 20 CURC |
-| Gate A timing and placement transfer | [Report](../rescue-followup/README.md), [matched results](../rescue-followup/results.md), [protocol](../rescue-followup/protocol.json) | 15 local |
-| Fire retreat and shifted rescue confirmation | [Report](../rescue-confirmation/README.md), [per-gate results](../rescue-confirmation/results.md), [protocol](../rescue-confirmation/protocol.json) | 3 local |
-| Self-imitation confirmation and multi-layout transfer | [Results and figures 2–4](../exp4-overnight/followup.md), [paired results](../exp4-overnight/summary.md), [CURC index](../exp4-overnight/curc-followup-index.json) | 15 CURC |
+## Evidence by experiment
 
-## Main findings
+| Experiment | Protocol and results | Evidence included |
+| --- | --- | --- |
+| Held-out comparison and training controls | [Protocol](../publication-study/README.md), [manifest](../publication-study/manifest.json), [per-seed results](../publication-study/publication-results.md) | 59 final checkpoints, episode scores, receipts, and replay examples |
+| Five-seed hard-suite comparison | [Protocol](../t49-t50/README.md), [paired results](../t49-t50/comparison-results.md) | 20 final checkpoints, episode scores, receipts, and trajectories |
+| Gate A timing and placement follow-up | [Protocol](../rescue-followup/protocol.json), [results](../rescue-followup/results.md) | 15 final checkpoints, scores, and diagnostic replays |
+| Fire retreat and shifted rescue confirmation | [Protocol](../rescue-confirmation/protocol.json), [results](../rescue-confirmation/results.md) | 3 final checkpoints, scores, and diagnostic replays |
+| Feasible-only MAPPO and exploration controls | [Setup and results](../exp1-feasible-only/README.md) | Configuration and result summaries |
+| Demonstration anchor, coaching, and layout sampling | [Anchor screen](../exp2-demo-regularized-rl/README.md), [coaching and layout sampling](../exp3-coach-varied/README.md), [long-run results](../exp4-overnight/README.md) | Configurations and per-seed scores |
+| Self-imitation and multi-layout transfer | [Methods and results](../exp4-overnight/followup.md), [transfer protocol](../exp4-overnight/transfer-protocol.json), [paired results](../exp4-overnight/summary.md) | Per-seed scores and training protocol |
+| 8×8 and 16×16 transfer pilot | [Protocol and results](../grid-size-pilot/README.md), [archived runs](../../artifacts/grid-size-pilot/) | 6 final checkpoints, scores, training metrics, and traces |
 
-- On the original layout, faster-scout imitation completed **70.30%** of feasible rescues and **99.07%** of infeasible mobile evacuations across ten seeds. Original scout imitation completed 23.03% of feasible rescues. The paired Gate A rescue gain was **45.28 percentage points** with a **44.07 to 46.30** point 95% interval. Uniform and Teacher P MAPPO completed zero rescues, as did the three 2M-step uniform controls. [Rescue and salvage figure](../publication-study/figures/rescue-salvage.pdf) · [Milestone figure](../publication-study/figures/rescue-milestones.pdf)
-- The same faster-scout actors struggled after the kit and patient moved. Matched replays isolated early gate crossing as a source of stranding. Teaching a shared waiting post recovered nominal late Gate A rescues from **1 to 304 of 324** across three new training seeds, with at least 97.53% nominal infeasible salvage in each seed. [Timing and placement follow-up](../rescue-followup/README.md)
-- Visible-fire retreat recovered the archived lower-kit seed from **74.54% to 100%** infeasible salvage. The three fresh seeds reached **100%** on all six confirmation placements under that guard. Explicit public-map navigation raised combined-shift rescue from **8.18% to 57.33%** and reduced original-layout rescue from 83.41% to 64.35%. The shifted late Gate A case requires carry by tick 22, and the optimistic shelter-side approach starts at tick 24. [Safety and transfer confirmation](../rescue-confirmation/README.md)
+## Verification and training
 
-Report the paired intervals by training seed and keep the original and changed placements visible in tables. The navigation result measures the assisted policy. The timing and transfer follow-ups use three seeds, and the placement changes share one wall topology.
+Run the [README commands](../../README.md#reproduce-the-results) from the repository root. The verifier checks [SHA-256 hashes](../../artifacts/paper/SHA256SUMS), validates run receipts, and regenerates the checked-in tables for the first four studies. Those studies use the [checkpoint files](../../artifacts/paper/checkpoints/) and [evidence archives](../../artifacts/paper/evidence/). The hard-suite archive uses relative paths in its evaluation records. The corresponding receipt hashes cover those records. With `--replay`, the verifier executes recorded actions and compares the resulting simulator traces. With `--figures`, it additionally regenerates the held-out comparison plots. Matplotlib is required for plot generation.
 
-## Reproduce the results
+The anchor and layout-transfer plots use the included per-seed score files. Several fine-tuning checkpoints from those experiments remain outside this artifact. The transfer report documents the training recipe and its original run receipts. Use the grid-size report command in the [pilot guide](../grid-size-pilot/README.md) to check the six additional checkpoints and regenerate the pilot tables.
 
-The [checkpoint files](../../artifacts/paper/checkpoints) preserve the exact bytes evaluated in each run. The [evidence archives](../../artifacts/paper/evidence) contain the frozen plans, original receipts and per-episode scores, training records, and trajectory examples. The SHA-256 index covers every file in the package. The 59 held-out checkpoints comprise 50 confirmation runs, six validation runs, and three long controls. Reference actors used in later diagnostics are reused from these stored checkpoints. Numbered progress snapshots are available from the CURC archive indexes above.
-
-Follow the [CPU setup](../../README.md#setup), then run from the repository root. The command assembles the inputs in a temporary directory, verifies package and run receipts, and reproduces the four checked-in result tables.
-
-```sh
-python -m scripts.verify_paper_artifacts
-```
-
-To keep the extracted study directories, regenerate the original figures, and replay the saved trajectories, install Matplotlib and supply a new output directory. Use `PYTHONHASHSEED=0` for the recorded simulator traces.
+To exercise the held-out study's training and evaluation on CPU, run one short uniform-MAPPO slot from a new directory. The smoke protocol uses 2,000 training steps and a subset of the held-out worlds.
 
 ```sh
-python -m pip install matplotlib
-PYTHONHASHSEED=0 python -m scripts.verify_paper_artifacts --out paper-verification --figures --replay
+export PYTHONHASHSEED=0
+mkdir -p runs/publication-smoke
+python -m scripts.publication_study prepare runs/publication-smoke/manifest.json --smoke
+python -m scripts.publication_study run runs/publication-smoke/manifest.json core 0 --threads 2
 ```
 
-The output contains `studies/` with the files used by each original evaluator and `reports/` with regenerated Markdown and JSON results. The checkpoints can also be evaluated with the code revisions and world settings listed in each plan. The checked-in figures and tables are ready to use in the manuscript.
+The [publication study protocol](../publication-study/README.md) describes the full matrix and Slurm entry point. Frozen receipts record the original source revision and settings. Generate a fresh manifest from the current source before retraining.

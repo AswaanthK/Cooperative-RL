@@ -122,7 +122,7 @@ Batch indices identify fixed conditions and seeds independently of job IDs.
 | `rules` | 0–4 | Always evacuate, fixed retreat, both scout rules, and the privileged oracle |
 
 ```bash
-sbatch --account=ucb-general --array=0-39%10 \
+sbatch --account="$slurm_account" --array=0-39%10 \
   --export=ALL,CURC_PYTHON="$curc_python" \
   scripts/curc/publication.sbatch "$study/manifest.json" core
 python -m analysis.publication_report "$study" --out "$report_dir"
@@ -137,21 +137,14 @@ export or select `--tables-only` on a cluster environment.
 
 ## Reproducibility archive
 
-The [frozen manifest](manifest.json) gives the exact source revision
-`00341d0155af69b92abadf364140ac039579ab35`. The
-[archive index](archive-index.json) records the five study arrays, the
-smoke array, all Slurm exits, and the verified SHA-256 values.
+The [frozen manifest](manifest.json) specifies the original source revision
+and world fingerprints. The [machine-readable report](publication-results.json)
+contains seed estimates, paired contrasts, milestone counts, and guardrail
+decisions. The [archive index](archive-index.json) records the original job
+arrays and checksums.
 
-The persistent archive contains 709 study checkpoint files, source,
-configs, machine-readable results, and the trajectory examples.
-Use `runs.tar.gz` for the complete study with training artifacts.
-Use `publication-review-00341d0.tar.gz` for the per-episode scores, report,
-configs, and replay examples. [CURC archive](https://ondemand.rc.colorado.edu/pun/sys/dashboard/files/fs/projects/depa9289/Cooperative-RL/pilots/publication-study/study-00341d0/archive)
-
-Verify the downloaded files with `sha256sum -c SHA256SUMS`. Extract
-`source-and-manifests.tar.gz` and `runs.tar.gz` into separate directories.
-Run the report command from the extracted source and pass the directory
-with the extracted `manifest.json` and `jobs/`. The per-seed headline
-values were also recomputed independently from the saved scores. The
-[machine-readable report](publication-results.json) contains the seed
-estimates, paired contrasts, milestone counts, and guardrail decisions.
+The supplementary artifact includes all 59 final checkpoints, the frozen
+manifest, episode scores, receipts, and replay examples. Follow the
+[reproduction commands](../../README.md#reproduce-the-results) to verify
+the evidence and regenerate this study's tables and figures. The retained
+scores also support independent recomputation of the per-seed estimates.

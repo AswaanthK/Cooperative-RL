@@ -195,7 +195,7 @@ def transfer(scores: dict, out: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--docs", type=Path, default=Path("docs"))
-    parser.add_argument("--out", type=Path, default=Path("docs/exp4-overnight/figures"))
+    parser.add_argument("--out", type=Path, default=Path("runs/paper-figures"))
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42, "axes.spines.top": False, "axes.spines.right": False})
     scores = load_scores(args.docs / "exp4-overnight")
