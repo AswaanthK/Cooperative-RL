@@ -174,7 +174,7 @@ def verify(destination: Path, *, figures: bool, replays: bool) -> None:
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, help="new output directory for extracted evidence and reports")
-    parser.add_argument("--figures", action="store_true", help="regenerate the paper figures with Matplotlib")
+    parser.add_argument("--figures", action="store_true", help="regenerate the held-out comparison figures with Matplotlib")
     parser.add_argument("--replay", action="store_true", help="verify each recorded trajectory")
     args = parser.parse_args(argv)
     if args.replay and os.environ.get("PYTHONHASHSEED") != "0":

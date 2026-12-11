@@ -12,7 +12,7 @@ import torch
 import yaml
 
 from scripts import exp4
-from scripts.comparison import digest
+from scripts.comparison import digest, source_revision
 from scripts.exp2 import MANIFEST
 
 SIL_SEEDS = exp4.ALL_SEEDS[5:]
@@ -79,7 +79,7 @@ def run(out: Path, mode: str, seed: int, threads: int) -> None:
     (out / "receipt.json").write_text(json.dumps({
         "mode": mode, "seed": seed, "threads": threads, "torch": str(torch.__version__),
         "job_id": os.environ.get("SLURM_JOB_ID"), "array_job_id": os.environ.get("SLURM_ARRAY_JOB_ID"),
-        "source_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "source_revision": source_revision(),
         "manifest_sha256": digest(MANIFEST), "config_sha256": digest(config_path),
         "checkpoint_sha256": digest(final), "initial_actor_sha256": cfg["actor_initialization"]["sha256"],
         "rollout_steps": metrics["rollout_steps"], "ppo_probe_steps": metrics.get("probe_steps", 0),

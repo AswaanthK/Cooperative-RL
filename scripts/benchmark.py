@@ -1,4 +1,4 @@
-"""Throughput benchmark for the MAPPO pipeline (TASKS.md T03).
+"""Throughput benchmark for the MAPPO training pipeline.
 
 Measures joint env steps/sec for rollout collection, the PPO update, and the
 two combined. The actor starts from scratch and updates on every rollout.

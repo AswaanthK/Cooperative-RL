@@ -6,8 +6,7 @@ tick zero. The recurrent actors here completed rescues in every training seed.
 
 ## Pilot method
 
-The [saved-policy diagnostic](https://github.com/AswaanthK/Cooperative-RL/pull/24)
-showed that supplying the final joint treatment decision let the previous
+The [saved-policy diagnostic](../paper/results-notes.md#e2-rl-alone) showed that supplying the final joint treatment decision let the previous
 retained actors finish some assisted rescues. At tick zero they also needed to
 learn kit pickup, approach, gate checks, and retreat. We used the existing
 actor-visible `ScoutRulePolicy` to demonstrate the full decision sequence.

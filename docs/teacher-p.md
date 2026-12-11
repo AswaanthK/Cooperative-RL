@@ -24,4 +24,4 @@ Fixed probes consume joint steps, are charged to the training budget, preserve t
 
 CPU arrays `36150959` and `36150984` completed seeds 0–2 successfully. The first exercised training and hard-world evaluation at a 12,000-step budget. The second used a 6,000-step budget and a 1,000-step probe interval to exercise teacher updates. Every final checkpoint evaluated all 90 hard worlds. Each probe run recorded a positive probe cost, and the charged total equaled rollout steps plus probe steps.
 
-The source revision was `5900cd292d8f738a5c1896d1641cc1d2cad3a036`. Both arrays' runs, source bundle, validation summary, and Slurm accounting are archived at `/projects/depa9289/Cooperative-RL/pilots/t45-refined/archives/t42-smoke`, with verified checksums. These short runs validate the training and evaluation pipeline.
+The source revision was `5900cd292d8f738a5c1896d1641cc1d2cad3a036`. These short runs validate the training and evaluation pipeline.

@@ -1,11 +1,13 @@
-# experimental_log.md — PaperOrchestra input 2 (ground truth for every number)
+# Manuscript results notes
 
-Copied from `findings.md`, `docs/publication-study/publication-results.md`, `docs/exp4-overnight/summary.md` and `followup.md`, and the per-experiment READMEs, checked 2026-11-28. Intervals are 95% percentile bootstrap intervals over training seeds (10,000 draws); paired differences are taken within each seed first.
+These notes summarize the estimates and checks used in the manuscript. The [experiment evidence](README.md) links to the detailed reports, protocols, and per-seed scores. Intervals are 95% percentile bootstrap intervals based on 10,000 resamples of training seeds. Paired effects are computed within each seed before resampling.
 
 ## E0. Evaluation suites
 - `hard` suite: 90 oracle-witnessed worlds (fire interval 6, seal 12/16, hidden-gate random starts). Used for T17, T19/T23, Exp 1, T49.
 - Publication held-out suites: `nominal` and `shifted` (kit (4,1), patient (3,6)); 216 worlds each = 72 matched assignments/timings × 3 seal outcomes (A sealed, B sealed, both sealed), so 144 F + 72 I. Test start groups never seen in training (split seed 20261123: 10 train, 4 validation, 6 test groups). Learned policies: 3 action draws per world.
 - Six unseen placements panel (`transfer-protocol.json`): six held-out kit/patient placements including shifted; each has 144 feasible witnesses and 72 infeasible witnesses.
+
+- Settings: infeasible share 1/2 in early `hard`-suite runs, 1/3 in the held-out study (manifest). Teacher P cap 80% (held-out). Teacher D: layout experiment only, from the imitation actor with the demo loss, cap 25%.
 
 ## E1. Pilot gate on `hard` (difficulty calibration)
 | Policy | Rescue | Salvage |
@@ -69,7 +71,7 @@ Per-seed rescue: plain PPO 43.8/73.4/0.0/72.0/70.4/0.0/48.8/48.8/0.0/0.0; anchor
 - Shifted suite, single-layout methods (10 seeds): start 8.77 / 69.23; plain 2.01 / 81.79; anchor 12.11 / 72.16 (anchor − start salvage +2.93 [+1.27, +4.60]).
 
 ## E6. Layout shift case studies (scripted interventions marked)
-- Kit-only and combined shift: agents across the wall at the seal in 1,959/2,160 infeasible trials vs 55 on nominal; all 1,979 stranded agents alive on the patient side at the horizon. Crossing guard + cut retreat (scripted): combined-shift salvage 69.23 → 99.52%, rescue 8.77 → 20.19%.
+- Kit-only and combined shift: agents across the wall at the seal in 1,959/2,160 infeasible trials vs 55 on nominal; stranded agents (1,978 kit-only, 1,979 combined) all alive on the patient side at the horizon. Crossing guard + cut retreat (scripted): combined-shift salvage 69.23 → 99.52%, rescue 8.77 → 20.19%.
 - Lower-kit layout, seed 302: 483/648 sheltered; 164/165 deaths: the agent saw fire at tick 9, died at tick 20 at (7,2), held Gate B seal evidence, lacked Gate A evidence; in 161/164 it chose WAIT on every decision from first sighting to death. Visible-fire retreat guard (scripted): 648/648.
 - Shared waiting post at (4,2) (follow-up, designed after inspecting held-out replays): nominal late Gate A rescues 1/324 → 304/324 (3 seeds); nominal rescue 69.98 → 94.37%. Shifted patient (3,6): carry needed by tick 22, earliest possible tick 24.
 - Planned navigation (scripted movement): combined-shift rescue 8.18 → 57.33%, nominal 83.41 → 64.35%.
@@ -100,12 +102,12 @@ vs layout randomization (unseen): rescue +5.35 [3.52, 7.09], return −4.45 [−
 - Online coach (DAgger-style): all 10 runs fell to 0% rescue within ≈120k steps; ≈40% student–coach agreement; the scout rule is stateful.
 - SIL: 5 seeds return +1.35 [+0.44, +2.52]; 10 seeds +0.32 [−0.52, +1.24].
 
-## E9. Figures available
-- `fig_rescue_by_seed` = docs/exp4-overnight/figures/figure-2-rescue-by-seed.pdf
-- `fig_rescue_salvage_all` = docs/exp4-overnight/figures/figure-3-rescue-and-salvage.pdf
-- `fig_layout_transfer` = docs/exp4-overnight/figures/figure-4-layout-transfer.pdf
-- `fig_exp1_curves` = docs/exp1-feasible-only/at-500k/curves.png
-- `fig_milestones` = docs/publication-study/figures/rescue-milestones.pdf
+## E9. Manuscript and study figures
+- `fig_rescue_by_seed` = [Rescue by seed](../../paper/figures/rescue_by_seed.pdf)
+- `fig_rescue_salvage_all` = [Rescue and salvage](../../paper/figures/rescue_salvage_all.pdf)
+- `fig_layout_transfer` = [Layout transfer](../../paper/figures/layout_transfer.pdf)
+- `fig_exp1_curves` = [Feasible-only learning curves](../../paper/figures/exp1_curves.png)
+- `fig_milestones` = [Rescue milestones](../publication-study/figures/rescue-milestones.pdf)
 
 ## E10. Compute
 CPU only. Apple M3, 4 threads: 3,525 joint steps/s combined. CURC Alpine CPU arrays. A 1M-step anchored run ≈ 17–21 min on Alpine at 2 threads; ≈1–1.5 h on a laptop CPU.

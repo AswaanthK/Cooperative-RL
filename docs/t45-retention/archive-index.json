@@ -2,7 +2,6 @@
   "source_revision": "22fa950b116fc53afc9a70b5f8cdce1919eb91e7",
   "arrays": {
     "36152786": {
-      "path": "/projects/depa9289/Cooperative-RL/pilots/t45-retention/archives/36152786",
       "sha256": {
         "runs.tar.gz": "cefeae92a077909cf71d996a5a8d27492bb9ff7974aec29128fe1acbe6fc9707",
         "source.tar.gz": "4e24bc14f4c966427460e3e509815d1bc6122ba779f937fcb7c47eee4e80e7e2",
@@ -86,7 +85,6 @@
       ]
     },
     "36152787": {
-      "path": "/projects/depa9289/Cooperative-RL/pilots/t45-retention/archives/36152787",
       "sha256": {
         "runs.tar.gz": "63fdd89e5b67ac5135879a4714b8a0d717006a9793f205ee05d440036be7d400",
         "source.tar.gz": "4e24bc14f4c966427460e3e509815d1bc6122ba779f937fcb7c47eee4e80e7e2",

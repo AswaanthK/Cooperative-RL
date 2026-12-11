@@ -1,5 +1,5 @@
 {
-  "checkpoint": "/projects/depa9289/Cooperative-RL/pilots/exp4-followup-306e42d/results/36375055/sil-s209/runs/exp4_demo_sil_s209/checkpoint.pt",
+  "checkpoint": "results/36375055/sil-s209/runs/exp4_demo_sil_s209/checkpoint.pt",
   "publication": {
     "nominal": {
       "feasible_rescue": 0.7013888888888888,
